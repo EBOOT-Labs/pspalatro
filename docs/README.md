@@ -285,6 +285,7 @@ when.
 | [`plans/2964-tag-ui.md`](plans/2964-tag-ui.md) | Tag UI follow-up: reference atlas cell mapping, one in-game display, descriptions and focusable tag tooltips (#2964) |
 | [`plans/2961-diagnostic-save-isolation.md`](plans/2961-diagnostic-save-isolation.md) | Diagnostic/capture builds never persist synthetic saves; MEM_MEASURE's all-discovered collection can no longer unlock decks or overwrite `collection.dat` (#2961) |
 | [`plans/2682-landing-gate-scope.md`](plans/2682-landing-gate-scope.md) | Landing gate defaults to four capture workers and only escalates benign `src/main.c` edits when they touch unity includes or draw/text code (#2682) |
+| [`plans/2684-slp-fastmath-miscompile.md`](plans/2684-slp-fastmath-miscompile.md) | Root-cause the psp-gcc 15.2 SLP/fast-math miscompile behind #2667: established bisect, candidate sites, and the hardware/toolchain evidence still needed (#2684) |
 | [`plans/2855-locked-deck-preview.md`](plans/2855-locked-deck-preview.md) | Locked decks preview the locked card back in run setup, on initial build and on deck change (#2855) |
 | [`plans/2569-new-file-scope.md`](plans/2569-new-file-scope.md) | New source files inherit screens declaring same-stem module siblings; orphans still sweep all screens (#2569) |
 | [`plans/2567-build-number-golden-scope.md`](plans/2567-build-number-golden-scope.md) | A changed build number claims the golden.json build-number screens (menu and title) in scope and staleness (#2567) |
