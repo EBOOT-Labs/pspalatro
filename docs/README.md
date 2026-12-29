@@ -49,13 +49,14 @@ re-verified: where a document cites its own verification date, it says so itself
 | Document | What it is |
 |---|---|
 | [`feature-parity.md`](feature-parity.md) | What the port has against the reference, plus the register of deliberate deviations |
-| [`card-effect-audit-matrix.md`](card-effect-audit-matrix.md) | Per-card mechanics parity audit matrix: reference citation, expected mechanism, verdict and evidence (#2925) |
+| [`card-effect-audit-matrix.md`](card-effect-audit-matrix.md) | **Reference** — per-card mechanics parity audit matrix: reference citation, expected mechanism, verdict and evidence (#2925) |
 
 ### Architecture and the game loop
 
 | Document | What it is |
 |---|---|
 | [`card_rendering.md`](card_rendering.md) | Card rendering pipeline, end to end |
+| [`architecture/SIDEBAR-MIGRATION-PLAN.md`](architecture/SIDEBAR-MIGRATION-PLAN.md) | **In progress** — plan for moving the sidebar from hand-written positions to container-based layout (#1494) |
 | [`background_animation.md`](background_animation.md) | The calm-plasma animated background |
 | [`background-definition-trials.md`](background-definition-trials.md) | The border/definition trial matrix and decisions behind #2685 |
 | [`background-felt-plasma-trials.md`](background-felt-plasma-trials.md) | What the felt/plasma trials learned: the felt is not a vortex |
@@ -171,7 +172,6 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`design/specs/negative-effects.md`](design/specs/negative-effects.md) | Negative Effects — Specification |
 | [`design/specs/options-popup.md`](design/specs/options-popup.md) | Screen: Options Popup |
 | [`design/specs/pause-overlay.md`](design/specs/pause-overlay.md) | Screen: Pause Overlay |
-| [`design/specs/panel.md`](design/specs/panel.md) | Panel system — the build contract: draw order, locks, focus graph, transitions, acceptance |
 | [`design/specs/poker-hands.md`](design/specs/poker-hands.md) | Poker Hands — Specification |
 | [`design/specs/profile.md`](design/specs/profile.md) | Screen: Profile Select |
 | [`design/specs/run-config.md`](design/specs/run-config.md) | Screen: Run Configuration |
@@ -193,7 +193,7 @@ One document per screen and one per game system. `_template.md` is where a new o
 |---|---|
 | [`UI_RESEARCH.md`](UI_RESEARCH.md) | Indie-UI patterns and library assessment behind the PSP UI choices |
 | [`font_test_research.md`](font_test_research.md) | Font and size research for the sidebar labels |
-| [`research/small-text-rendering.md`](research/small-text-rendering.md) | **Current** — small-text rendering research for #2951: m6x11plus native grid, cutoff vs AA, LÖVE/Balatro pipeline, recommendation |
+| [`research/small-text-rendering.md`](research/small-text-rendering.md) | **Reference** — small-text rendering research for #2951: m6x11plus native grid, cutoff vs AA, LÖVE/Balatro pipeline, recommendation (unshipped) |
 | [`porting/lua-to-c-psp.md`](porting/lua-to-c-psp.md) | LOVE/Lua to C porting decisions and the API mapping |
 | [`project/RUNTIME_PNG_RELOAD.md`](project/RUNTIME_PNG_RELOAD.md) | Runtime PNG hot-reload cheat-sheet |
 | [`qa/bench-log-template.md`](qa/bench-log-template.md) | The template a hardware bench log entry starts from |
@@ -206,7 +206,6 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`architecture/c-api-reference.md`](architecture/c-api-reference.md) | The C API this repo exposes, by header |
 | [`architecture/data-structures.md`](architecture/data-structures.md) | The structs, enums and typedefs the port is built on |
 | [`architecture/game-systems.md`](architecture/game-systems.md) | One row per game system, with the module that owns it |
-| [`architecture/SIDEBAR-MIGRATION-PLAN.md`](architecture/SIDEBAR-MIGRATION-PLAN.md) | **Current** — plan for moving the sidebar from hand-written positions to container-based layout (#1494) |
 | [`design/README.md`](design/README.md) | The index of the design directory |
 | [`plans/README.md`](plans/README.md) | The index of the plans directory |
 | [`porting/README.md`](porting/README.md) | The index of the porting directory |
@@ -224,6 +223,7 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`public/issue-tracker.md`](public/issue-tracker.md) | **Proposed** — the tracker document the public repository would carry: no leases, the claim as a comment (#2614) |
 | [`public/tracker-migration.md`](public/tracker-migration.md) | **Proposed** — the maintainer's checklist for moving open issues to the public tracker, and for the claim command that cannot work there (#2614) |
 | [`plans/phase-1-ai-workflow-adoption.md`](plans/phase-1-ai-workflow-adoption.md) | **Proposed** — adopt the four Tier-1 AI practices: pre-push gate, CI concurrency, plan convention (2026-10-11) |
+| [`design/specs/panel.md`](design/specs/panel.md) | **Proposed** — panel system build contract: draw order, locks, focus graph, transitions, acceptance |
 
 ## Obsidian Vault
 
