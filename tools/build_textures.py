@@ -156,8 +156,9 @@ def validate_entry(entry) -> None:
     png, _ = resolve_src(entry)
     img0 = Image.open(png)
     w, h = img0.size
-    if w > MAX_DIM or h > MAX_DIM:
-        print(f"ERROR: {entry['name']}: {png} is {w}x{h}, max is {MAX_DIM}x{MAX_DIM}",
+    limit = entry.get("max_dim", MAX_DIM)
+    if w > limit or h > limit:
+        print(f"ERROR: {entry['name']}: {png} is {w}x{h}, max is {limit}x{limit}",
               file=sys.stderr)
         sys.exit(1)
     # #2513: the manifest's authored size must equal the artefact's. The gate has the

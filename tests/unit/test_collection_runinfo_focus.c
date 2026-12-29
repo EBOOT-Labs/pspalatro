@@ -1339,14 +1339,14 @@ static void test_collection_locked_and_undiscovered_art(void) {
     pop = ui_find_by_name(g_overlay_root, "coll_popup_name");
     assert(pop && strcmp(pop->text, "???") == 0);
     assert(g_focused_node->type == UI_IMAGE);
-    assert(g_focused_node->uv[0] == 0.0f && g_focused_node->uv[1] == 494.0f); /* row 30 */
+    assert(g_focused_node->uv[0] == 0.0f && g_focused_node->uv[1] == 990.0f); /* row 30 * 33 */
     g_profiles[0].discovered_blinds[3 + BOSS_TYPE_THE_HOOK] = 1;
     focus_collection_item(11, 2);
     pop = ui_find_by_name(g_overlay_root, "coll_popup_name");
     assert(game_collection_blind_id(2) == 2 + BOSS_TYPE_THE_HOOK);
     assert(pop && strcmp(pop->text, game_util_get_boss_name(BOSS_TYPE_THE_HOOK)) == 0);
     assert(g_focused_node->type == UI_IMAGE);
-    assert(g_focused_node->uv[1] == 115.0f); /* BlindChips row 7 */
+    assert(g_focused_node->uv[1] == 231.0f); /* BlindChips row 7 * 33 */
 
     /* Enhancements and seals are always shown (reference collection doesn't
      * hide them); editions have a Base cell and mask only the other four. */
