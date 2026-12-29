@@ -77,11 +77,13 @@ bool tag_add_tag(int type)
     {
         if (!g_game_state.tags.tags[i].triggered
             && g_game_state.tags.tags[i].type == TAG_TYPE_DOUBLE
-            && type != TAG_TYPE_DOUBLE)
+            && type != TAG_TYPE_DOUBLE
+            && g_game_state.tags.tag_count <= 6)
         {
-            /* Capacity first: a rejected add must not burn the Double. */
-            if (g_game_state.tags.tag_count >= 8)
-                return false;
+            /* Capacity first: a rejected add must not burn the Double. At
+             * count 7 only the original would fit — spending the Double on a
+             * single copy burns it too, so fall through to the normal add
+             * and keep the Double for a later tag. */
             g_game_state.tags.tags[i].triggered = true;
             // Add original
             int idx = g_game_state.tags.tag_count++;
