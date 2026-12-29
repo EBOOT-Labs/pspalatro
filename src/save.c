@@ -59,7 +59,9 @@ bool save_ensure_dir(void) {
 // the kernel defers a power-button press until the write completes. Counter
 // (not bool) so nested saves — game_save_settings() calls
 // game_save_collection() + game_save_high_scores() — release the lock only
-// when the outermost write finishes.
+// when the outermost write finishes. The HAL layer refcounts across owners
+// (hal_power.c), so the suspend callback's lock/unlock cannot release this
+// guard's hold early.
 static int g_save_io_in_flight = 0;
 
 void save_guard_begin(void) {
