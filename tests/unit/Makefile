@@ -417,6 +417,11 @@ BG_TARGET = test_bg_tune
 DSBG_SRCS = test_draw_stage_bg.c ../../src/draw_stage_bg.c ../../src/bg_tune.c ../../src/anim_track.c test_stubs.c
 DSBG_TARGET = test_draw_stage_bg
 
+# Bind-cache discipline, against the real graphics_bind_cache.inc (the seam
+# graphics.c includes; graphics.c itself is not host-linkable).
+BCT_SRCS = test_bind_cache.c test_stubs.c
+BCT_TARGET = test_bind_cache
+
 # Deck-info index guards (suit/y bounds): links the real draw_deck_info.c, which
 # no suite linked before — its bucket loop trusted card->suit blindly.
 DDI_SRCS = test_draw_deck_info.c ../../src/draw_deck_info.c ../../src/util_cards.c ../../src/util_deck.c test_stubs.c
@@ -1210,6 +1215,9 @@ $(BG_TARGET): $(BG_SRCS)
 
 $(DSBG_TARGET): $(DSBG_SRCS)
 	$(CC) $(CFLAGS) -o $(DSBG_TARGET) $(DSBG_SRCS) $(LDFLAGS) -lm
+
+$(BCT_TARGET): $(BCT_SRCS)
+	$(CC) $(CFLAGS) -o $(BCT_TARGET) $(BCT_SRCS) $(LDFLAGS) -lm
 
 $(DDI_TARGET): $(DDI_SRCS)
 	$(CC) $(CFLAGS) -o $(DDI_TARGET) $(DDI_SRCS) $(LDFLAGS) -lm
