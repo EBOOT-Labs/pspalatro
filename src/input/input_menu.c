@@ -65,6 +65,16 @@ void game_input_update_run_setup(bool no_input) {
             audio_play_sfx(SFX_HIGHLIGHT, 0.3f);
         g_game_state.setup.active_tab = tab;
     } else if (input_was_button_pressed(INPUT_BUTTON_RIGHT_TRIGGER)) {
+        /* RB on the Challenges tab opens the list (same destination as
+         * X-on-PLAY below): cycling further would wrap back to New Run and
+         * read as "RB does nothing for challenges". */
+        if (g_game_state.setup.active_tab == 2) {
+            audio_play_sfx(SFX_BUTTON, 0.5f);
+            g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_MENU_CHALLENGES;
+            g_game_state.ui_anim.highlighted_item = 0;
+            input_consume_button(INPUT_BUTTON_RIGHT_TRIGGER);
+            return;
+        }
         int tab = g_game_state.setup.active_tab;
         do {
             tab = (tab + 1) % 3;
