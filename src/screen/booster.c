@@ -185,7 +185,7 @@ void ui_update_booster_open(void)
                 g_game_state.shop.booster_total_items > 1) {
                 float gap = (300.0f - g_game_state.shop.booster_total_items * 54.0f) /
                             (float)(g_game_state.shop.booster_total_items - 1);
-                n->gap = gap > 8.0f ? gap : 8.0f;
+                n->gap = gap > 0.0f ? gap : 0.0f; /* mega celestial: (300-5*54)/4 = 7.5 fits exactly */
             } else {
                 n->gap = 8.0f;
             }
