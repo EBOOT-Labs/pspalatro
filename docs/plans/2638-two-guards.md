@@ -1,6 +1,6 @@
 # Plan: #2638 — two guards for states that already burned a session
 
-**Current** — the plan being implemented for #2638; once merged it is the record of the decision.
+**Current** — implemented for #2638; once merged it is the record of the decision.
 **Issue:** [#2638](https://github.com/scotthawes/PSP-latro/issues/2638)
 
 ## Goal
