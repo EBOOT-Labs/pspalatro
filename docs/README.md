@@ -289,6 +289,7 @@ when.
 | [`plans/2606-wayfinder-decision-briefs.md`](plans/2606-wayfinder-decision-briefs.md) | Decision briefs for wayfinder tickets #2606/#2613/#2618 — decisions made 2026-12-29 (#2618 waived, #2613 archived read-only, #2606 tail settled) |
 | [`plans/2737-sidebar-baked-fallback-removal.md`](plans/2737-sidebar-baked-fallback-removal.md) | Remaining #2737 slices: delete the baked sidebar fallback (host-testable, gated on a maintainer decision), hardware look, then retire the baked assets (#2737) |
 | [`plans/2684-slp-fastmath-miscompile.md`](plans/2684-slp-fastmath-miscompile.md) | Root-cause the psp-gcc 15.2 SLP/fast-math miscompile behind #2667: established bisect, candidate sites, and the hardware/toolchain evidence still needed (#2684) |
+| [`plans/owner-bug-visual-fix-plans.md`](plans/owner-bug-visual-fix-plans.md) | Per-report fix plans for the visual owner bug reports (#1/#2/#3/#8/#9/#11–#14): exact files, golden/screenshot gates, and the not-a-bug dispositions for #4/#10 |
 | [`plans/2855-locked-deck-preview.md`](plans/2855-locked-deck-preview.md) | Locked decks preview the locked card back in run setup, on initial build and on deck change (#2855) |
 | [`plans/2569-new-file-scope.md`](plans/2569-new-file-scope.md) | New source files inherit screens declaring same-stem module siblings; orphans still sweep all screens (#2569) |
 | [`plans/2567-build-number-golden-scope.md`](plans/2567-build-number-golden-scope.md) | A changed build number claims the golden.json build-number screens (menu and title) in scope and staleness (#2567) |
