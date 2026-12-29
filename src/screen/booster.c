@@ -6,6 +6,7 @@
 #include "ui/ui_screen.h" // Root nickname: ui_screen.c owns the node; this file only reads/updates it.
 
 #include "booster_open_beat.h" // #2034 — the opening beat; BOOSTER_REVEAL_FRAMES lives there now
+#include "booster_row.h"       // BOOSTER_ROW_CENTRE_X for the content-column inset below
 #include <stdio.h>
 
 // (the booster tree root lives in the screen-router slot, UI_SCREEN_BOOSTER)
@@ -40,7 +41,10 @@ void ui_build_booster_open(void)
     // within. This matches how ingame.c centres on CANVAS_X + CANVAS_W/2, and
     // leaves the root full-screen so the dim backdrop quad is unaffected.
     struct UINode *content = ui_vbox(CANVAS_W, SCREEN_HEIGHT, 0);
-    content->margin[3] = CANVAS_X; // left inset: the sidebar's width
+    /* Left inset chosen so the column centres on BOOSTER_ROW_CENTRE_X (262, the
+     * panel centre — owner-adjudicated): centre of a full-width column inset by
+     * m is (SCREEN_WIDTH + m)/2, so m = 2*262 - 480 = 44. */
+    content->margin[3] = 2.0f * BOOSTER_ROW_CENTRE_X - SCREEN_WIDTH;
     content->expand_w = true; content->expand_h = true;
     content->layer = OVERLAY_LAYER_MODAL;
     ui_add_child(root, content);
