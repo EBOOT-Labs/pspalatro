@@ -117,6 +117,12 @@ void audio_set_music_context(enum MusicContext ctx) {
 void audio_fade_music_out_to(enum MusicContext ctx) {
     if (ctx < 0 || ctx >= MUSIC_CONTEXT_COUNT)
         return;
+    /* Nothing playing: the ramp only advances inside the decode branch, so
+     * arming it here would strand the pending context forever. Switch now. */
+    if (g_audio_buffer.ogg_id < 0) {
+        audio_set_music_context(ctx);
+        return;
+    }
     g_music_fade_target = ctx;
     g_music_fading = true;
 }
