@@ -107,6 +107,17 @@ void ui_destroy(struct UINode *node) {
         free(node->children);
     if (g_focused_node == node)
         g_focused_node = NULL;
+    /* Purge the focus list too: freed slots are memset/reused by the pool, so a
+     * stale entry would let focus/navigation dereference a dead (or reused)
+     * node until the next ui_build_focus_list. Compact in place. */
+    for (int i = 0; i < g_focus_count; i++) {
+        if (g_focus_list[i] == node) {
+            for (int j = i + 1; j < g_focus_count; j++)
+                g_focus_list[j - 1] = g_focus_list[j];
+            g_focus_list[--g_focus_count] = NULL;
+            break;
+        }
+    }
     ui_pool_free(node);
 }
 
