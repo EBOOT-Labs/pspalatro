@@ -1085,9 +1085,20 @@ int graphics_load_texture_by_key(const char *load_key) {
     return -1;
 }
 
+/* Bind cache for graphics_set_texture() below. Declared here, above the
+ * destroy path, so destroying/reloading a slot can invalidate it: a reloaded
+ * texture commonly reoccupies the same slot index, and a stale cache hit
+ * would skip the sceGuTexImage bind and sample the freed buffer. */
+static int g_current_set_texture = -1;
+static int g_current_filter = -1;
+
 void graphics_destroy_texture(int texture) {
     if (texture < 0 || texture >= MAX_TEXTURES) {
         return;
+    }
+    if (g_current_set_texture == texture) {
+        g_current_set_texture = -99; /* invalidate, like graphics_set_raw_4444 */
+        g_current_filter = -1;
     }
     // GH #1329: one release path for both flavours. It frees heap-owned pixels,
     // uncharges whichever counter owns them (carray slots used to be charged and
@@ -1190,9 +1201,6 @@ void graphics_reload_all_runtime_pngs(void) {
 
     DEBUG_PRINTF("reload: all runtime PNGs refreshed\n");
 }
-
-static int g_current_set_texture = -1;
-static int g_current_filter = -1;
 
 void graphics_begin_draw();
 
