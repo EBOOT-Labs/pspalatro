@@ -636,8 +636,7 @@ static void test_language_action_opens_picker(void)
  * challenges. RB cycles tabs (0 → 1 → 2), so from New Run the first press
  * lands on Continue and only the note text changes. Pressing RB again while
  * already on Challenges must open the list, same as X-on-PLAY. */
-static void test_rb_on_challenges_tab_opens_list(void)
-{
+static void test_rb_on_challenges_tab_opens_list(void) {
     printf("── test_rb_on_challenges_tab_opens_list ──\n");
     g_game_state.setup.active_tab = 2;
     g_game_state.stage_state.stage = GAME_STAGE_MENU;
