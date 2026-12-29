@@ -310,6 +310,218 @@ void game_draw_shop_selected_booster() {
 // Layout Dump — Backend Buffer (not rendered, for AI/debug access)
 // ============================================================================
 
+static void shop_draw_owned_row(void) {
+    // ── Joker zone: direct draw owned joker card art (IMAGE node IDs 300-304 were removed) ──
+    {
+        // #1010: the buy fly keeps drawing at the spring position until
+        // the glide lands — the 10-frame arrange no longer carries the
+        // card to the bar slot (the movement spring does), so
+        // g_shop_buy_flip_phase == 0 alone would snap it the rest of the
+        // way when the buy coroutine ends. Computed at zone scope (used
+        // both in the owned-row draw and the mid-fly block below).
+        bool _buy_fly_active = (g_shop_buy_flip_phase != 0);
+        {
+            int _last = g_game_state.jokers.joker_count > 0 ? g_game_state.jokers.joker_count - 1 : -1;
+            if (_last >= 0 && _last < 5) {
+                struct DrawObject *_ld = &g_game_state.jokers.jokers[_last].draw;
+                if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
+                    !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
+                    _buy_fly_active = true;
+            }
+            int _lc = g_game_state.consumables.item_count > 0 ? g_game_state.consumables.item_count - 1 : -1;
+            if (_lc >= 0 && _lc < 2) {
+                struct ConsumableItem *_it = &g_game_state.consumables.items[_lc];
+                struct DrawObject *_ld = game_consumable_draw(_it);
+                if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
+                    !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
+                    _buy_fly_active = true;
+            }
+        }
+        {
+            // #2550: the row is the tray, spread — not five fixed slots.
+            for (int _ji = 0; _ji < (int)g_game_state.jokers.joker_count; _ji++) {
+                // #979: the bought joker draws mid-fly at its data position
+                // (flip + price tag) while the buy event runs — skip it here.
+                if (_buy_fly_active && _ji == (int)g_game_state.jokers.joker_count - 1)
+                    continue;
+                float _sx, _sy;
+                game_shop_zone_slot(SHOP_ZONE_JOKER, _ji, &_sx, &_sy);
+                // #915: focused joker in the top row gets the +5% hover zoom
+                float _jw = 34.0f, _jh = 46.0f;
+                if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_JOKERS &&
+                    _ji == g_game_state.ui_anim.highlighted_item) {
+                    _jw = 34.0f * HOVER_ZOOM_SCALE;
+                    _jh = 46.0f * HOVER_ZOOM_SCALE;
+                    _sx -= (_jw - 34.0f) / 2.0f;
+                    _sy -= (_jh - 46.0f) / 2.0f;
+                }
+                struct Joker *_oj = &g_game_state.jokers.jokers[_ji];
+                const struct JokerType *_jt = &g_joker_types[_oj->type];
+                int _tex;
+                float _u, _v;
+                int _tw;
+                game_item_tile(ITEM_TYPE_JOKER, _jt, &_tex, &_u, &_v, &_tw);
+                if (_tex < 0)
+                    continue;
+                // #2875: draw the edition on the owned row too — shop targets
+                // such as Ectoplasm used from a pack become Negative while the
+                // player is looking at this row.
+                int _jed = (int)_oj->edition;
+                card_draw_edition_begin(_jed);
+                graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
+                graphics_draw_quad(_sx, _sy, (int)_jw, (int)_jh, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
+                                   COLOR_RGBA_WHITE);
+                card_draw_edition_end(_jed);
+                graphics_set_no_texture();
+                card_draw_edition_overlay(&_oj->draw, _jed, _sx, _sy, _jw, _jh, 0.0f);
+                // #999: static ability sticker badges + debuff X on owned
+                // shop jokers; #2943: win sticker gated by the Display
+                // Stickers setting (reference card.lua:4480-4502).
+                joker_draw_stickers(_oj, _sx, _sy, _jw, _jh, 0.0f, _oj->draw.alpha);
+                joker_draw_win_sticker(_oj, _sx, _sy, _jw, _jh, 0.0f, _oj->draw.alpha);
+                if (_oj->debuffed)
+                    card_draw_debuff_overlay(_sx, _sy, _jw, _jh);
+            }
+        }
+
+        // #979: flying joker — starts as its back, pinches to a line, then
+        // the front opens while the arrange flies it from the slot to the
+        // bar slot; the price tag pops in attached to the card. Position =
+        // data position (arrange lerp). Back state is scoped strictly to
+        // these frames — phase resets when the buy event ends. #1010: the
+        // block also runs (front, full width) while the movement spring is
+        // still gliding, so the fly lands instead of snapping.
+        if (_buy_fly_active && g_game_state.jokers.joker_count > 0 && g_game_state.jokers.joker_count - 1 < 5) {
+            struct Joker *_fj = &g_game_state.jokers.jokers[g_game_state.jokers.joker_count - 1];
+            float _fx = _fj->draw.x, _fy = _fj->draw.y;
+            float _fw = CARD_WIDTH * g_shop_buy_flip_w;
+            if (_fw < 2.0f)
+                _fw = 2.0f; // edge-on line, never degenerate
+            if (g_shop_buy_flip_phase == 1) {
+                shop_draw_card_back(_fx, _fy, _fw, CARD_HEIGHT);
+            } else {
+                const struct JokerType *_jt = &g_joker_types[_fj->type];
+                int _tex;
+                float _u, _v;
+                int _tw;
+                game_item_tile(ITEM_TYPE_JOKER, _jt, &_tex, &_u, &_v, &_tw);
+                if (_tex >= 0) {
+                    int _fed = (int)_fj->edition;
+                    card_draw_edition_begin(_fed);
+                    graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
+                    graphics_draw_quad(_fx, _fy, _fw, CARD_HEIGHT, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
+                                       COLOR_RGBA_WHITE);
+                    card_draw_edition_end(_fed);
+                    graphics_set_no_texture();
+                    card_draw_edition_overlay(&_fj->draw, _fed, _fx, _fy, _fw, CARD_HEIGHT, 0.0f);
+                }
+            }
+            shop_draw_flying_tag(_fx, _fy);
+        }
+    }
+
+    // ── Consumable zone: direct draw owned consumable card art ──
+    {
+        // #1010: same fly-until-landed extension as the joker zone —
+        // computed at zone scope (used in the owned-row draw and the
+        // mid-fly block below).
+        bool _cons_fly_active = (g_shop_buy_flip_phase != 0);
+        {
+            int _lc = g_game_state.consumables.item_count > 0 ? g_game_state.consumables.item_count - 1 : -1;
+            if (_lc >= 0 && _lc < 2) {
+                struct ConsumableItem *_it = &g_game_state.consumables.items[_lc];
+                struct DrawObject *_ld = game_consumable_draw(_it);
+                if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
+                    !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
+                    _cons_fly_active = true;
+            }
+        }
+        {
+            for (int _ci = 0; _ci < (int)g_game_state.consumables.item_count; _ci++) {
+                // #979: bought consumable draws mid-fly at its data position
+                if (_cons_fly_active && _ci == (int)g_game_state.consumables.item_count - 1)
+                    continue;
+                float _sx, _sy;
+                game_shop_zone_slot(SHOP_ZONE_CONSUMABLE, _ci, &_sx, &_sy);
+                // #915: focused consumable in the top row gets the +5% hover zoom
+                float _cw2 = 34.0f, _ch2 = 46.0f;
+                if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_CONSUMABLES &&
+                    _ci == g_game_state.ui_anim.highlighted_item) {
+                    _cw2 = 34.0f * HOVER_ZOOM_SCALE;
+                    _ch2 = 46.0f * HOVER_ZOOM_SCALE;
+                    _sx -= (_cw2 - 34.0f) / 2.0f;
+                    _sy -= (_ch2 - 46.0f) / 2.0f;
+                }
+                struct ConsumableItem *_con = &g_game_state.consumables.items[_ci];
+                int _tex;
+                float _u, _v;
+                int _tw;
+                if (_con->type == ITEM_TYPE_TAROT)
+                    game_item_tile(ITEM_TYPE_TAROT, &g_tarot_types[_con->tarot.type], &_tex, &_u, &_v, &_tw);
+                else if (_con->type == ITEM_TYPE_PLANET)
+                    game_item_tile(ITEM_TYPE_PLANET, &g_planet_types[_con->planet.type], &_tex, &_u, &_v, &_tw);
+                else if (_con->type == ITEM_TYPE_SPECTRAL)
+                    game_item_tile(ITEM_TYPE_SPECTRAL, &g_spectral_types[_con->spectral.type], &_tex, &_u, &_v, &_tw);
+                else
+                    continue;
+                if (_tex < 0)
+                    continue;
+                int _ced = game_consumable_edition(_con);
+                card_draw_edition_begin(_ced);
+                graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
+                graphics_draw_quad(_sx, _sy, (int)_cw2, (int)_ch2, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
+                                   COLOR_RGBA_WHITE);
+                card_draw_edition_end(_ced);
+                graphics_set_no_texture();
+                card_draw_edition_overlay(game_consumable_draw(_con), _ced, _sx, _sy, _cw2, _ch2, 0.0f);
+            }
+        }
+
+        // #979: flying consumable — same flip + tag as the joker fly. The
+        // arrange animates planet.draw (planets) or tarot.draw (tarots /
+        // spectrals) per game_set_initial_final_consumable_position.
+        // #1010: also runs (front, full width) while the spring glides.
+        if (_cons_fly_active && g_game_state.consumables.item_count > 0 &&
+            g_game_state.consumables.item_count - 1 < 2) {
+            struct ConsumableItem *_fc = &g_game_state.consumables.items[g_game_state.consumables.item_count - 1];
+            struct DrawObject *_fd = game_consumable_draw(_fc);
+            float _fx = _fd->x, _fy = _fd->y;
+            float _fw = CARD_WIDTH * g_shop_buy_flip_w;
+            if (_fw < 2.0f)
+                _fw = 2.0f;
+            if (g_shop_buy_flip_phase == 1) {
+                shop_draw_card_back(_fx, _fy, _fw, CARD_HEIGHT);
+            } else {
+                int _tex;
+                float _u, _v;
+                int _tw;
+                if (_fc->type == ITEM_TYPE_TAROT)
+                    game_item_tile(ITEM_TYPE_TAROT, &g_tarot_types[_fc->tarot.type], &_tex, &_u, &_v, &_tw);
+                else if (_fc->type == ITEM_TYPE_PLANET)
+                    game_item_tile(ITEM_TYPE_PLANET, &g_planet_types[_fc->planet.type], &_tex, &_u, &_v, &_tw);
+                else if (_fc->type == ITEM_TYPE_SPECTRAL)
+                    game_item_tile(ITEM_TYPE_SPECTRAL, &g_spectral_types[_fc->spectral.type], &_tex, &_u, &_v, &_tw);
+                else {
+                    _tex = -1;
+                    _u = _v = 0.0f;
+                    _tw = 0;
+                }
+                if (_tex >= 0) {
+                    int _fced = game_consumable_edition(_fc);
+                    card_draw_edition_begin(_fced);
+                    graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
+                    graphics_draw_quad(_fx, _fy, _fw, CARD_HEIGHT, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
+                                       COLOR_RGBA_WHITE);
+                    card_draw_edition_end(_fced);
+                    graphics_set_no_texture();
+                    card_draw_edition_overlay(_fd, _fced, _fx, _fy, _fw, CARD_HEIGHT, 0.0f);
+                }
+            }
+            shop_draw_flying_tag(_fx, _fy);
+        }
+    }
+}
+
 void game_draw_shop(void) {
     struct UINode *root = ui_screen_root(UI_SCREEN_SHOP);
     // #1832: the sidebar is drawn ONCE, before the substage switch, so every
@@ -754,218 +966,7 @@ void game_draw_shop(void) {
         //     graphics_set_no_texture();
         // }
 
-        // ── Joker zone: direct draw owned joker card art (IMAGE node IDs 300-304 were removed) ──
-        {
-            // #1010: the buy fly keeps drawing at the spring position until
-            // the glide lands — the 10-frame arrange no longer carries the
-            // card to the bar slot (the movement spring does), so
-            // g_shop_buy_flip_phase == 0 alone would snap it the rest of the
-            // way when the buy coroutine ends. Computed at zone scope (used
-            // both in the owned-row draw and the mid-fly block below).
-            bool _buy_fly_active = (g_shop_buy_flip_phase != 0);
-            {
-                int _last = g_game_state.jokers.joker_count > 0 ? g_game_state.jokers.joker_count - 1 : -1;
-                if (_last >= 0 && _last < 5) {
-                    struct DrawObject *_ld = &g_game_state.jokers.jokers[_last].draw;
-                    if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
-                        !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
-                        _buy_fly_active = true;
-                }
-                int _lc = g_game_state.consumables.item_count > 0 ? g_game_state.consumables.item_count - 1 : -1;
-                if (_lc >= 0 && _lc < 2) {
-                    struct ConsumableItem *_it = &g_game_state.consumables.items[_lc];
-                    struct DrawObject *_ld = game_consumable_draw(_it);
-                    if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
-                        !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
-                        _buy_fly_active = true;
-                }
-            }
-            {
-                // #2550: the row is the tray, spread — not five fixed slots.
-                for (int _ji = 0; _ji < (int)g_game_state.jokers.joker_count; _ji++) {
-                    // #979: the bought joker draws mid-fly at its data position
-                    // (flip + price tag) while the buy event runs — skip it here.
-                    if (_buy_fly_active && _ji == (int)g_game_state.jokers.joker_count - 1)
-                        continue;
-                    float _sx, _sy;
-                    game_shop_zone_slot(SHOP_ZONE_JOKER, _ji, &_sx, &_sy);
-                    // #915: focused joker in the top row gets the +5% hover zoom
-                    float _jw = 34.0f, _jh = 46.0f;
-                    if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_JOKERS &&
-                        _ji == g_game_state.ui_anim.highlighted_item) {
-                        _jw = 34.0f * HOVER_ZOOM_SCALE;
-                        _jh = 46.0f * HOVER_ZOOM_SCALE;
-                        _sx -= (_jw - 34.0f) / 2.0f;
-                        _sy -= (_jh - 46.0f) / 2.0f;
-                    }
-                    struct Joker *_oj = &g_game_state.jokers.jokers[_ji];
-                    const struct JokerType *_jt = &g_joker_types[_oj->type];
-                    int _tex;
-                    float _u, _v;
-                    int _tw;
-                    game_item_tile(ITEM_TYPE_JOKER, _jt, &_tex, &_u, &_v, &_tw);
-                    if (_tex < 0)
-                        continue;
-                    // #2875: draw the edition on the owned row too — shop targets
-                    // such as Ectoplasm used from a pack become Negative while the
-                    // player is looking at this row.
-                    int _jed = (int)_oj->edition;
-                    card_draw_edition_begin(_jed);
-                    graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
-                    graphics_draw_quad(_sx, _sy, (int)_jw, (int)_jh, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
-                                       COLOR_RGBA_WHITE);
-                    card_draw_edition_end(_jed);
-                    graphics_set_no_texture();
-                    card_draw_edition_overlay(&_oj->draw, _jed, _sx, _sy, _jw, _jh, 0.0f);
-                    // #999: static ability sticker badges + debuff X on owned
-                    // shop jokers; #2943: win sticker gated by the Display
-                    // Stickers setting (reference card.lua:4480-4502).
-                    joker_draw_stickers(_oj, _sx, _sy, _jw, _jh, 0.0f, _oj->draw.alpha);
-                    joker_draw_win_sticker(_oj, _sx, _sy, _jw, _jh, 0.0f, _oj->draw.alpha);
-                    if (_oj->debuffed)
-                        card_draw_debuff_overlay(_sx, _sy, _jw, _jh);
-                }
-            }
-
-            // #979: flying joker — starts as its back, pinches to a line, then
-            // the front opens while the arrange flies it from the slot to the
-            // bar slot; the price tag pops in attached to the card. Position =
-            // data position (arrange lerp). Back state is scoped strictly to
-            // these frames — phase resets when the buy event ends. #1010: the
-            // block also runs (front, full width) while the movement spring is
-            // still gliding, so the fly lands instead of snapping.
-            if (_buy_fly_active && g_game_state.jokers.joker_count > 0 && g_game_state.jokers.joker_count - 1 < 5) {
-                struct Joker *_fj = &g_game_state.jokers.jokers[g_game_state.jokers.joker_count - 1];
-                float _fx = _fj->draw.x, _fy = _fj->draw.y;
-                float _fw = CARD_WIDTH * g_shop_buy_flip_w;
-                if (_fw < 2.0f)
-                    _fw = 2.0f; // edge-on line, never degenerate
-                if (g_shop_buy_flip_phase == 1) {
-                    shop_draw_card_back(_fx, _fy, _fw, CARD_HEIGHT);
-                } else {
-                    const struct JokerType *_jt = &g_joker_types[_fj->type];
-                    int _tex;
-                    float _u, _v;
-                    int _tw;
-                    game_item_tile(ITEM_TYPE_JOKER, _jt, &_tex, &_u, &_v, &_tw);
-                    if (_tex >= 0) {
-                        int _fed = (int)_fj->edition;
-                        card_draw_edition_begin(_fed);
-                        graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
-                        graphics_draw_quad(_fx, _fy, _fw, CARD_HEIGHT, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
-                                           COLOR_RGBA_WHITE);
-                        card_draw_edition_end(_fed);
-                        graphics_set_no_texture();
-                        card_draw_edition_overlay(&_fj->draw, _fed, _fx, _fy, _fw, CARD_HEIGHT, 0.0f);
-                    }
-                }
-                shop_draw_flying_tag(_fx, _fy);
-            }
-        }
-
-        // ── Consumable zone: direct draw owned consumable card art ──
-        {
-            // #1010: same fly-until-landed extension as the joker zone —
-            // computed at zone scope (used in the owned-row draw and the
-            // mid-fly block below).
-            bool _cons_fly_active = (g_shop_buy_flip_phase != 0);
-            {
-                int _lc = g_game_state.consumables.item_count > 0 ? g_game_state.consumables.item_count - 1 : -1;
-                if (_lc >= 0 && _lc < 2) {
-                    struct ConsumableItem *_it = &g_game_state.consumables.items[_lc];
-                    struct DrawObject *_ld = game_consumable_draw(_it);
-                    if (!move_spring_settled(_ld->x, _ld->spring_vx, _ld->final_x) ||
-                        !move_spring_settled(_ld->y, _ld->spring_vy, _ld->final_y))
-                        _cons_fly_active = true;
-                }
-            }
-            {
-                for (int _ci = 0; _ci < (int)g_game_state.consumables.item_count; _ci++) {
-                    // #979: bought consumable draws mid-fly at its data position
-                    if (_cons_fly_active && _ci == (int)g_game_state.consumables.item_count - 1)
-                        continue;
-                    float _sx, _sy;
-                    game_shop_zone_slot(SHOP_ZONE_CONSUMABLE, _ci, &_sx, &_sy);
-                    // #915: focused consumable in the top row gets the +5% hover zoom
-                    float _cw2 = 34.0f, _ch2 = 46.0f;
-                    if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_CONSUMABLES &&
-                        _ci == g_game_state.ui_anim.highlighted_item) {
-                        _cw2 = 34.0f * HOVER_ZOOM_SCALE;
-                        _ch2 = 46.0f * HOVER_ZOOM_SCALE;
-                        _sx -= (_cw2 - 34.0f) / 2.0f;
-                        _sy -= (_ch2 - 46.0f) / 2.0f;
-                    }
-                    struct ConsumableItem *_con = &g_game_state.consumables.items[_ci];
-                    int _tex;
-                    float _u, _v;
-                    int _tw;
-                    if (_con->type == ITEM_TYPE_TAROT)
-                        game_item_tile(ITEM_TYPE_TAROT, &g_tarot_types[_con->tarot.type], &_tex, &_u, &_v, &_tw);
-                    else if (_con->type == ITEM_TYPE_PLANET)
-                        game_item_tile(ITEM_TYPE_PLANET, &g_planet_types[_con->planet.type], &_tex, &_u, &_v, &_tw);
-                    else if (_con->type == ITEM_TYPE_SPECTRAL)
-                        game_item_tile(ITEM_TYPE_SPECTRAL, &g_spectral_types[_con->spectral.type], &_tex, &_u, &_v,
-                                       &_tw);
-                    else
-                        continue;
-                    if (_tex < 0)
-                        continue;
-                    int _ced = game_consumable_edition(_con);
-                    card_draw_edition_begin(_ced);
-                    graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
-                    graphics_draw_quad(_sx, _sy, (int)_cw2, (int)_ch2, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
-                                       COLOR_RGBA_WHITE);
-                    card_draw_edition_end(_ced);
-                    graphics_set_no_texture();
-                    card_draw_edition_overlay(game_consumable_draw(_con), _ced, _sx, _sy, _cw2, _ch2, 0.0f);
-                }
-            }
-
-            // #979: flying consumable — same flip + tag as the joker fly. The
-            // arrange animates planet.draw (planets) or tarot.draw (tarots /
-            // spectrals) per game_set_initial_final_consumable_position.
-            // #1010: also runs (front, full width) while the spring glides.
-            if (_cons_fly_active && g_game_state.consumables.item_count > 0 &&
-                g_game_state.consumables.item_count - 1 < 2) {
-                struct ConsumableItem *_fc = &g_game_state.consumables.items[g_game_state.consumables.item_count - 1];
-                struct DrawObject *_fd = game_consumable_draw(_fc);
-                float _fx = _fd->x, _fy = _fd->y;
-                float _fw = CARD_WIDTH * g_shop_buy_flip_w;
-                if (_fw < 2.0f)
-                    _fw = 2.0f;
-                if (g_shop_buy_flip_phase == 1) {
-                    shop_draw_card_back(_fx, _fy, _fw, CARD_HEIGHT);
-                } else {
-                    int _tex;
-                    float _u, _v;
-                    int _tw;
-                    if (_fc->type == ITEM_TYPE_TAROT)
-                        game_item_tile(ITEM_TYPE_TAROT, &g_tarot_types[_fc->tarot.type], &_tex, &_u, &_v, &_tw);
-                    else if (_fc->type == ITEM_TYPE_PLANET)
-                        game_item_tile(ITEM_TYPE_PLANET, &g_planet_types[_fc->planet.type], &_tex, &_u, &_v, &_tw);
-                    else if (_fc->type == ITEM_TYPE_SPECTRAL)
-                        game_item_tile(ITEM_TYPE_SPECTRAL, &g_spectral_types[_fc->spectral.type], &_tex, &_u, &_v,
-                                       &_tw);
-                    else {
-                        _tex = -1;
-                        _u = _v = 0.0f;
-                        _tw = 0;
-                    }
-                    if (_tex >= 0) {
-                        int _fced = game_consumable_edition(_fc);
-                        card_draw_edition_begin(_fced);
-                        graphics_set_texture(_tex, GRAPHICS_TEXTURE_FILTER_NEAREST);
-                        graphics_draw_quad(_fx, _fy, _fw, CARD_HEIGHT, _u, _v, TEXTURE_CARD_WIDTH, TEXTURE_CARD_HEIGHT,
-                                           COLOR_RGBA_WHITE);
-                        card_draw_edition_end(_fced);
-                        graphics_set_no_texture();
-                        card_draw_edition_overlay(_fd, _fced, _fx, _fy, _fw, CARD_HEIGHT, 0.0f);
-                    }
-                }
-                shop_draw_flying_tag(_fx, _fy);
-            }
-        }
-
+        shop_draw_owned_row();
         // ── Deck (bottom right corner) ──
         game_draw_deck();
 
@@ -1102,6 +1103,9 @@ void game_draw_shop(void) {
             if (sb)
                 ui_draw(sb);
         }
+        /* Signed-off wireframe: the owned row (jokers left, consumables right)
+         * stays visible while a pack is open, like the sidebar. */
+        shop_draw_owned_row();
         break;
     }
     case GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND: {
@@ -1137,6 +1141,9 @@ void game_draw_shop(void) {
             if (sb)
                 ui_draw(sb);
         }
+        /* Owned row stays visible during the pack (wireframe), after the
+         * sidebar so both sit over the dim backdrop. */
+        shop_draw_owned_row();
         break;
     }
     default: {
