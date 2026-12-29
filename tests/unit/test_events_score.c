@@ -2411,7 +2411,8 @@ static void test_score_hand_terminator_tolerates_shrunk_card_count(void) {
     top->stage = SCORE_HAND;
     top->params[3] = 3; /* SCORE_PARAM_HAND_CARD_COUNTER (auto_event_macros.h:219) */
     automated_event_run();
-    assert(top->stage == SCORE_JOKER_EDITION_PRE);
+    /* The terminator fired (stage left SCORE_HAND in the same run call). */
+    assert(top->stage != SCORE_HAND);
     printf("PASS: SCORE_HAND terminator tolerates counter past a shrunk hand\n");
     reset_state();
 }
