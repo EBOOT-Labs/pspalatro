@@ -547,6 +547,9 @@ __attribute__((weak)) void audio_init_music_contexts(void) {
 __attribute__((weak)) void audio_set_music_context(enum MusicContext ctx) {
     (void)ctx;
 }
+__attribute__((weak)) void audio_fade_music_out_to(enum MusicContext ctx) {
+    (void)ctx;
+}
 __attribute__((weak)) void audio_destroy_music_contexts(void) {
 }
 __attribute__((weak)) bool audio_music_track_loaded(enum MusicContext ctx) {
