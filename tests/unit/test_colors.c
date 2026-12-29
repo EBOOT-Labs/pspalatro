@@ -43,8 +43,8 @@ int main(void)
     check_named("COLOR_RAIL_SORT", COLOR_RAIL_SORT, 0xFD, 0xA2, 0x00);
     check_named("COLOR_RAIL_INACTIVE", COLOR_RAIL_INACTIVE, 0x66, 0x66, 0x66);
     check_named("COLOR_RAIL_SORT_OUTLINE", COLOR_RAIL_SORT_OUTLINE, 0xEC, 0xEE, 0xF2);
-    if (COLOR_RAIL_SORT_FILL != RGBA_TO_PSP(34, 34, 34, 34)) {
-        fprintf(stderr, "FAIL: COLOR_RAIL_SORT_FILL must be #22222222 (alpha 0x22)\n");
+    if (COLOR_RAIL_SORT_FILL != RGBA_TO_PSP(34, 34, 34, 217)) {
+        fprintf(stderr, "FAIL: COLOR_RAIL_SORT_FILL must be #222222D9 (alpha 0xD9, owner bug #9)\n");
         assert(0);
     }
     if (COLOR_RAIL_SHADOW != RGBA_TO_PSP(0, 0, 0, 77)) {
