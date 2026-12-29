@@ -27,8 +27,7 @@ bool archive_open(const char *filename)
      * an existing-but-corrupt/non-zip file (stale empty game.love shadowing a
      * good Balatro.exe, say) must not stop the search. A path wins only when
      * its PK header is found AND libzip opens it. */
-    for (int i = 0; i < n_paths; i++)
-    {
+    for (int i = 0; i < n_paths; i++) {
         const char *candidate = fallback_paths[i];
         FILE *fp = fopen(candidate, "rb");
         if (!fp)
@@ -38,24 +37,19 @@ bool archive_open(const char *filename)
         size_t count = 0;
         uint8_t buffer[4];
         bool found = false;
-        while (true)
-        {
+        while (true) {
             int ch = fgetc(fp);
             if (ch == EOF) /* feof and ferror alike: this candidate is not a zip */
                 break;
             uint8_t c = (uint8_t)ch;
 
-            if (count < 4)
-            {
+            if (count < 4) {
                 buffer[count] = c;
-            }
-            else
-            {
+            } else {
                 buffer[3] = c;
             }
 
-            if (count >= 3 && buffer[0] == 'P' && buffer[1] == 'K' && buffer[2] == 0x03 && buffer[3] == 0x04)
-            {
+            if (count >= 3 && buffer[0] == 'P' && buffer[1] == 'K' && buffer[2] == 0x03 && buffer[3] == 0x04) {
                 count -= 3;
                 found = true;
                 break;
@@ -63,8 +57,7 @@ bool archive_open(const char *filename)
 
             count++;
 
-            if (count > 3)
-            {
+            if (count > 3) {
                 buffer[0] = buffer[1];
                 buffer[1] = buffer[2];
                 buffer[2] = buffer[3];
@@ -81,8 +74,7 @@ bool archive_open(const char *filename)
         if (!source)
             continue;
         zip_t *zip = zip_open_from_source(source, 0, &error);
-        if (!zip)
-        {
+        if (!zip) {
             /* Ownership on failure is not documented in zip.h; leaking the
              * source (bounded by the path count, boot-time only) is safer
              * than a possible double-free. */
