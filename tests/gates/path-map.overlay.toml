@@ -129,4 +129,3 @@ build = false
 "src/main.c" = "PSP entry point and unity-build root"
 "src/mem_measure.c" = "diagnostic capture instrumentation (MEM_MEASURE)"
 "src/test_runner.c" = "in-game test runner scaffold"
-"src/ui/ui_pool.c" = "unity UI node pool included by ui.c"
