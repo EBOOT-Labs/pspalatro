@@ -911,6 +911,11 @@ static struct UINode *make_settings_focus_tree(void) {
     struct UINode *music = root->children[1];
     sfx->nav_down = music;
     music->nav_up = sfx;
+    /* Build the focus list for this tree. This used to be skipped: the test
+     * passed through stale g_focus_list entries from earlier trees whose pool
+     * slots the new nodes happened to reuse. ui_destroy now purges stale
+     * entries properly, so the list must be built for real. */
+    ui_build_focus_list(root);
     return root;
 }
 
