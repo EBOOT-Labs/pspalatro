@@ -276,7 +276,7 @@ STK_TARGET = test_stickers
 TM_SRCS = test_texture_mapping.c ../../src/draw_core.c ../../src/lazy_tex.c test_stubs.c ../../src/game_data.c
 TM_TARGET = test_texture_mapping
 
-CH_SRCS = test_challenges.c ../../src/challenge.c test_stubs.c
+CH_SRCS = test_challenges.c ../../src/challenge.c ../../src/util_deck.c test_stubs.c
 CH_TARGET = test_challenges
 TAG_SRCS = test_tag_system.c ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/anim_track.c ../../src/game_poker_eval.c ../../src/util_shop.c ../../src/util_boss.c ../../src/hand_layout.c
 TAG_TARGET = test_tag_system

@@ -561,6 +561,11 @@ bool challenge_has_rule(int rule_id)
 
 void game_start_challenge_run(int challenge_idx)
 {
+    /* Bound-check like every sibling query: -1 is the documented "not in
+     * challenge" sentinel for challenge_index, and callers feed this from
+     * stored state (game_state.c:607). */
+    if (challenge_idx < 0 || challenge_idx >= CHALLENGE_COUNT)
+        return;
     const struct Challenge *ch = &g_challenges[challenge_idx];
 
     // Store challenge identity in modifiers
