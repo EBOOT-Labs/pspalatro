@@ -25,7 +25,10 @@
 #include "draw_api.h"
 
 #define BOOSTER_ROW_GAP 8.0f                              // spec: fixed gap, not a pitch
-#define BOOSTER_ROW_CENTRE_X (CANVAS_X + CANVAS_W * 0.5f) // 292.0 — the play area
+// 262.0 — the PANEL rect centre (112 + 300/2), owner-adjudicated 2026-12-29
+// (pack-opening wireframe): at the old canvas centre 292 the 5-card row (277px)
+// ended at x430, crossing into the deck column at x420; at 262 it ends at x400.
+#define BOOSTER_ROW_CENTRE_X 262.0f
 #define BOOSTER_ROW_HALF_GROWTH_X ((BOOSTER_CARD_WIDTH - CARD_WIDTH) * 0.5f)
 #define BOOSTER_ROW_HALF_GROWTH_Y ((BOOSTER_CARD_HEIGHT - CARD_HEIGHT) * 0.5f)
 
