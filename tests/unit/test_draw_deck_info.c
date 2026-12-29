@@ -16,8 +16,10 @@ struct GameState g_game_state;
 
 /* Strong stubs for symbols draw_deck_info.c pulls from files this suite does
  * not link (graphics.c / game.c / game_util.c / draw_core.c). */
-void graphics_set_offscreen_render_target(void) {}
-void graphics_unset_offscreen_render_target(void) {}
+void graphics_set_offscreen_render_target(void) {
+}
+void graphics_unset_offscreen_render_target(void) {
+}
 void ui_create_subpage_draw(struct UINode *root) {
     (void)root;
 }

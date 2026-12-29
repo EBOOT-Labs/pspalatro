@@ -246,8 +246,7 @@ void game_draw_deck_info(void) {
 
     // Footer: focused card name (or controls hint) + Close button out of the grid.
     if (g_game_state.deck_info.current_card_x >= 0 && g_game_state.deck_info.current_card_y >= 0 &&
-        g_game_state.deck_info.current_card_y < 4 &&
-        g_game_state.deck_info.current_card_x < DECK_INFO_MAX_SUIT_CARDS) {
+        g_game_state.deck_info.current_card_y < 4 && g_game_state.deck_info.current_card_x < DECK_INFO_MAX_SUIT_CARDS) {
         char cardname[64];
         game_set_card_name(&g_game_state.deck_info.current_card, cardname, sizeof(cardname));
         snprintf(str, sizeof(str), "Selected: %s", cardname);
