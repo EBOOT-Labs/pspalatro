@@ -954,16 +954,26 @@ static void bilinear_scale_abgr(const uint8_t *src, int sw, int sh, uint8_t *dst
         float fy = sy - iy;
         if (iy >= sh - 1)
             iy = sh - 2;
+        if (iy < 0)
+            iy = 0; /* sh == 1: sh-2 underflows below the buffer */
+        int iy1 = iy + 1;
+        if (iy1 > sh - 1)
+            iy1 = sh - 1;
         for (int x = 0; x < dw; x++) {
             float sx = x * x_ratio;
             int ix = (int)sx;
             float fx = sx - ix;
             if (ix >= sw - 1)
                 ix = sw - 2;
+            if (ix < 0)
+                ix = 0; /* sw == 1: same underflow on the x axis */
+            int ix1 = ix + 1;
+            if (ix1 > sw - 1)
+                ix1 = sw - 1;
             const uint8_t *p00 = src + (iy * sw + ix) * 4;
-            const uint8_t *p10 = src + (iy * sw + ix + 1) * 4;
-            const uint8_t *p01 = src + ((iy + 1) * sw + ix) * 4;
-            const uint8_t *p11 = src + ((iy + 1) * sw + ix + 1) * 4;
+            const uint8_t *p10 = src + (iy * sw + ix1) * 4;
+            const uint8_t *p01 = src + (iy1 * sw + ix) * 4;
+            const uint8_t *p11 = src + (iy1 * sw + ix1) * 4;
             uint8_t *d = dst + (y * dw + x) * 4;
             for (int c = 0; c < 4; c++) {
                 float top = p00[c] * (1.0f - fx) + p10[c] * fx;
