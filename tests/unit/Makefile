@@ -796,6 +796,14 @@ DUI_TARGET = test_draw_ui
 AUD_SRCS = test_audio.c ../../src/audio.c ../../src/game_data.c test_stubs.c
 AUD_TARGET = test_audio
 
+# dbg_mem accounting counters, against the real src/dbg_mem.c. The byte totals
+# are deliberately conservative (never decremented); the alloc/free counts
+# feed the overlay's leak heuristic and must track live allocations.
+DMEM_SRCS = test_dbg_mem.c ../../src/dbg_mem.c test_stubs.c
+DMEM_TARGET = test_dbg_mem
+$(DMEM_TARGET): $(DMEM_SRCS)
+	$(CC) $(CFLAGS) -o $(DMEM_TARGET) $(DMEM_SRCS) $(LDFLAGS) -lm
+
 # The rule must come AFTER the definitions above: a rule written before them
 # expands to an empty target and make silently falls through to a built-in rule.
 $(AUD_TARGET): CFLAGS += -Istubs
