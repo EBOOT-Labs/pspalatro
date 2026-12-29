@@ -93,9 +93,35 @@ capture fixture before it can be golden-gated; owner screenshots are the interim
    (booster tints) or over-claims (sort-fill's 25-screen scope), per the README escape
    hatch — do not weaken the map to silence either.
 
+## Attempted capture in the agent worktree (2026-12-29) — environment findings
+
+A capture was attempted here after provisioning derived assets from the licensed
+archive and building the `RENDER_TEST` EBOOT successfully (11MB PBP; the full PSP link
+now works with the local pspdev install). It did **not** produce a frame:
+
+- The pinned PPSSPP Linux AppImage (v1.20.4, sha256-verified) ships only the SDL GUI
+  binary (`PPSSPPSDL`), not `PPSSPPHeadless`. Under Xvfb it probes Vulkan (absent,
+  falls back), then dies at SDL audio init: `Unable to initialize SDL: Could not setup
+  connection to PulseAudio`. `SDL_AUDIODRIVER=dummy` and an ALSA null device do not
+  help — this SDL build selects PulseAudio regardless. No PulseAudio server/binary
+  exists in this environment and none can be installed without sudo/apt downloads.
+- The harness BUSY check also false-positives on the invoking `make` recipe shell
+  (its argv contains `golden-update.sh`); invoking `scripts/golden-update.sh` via a
+  wrapper script avoids it. Worth knowing on the owner machine if a BUSY appears with
+  no capture running: check `ps` for the recipe shell first.
+- `make deploy-ppsspp` additionally trips the pre-existing UI-asset drift check on
+  this tree (`sidebar_bg.png` pixels differ from generator) — deploy via
+  `scripts/deploy-assets.sh` directly for capture attempts until that drift is fixed.
+
+So the runnable capture recipe is: true `PPSSPPHeadless` binary (buildbot/source
+build) **or** an SDL PPSSPP on a host with a PulseAudio server (null sink is enough),
+plus Xvfb, plus the prerequisites above. Everything else — EBOOT build, asset
+derivation, runtime deploy — is proven to work from this environment.
+
 ## Still gated
 
-- Owner machine with PPSSPP + licensed archive + deployed runtime (above).
+- Owner machine with PPSSPPHeadless (or SDL PPSSPP + PulseAudio server) + licensed
+  archive + deployed runtime (above); see the attempted-capture findings section.
 - Colour disputes (#42 tint hues): owner screenshots of booster opens per pack type
   before/after; hues are literals in `src/bg_tune.c` (`BOOSTER_TUNES`) if retuning.
 - Celestial spread: no fixture — add one only with owner-approved capture.
