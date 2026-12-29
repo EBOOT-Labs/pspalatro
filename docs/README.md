@@ -223,6 +223,7 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`project/backup.md`](project/backup.md) | A backup strategy — never built; git history on the remote is the backup |
 | [`public/issue-tracker.md`](public/issue-tracker.md) | **Proposed** — the tracker document the public repository would carry: no leases, the claim as a comment (#2614) |
 | [`public/tracker-migration.md`](public/tracker-migration.md) | **Proposed** — the maintainer's checklist for moving open issues to the public tracker, and for the claim command that cannot work there (#2614) |
+| [`plans/phase-1-ai-workflow-adoption.md`](plans/phase-1-ai-workflow-adoption.md) | **Proposed** — adopt the four Tier-1 AI practices: pre-push gate, CI concurrency, plan convention (2026-10-11) |
 
 ## Obsidian Vault
 
@@ -250,7 +251,6 @@ when.
 | [`performance_gameplay_2026-09.md`](archive/performance_gameplay_2026-09.md) | What this repo can and cannot measure about frame cost |
 | [`performance_profile_2026-08.md`](archive/performance_profile_2026-08.md) | psp-gprof pass, August 2026 (issue #954) |
 | [`plans/sidebar-single-path-refactor.md`](plans/sidebar-single-path-refactor.md) | The plan that preceded #1332 and #1494; the tracker owns the remaining work |
-| [`plans/phase-1-ai-workflow-adoption.md`](plans/phase-1-ai-workflow-adoption.md) | Adopt the four Tier-1 AI practices: pre-push gate, CI concurrency, plan convention (2026-10-11) |
 | [`plans/2253-unmerged-branches-artefact-test.md`](plans/2253-unmerged-branches-artefact-test.md) | Teach check-unmerged-branches the artefact test (#2253) |
 | [`plans/2254-status-freshness-bound.md`](plans/2254-status-freshness-bound.md) | Bound STATUS.md stamp freshness at 120 commits (#2254) |
 | [`plans/2550-2553-owned-row-deck-blind-select.md`](plans/2550-2553-owned-row-deck-blind-select.md) | The owned row, the deck column and blind select's three panels inside the panel (#2550, #2553) |
