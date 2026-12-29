@@ -14,7 +14,6 @@
 #
 # Usage:
 #   ./scripts/check-context.sh
-#   ./scripts/check-context.sh --fix   # update line counts (TODO)
 #
 # Exit code: 0 if all references valid, 1 on missing files, 2 on line count drift.
 #
