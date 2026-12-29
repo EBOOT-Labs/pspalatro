@@ -1127,8 +1127,7 @@ static void test_checkpoint_save(void)
  * unclamped (unlike every neighbouring field), then used to index
  * g_deck_configs[]/g_stake_names[] and friends. A crafted save with a valid
  * XOR byte (trivially recomputed) carrying 999 must clamp to deck 0/stake 0. */
-static void test_load_clamps_selected_back_and_stake(void)
-{
+static void test_load_clamps_selected_back_and_stake(void) {
     struct SaveData s;
     memset(&s, 0, sizeof(s));
     s.magic = SAVE_MAGIC;
