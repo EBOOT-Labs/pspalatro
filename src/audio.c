@@ -345,7 +345,7 @@ void audio_update(void) {
                 }
             }
             const int gain_i = (int)((float)g_settings.music_volume * (float)g_settings.master_volume / 100.0f *
-                                     32768.0f * g_music_fade_scale +
+                                         32768.0f * g_music_fade_scale +
                                      0.5f);
             const int chunk_samples = g_audio_buffer.src_buffer_size / 4;
             for (int c = 0; c < batch; c++) {

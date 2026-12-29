@@ -456,10 +456,10 @@ static void test_music_fade_ramps_gain_to_zero(void) {
     view->written = 0;
     audio_update();
     audio_play_ogg(0, 1.0f);
-    long base = g_ov_ramp_pos;
+    g_ov_ramp_pos = 0;
     view->written = 0;
     audio_update();
-    assert(((const int16_t *)view->chunks[0].data)[2] == base + 2);
+    assert(((const int16_t *)view->chunks[0].data)[2] == 2);
     g_ov_ramp = 0;
     printf("PASS: music fade ramps gain down per batch and resets cleanly\n");
 }
