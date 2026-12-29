@@ -206,7 +206,8 @@ int game_util_get_first_shop_single_index(void) {
 
 int game_util_get_first_shop_booster_index(void) {
     int limit = g_game_state.shop.booster_count;
-    if (limit > MAX_BOOSTERS) limit = MAX_BOOSTERS;
+    if (limit > MAX_BOOSTERS)
+        limit = MAX_BOOSTERS;
     return shop_find_first_avail(limit, shop_booster_avail);
 }
 
@@ -239,13 +240,15 @@ void game_util_consume_shop_booster(int index) {
 
 int game_util_get_first_shop_item_index(void) {
     int limit = g_game_state.shop.total_items;
-    if (limit > MAX_ITEM_TYPES) limit = MAX_ITEM_TYPES;
+    if (limit > MAX_ITEM_TYPES)
+        limit = MAX_ITEM_TYPES;
     return shop_find_first_avail(limit, shop_item_avail);
 }
 
 int game_util_get_first_shop_booster_item_index(void) {
     int limit = g_game_state.shop.booster_total_items;
-    if (limit > MAX_ITEM_TYPES) limit = MAX_ITEM_TYPES;
+    if (limit > MAX_ITEM_TYPES)
+        limit = MAX_ITEM_TYPES;
     return shop_find_first_avail(limit, shop_booster_item_avail);
 }
 
@@ -267,7 +270,8 @@ typedef bool (*shop_index_pred)(int idx, void *ctx);
 int game_util_pick_random_filtered(int total, shop_index_pred is_eligible, void *ctx)
 {
     if (total <= 0) return 0;
-    if (total > 256) total = 256; /* possible[] bound — latent API guard */
+    if (total > 256)
+        total = 256; /* possible[] bound — latent API guard */
     int possible[256];
     int count = 0;
     for (int i = 0; i < total; i++)
