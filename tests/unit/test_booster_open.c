@@ -312,6 +312,32 @@ int main(void)
     check_panel_arity(MAX_BOOSTER_SLOTS, "standard-mega");
     teardown();
 
+    // ── CELESTIAL, NORMAL: choices spread across the panel width ─────────
+    // Signed-off wireframe: celestial picks spread x112..412 at 54x73 (the pick
+    // goes straight to a consumable slot), unlike the centred 49x66 row.
+    clear_state();
+    event_init();
+    g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_CELESTIAL;
+    g_game_state.shop.opened_booster.size = BOOSTER_PACK_SIZE_NORMAL;
+    game_init_booster_items();
+    assert(g_game_state.shop.booster_total_items == 3);
+
+    ui_build_booster_open();
+    assert(ui_screen_root(UI_SCREEN_BOOSTER) != NULL);
+    for (int f = 0; f < BOOSTER_BEAT_OPEN_FRAMES + MAX_BOOSTER_SLOTS * BOOSTER_BEAT_REVEAL_FRAMES; f++)
+        ui_update_booster_open();
+    {
+        struct UINode *s0 = find_slot(0);
+        struct UINode *s2 = find_slot(2);
+        assert(s0 && s2 && s0->visible && s2->visible);
+        assert(fabsf(s0->w - 54.0f) < 0.5f && fabsf(s0->h - 73.0f) < 0.5f);
+        assert(fabsf(s0->x - (BOOSTER_ROW_CENTRE_X - 150.0f)) < 1.0f);         /* 262-150=112 panel left */
+        assert(fabsf(s2->x + s2->w - (BOOSTER_ROW_CENTRE_X + 150.0f)) < 1.0f); /* 412 panel right */
+        printf("  celestial: slots spread %.1f..%.1f at %.0fpx wide\n", (double)s0->x, (double)(s2->x + s2->w),
+               (double)s0->w);
+    }
+    teardown();
+
     // ── #1782 step 3: the focus path the description hangs off ───────────
     //
     // NOT a claim that step 3 shipped here. The focused card's description
