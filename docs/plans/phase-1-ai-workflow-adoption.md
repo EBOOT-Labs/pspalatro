@@ -7,7 +7,7 @@ tags: [ai,agents,workflow,adoption,phase1]
 
 # Plan: Phase 1 — AI Workflow Adoption
 
-**Done** — Adopt the four Tier-1 practices from the AI workflow research (2026-10-11).
+**Current** — Adopt the four Tier-1 practices from the AI workflow research (2026-10-11).
 Owner waived scorecard measurement on 2026-12-29. The three Changes below are verified
 in-tree: `.githooks/pre-push` + `scripts/pre-push-checks.sh` (superseding the local
 `keep/pre-push`), CI concurrency in `.github/workflows/ci.yml`, and this plan indexed in

@@ -7,7 +7,7 @@ tags: [publication, wayfinder, counsel, licence]
 
 # Decision briefs: #2606 (map), #2613 (first commit), #2618 (counsel gate)
 
-**Done** — decisions made 2026-12-29: #2618 waived by the owner (option (b): written
+**Current** — decisions made 2026-12-29: #2618 waived by the owner (option (b): written
 waiver/acceptance of the residual counsel risk); #2613 private archive read-only;
 #2606 tail settled. Briefs assembled 2026-12-28 from the three wayfinder tickets
 (private tracker `scotthawes/PSP-latro`; this public repo carries no issues) and
