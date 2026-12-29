@@ -100,7 +100,9 @@ int main(void)
     g_game_state.run.blind = GAME_BLIND_SMALL;
     assert(bg_tune_is_booster_open());
     BgTune pack = bg_tune_for_state();
-    assert(pack.c1[0] < felt.c1[0]);
+    /* Per-pack washes (2026-12-29): hue shifts raise single channels, so the
+     * "darker than felt" claim is now luminance (channel sum), not c1[0]. */
+    assert(pack.c1[0] + pack.c1[1] + pack.c1[2] < felt.c1[0] + felt.c1[1] + felt.c1[2]);
     assert(fabsf(pack.spin_speed - 0.0f) < 1e-4f);
     assert(fabsf(pack.flow_speed - 2.0f) < 1e-4f);
     g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_SHOP_BOOSTER_HAND;
@@ -114,6 +116,20 @@ int main(void)
     g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_INGAME_WON;
     assert(!bg_tune_is_booster_open());
     printf("PASS: booster override (darker, calm, stage-qualified)\n");
+
+    /* Per-pack tints: celestial reads teal (green/blue-led), arcana violet
+     * (blue-led), standard crimson (red-led) — distinct stops, same calm motion. */
+    g_game_state.stage_state.stage = GAME_STAGE_SHOP;
+    g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND;
+    g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_CELESTIAL;
+    BgTune cel = bg_tune_for_state();
+    assert(cel.c1[1] > pack.c1[1]); /* teal green channel above standard's */
+    g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_ARCANA;
+    BgTune arc = bg_tune_for_state();
+    assert(arc.c1[2] > cel.c1[2]); /* violet blue channel above celestial's */
+    assert(fabsf(arc.spin_speed - 0.0f) < 1e-4f && fabsf(arc.flow_speed - 2.0f) < 1e-4f);
+    g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_STANDARD;
+    printf("PASS: per-pack booster tints differ by hue, motion unchanged\n");
 
     /* (a) morph A→B: monotonic, no overshoot, completes at B */
     bg_tune_set_target(felt);

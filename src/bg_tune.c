@@ -74,11 +74,32 @@ bool bg_tune_is_booster_open(void) {
 // as a layer above it. Motion stays calm (same spin/flow as the shop): the
 // opening beat has its own ceremony, the field should not spin up — the same
 // calm-phase direction as the boss override.
-static const BgTune BOOSTER_TUNE = {
-    {0.155f, 0.256f, 0.213f}, {0.224f, 0.370f, 0.309f}, {0.121f, 0.199f, 0.166f}, 1.0f, 0.65f, 0.0f, 2.0f};
+/* Per-pack backdrop tints (owner wireframe 2026-12-29): the dimmed felt stops
+ * washed ~34% toward a hue per pack type — crimson (standard/buffoon), violet
+ * (arcana/spectral), teal (celestial). wash = felt*0.66 + hue*0.34 over the
+ * stops below; motion fields are the shared calm booster ones. Colours are
+ * wireframe defaults — owner screenshots may retune them. */
+static const BgTune BOOSTER_TUNES[BOOSTER_PACK_TYPE_COUNT] = {
+    /* BOOSTER_PACK_TYPE_STANDARD (crimson) */
+    {{0.347f, 0.203f, 0.202f}, {0.393f, 0.278f, 0.265f}, {0.325f, 0.165f, 0.171f}, 1.0f, 0.65f, 0.0f, 2.0f},
+    /* BOOSTER_PACK_TYPE_ARCANA (violet) */
+    {{0.245f, 0.244f, 0.372f}, {0.291f, 0.319f, 0.435f}, {0.223f, 0.206f, 0.341f}, 1.0f, 0.65f, 0.0f, 2.0f},
+    /* BOOSTER_PACK_TYPE_CELESTIAL (teal) */
+    {{0.119f, 0.322f, 0.311f}, {0.165f, 0.397f, 0.374f}, {0.097f, 0.284f, 0.280f}, 1.0f, 0.65f, 0.0f, 2.0f},
+    /* BOOSTER_PACK_TYPE_BUFFOON (crimson) */
+    {{0.347f, 0.203f, 0.202f}, {0.393f, 0.278f, 0.265f}, {0.325f, 0.165f, 0.171f}, 1.0f, 0.65f, 0.0f, 2.0f},
+    /* BOOSTER_PACK_TYPE_SPECTRAL (violet) */
+    {{0.245f, 0.244f, 0.372f}, {0.291f, 0.319f, 0.435f}, {0.223f, 0.206f, 0.341f}, 1.0f, 0.65f, 0.0f, 2.0f},
+};
 
 BgTune bg_tune_booster(void) {
-    return BOOSTER_TUNE;
+    return BOOSTER_TUNES[BOOSTER_PACK_TYPE_STANDARD];
+}
+
+static BgTune bg_tune_booster_for_type(int type) {
+    if (type < 0 || type >= BOOSTER_PACK_TYPE_COUNT)
+        return BOOSTER_TUNES[BOOSTER_PACK_TYPE_STANDARD];
+    return BOOSTER_TUNES[type];
 }
 
 // ─── Per-state tune table + target lookup ───────────────────────────────
@@ -151,7 +172,7 @@ BgTune bg_tune_for_state(void) {
     if (bg_tune_is_boss_blind())
         tune = bg_tune_boss();
     if (bg_tune_is_booster_open())
-        tune = bg_tune_booster();
+        tune = bg_tune_booster_for_type(g_game_state.shop.opened_booster.type);
     return tune;
 }
 
