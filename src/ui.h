@@ -217,6 +217,7 @@ void ui_layout(struct UINode *node, float x, float y, float w, float h);
 // label's advance plus 8px padding each side, floored at 48. Same BODY/LARGE
 // fallback the buttons draw with, so text cannot outgrow the box.
 int ui_matched_width(const char *label_a, const char *label_b);
+float ui_fit_text_size(struct UINode *node, float max_w, float base_size);
 // Pure arithmetic half, directly testable: max advance plus padding, floored.
 int ui_matched_from_advances(int wa, int wb);
 
