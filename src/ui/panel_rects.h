@@ -156,16 +156,17 @@
 
 // ── 61 deck column (#2550) ──────────────────────────────────────────────────
 // sidebar.md §7: 420,82 56×190 — it starts at the panel's top and runs to the
-// screen's bottom edge. The card back rests ON that bottom edge (the ticket's
-// wording), centred in the column; it is the shipped 34×46 card, not the
-// wireframe's 46×61 cell (that cell sizes the panel's and shop's rows).
+// screen's bottom edge. The card back rests 6px above that bottom edge
+// (owner ruling 2026-12-29, was flush), centred in the column; it is the
+// shipped 34×46 card, not the wireframe's 46×61 cell (that cell sizes the
+// panel's and shop's rows).
 #define PANEL_DECK_Y PANEL_RECT_Y
 #define PANEL_DECK_W 56
 #define PANEL_DECK_H (SCREEN_HEIGHT - PANEL_DECK_Y) // 190
 #define PANEL_DECK_CARD_W CARD_WIDTH
 #define PANEL_DECK_CARD_H CARD_HEIGHT
 #define PANEL_DECK_CARD_X (PANEL_DECK_X + (PANEL_DECK_W - PANEL_DECK_CARD_W) / 2) // 431
-#define PANEL_DECK_CARD_Y (SCREEN_HEIGHT - PANEL_DECK_CARD_H)                     // 226
+#define PANEL_DECK_CARD_Y (SCREEN_HEIGHT - PANEL_DECK_CARD_H - 6)                 // 220 (6px bottom margin)
 
 // ── 55/56/57 blind select (#2553) ───────────────────────────────────────────
 // Three panels dividing 47's 300 px into 1 : 1 : 1 on a 4 px gutter. The width
