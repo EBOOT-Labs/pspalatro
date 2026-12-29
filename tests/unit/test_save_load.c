@@ -6,7 +6,7 @@
 #include "global.h"
 #include "ui/panel_rects.h"
 #include "hal/hal_power.h"
-#include <psppower.h>  /* host shims in tests/unit/stubs (hal_power.c is linked) */
+#include <psppower.h> /* host shims in tests/unit/stubs (hal_power.c is linked) */
 #include <pspkernel.h>
 
 /* Raw scePowerLock/Unlock counting for the suspend-refcount test. The HAL
@@ -533,14 +533,13 @@ static void test_suspend_guard(void)
  * guard are two owners of one uncounted kernel lock. Interleave: callback
  * locks, main thread enters save_guard_begin, drain unlocks — the drain must
  * NOT release the kernel lock while the guard's write is still in flight. */
-static void test_suspend_lock_refcount_interleave(void)
-{
+static void test_suspend_lock_refcount_interleave(void) {
     assert(g_sce_power_lock_count == 0);
     hal_power_lock_suspend(); /* callback arms (sce lock #1) */
     assert(g_sce_power_lock_count == 1);
-    save_guard_begin(); /* main thread starts a write between test and drain */
+    save_guard_begin();                  /* main thread starts a write between test and drain */
     assert(g_sce_power_lock_count == 1); /* refcounted: still one sce lock */
-    hal_power_unlock_suspend(); /* drain */
+    hal_power_unlock_suspend();          /* drain */
     assert(g_sce_power_lock_count == 1); /* guard still holds it */
     save_guard_end();
     assert(g_sce_power_lock_count == 0);
