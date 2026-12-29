@@ -218,7 +218,8 @@
 #define COLOR_RAIL_DISCARD RGBA_TO_PSP(254, 95, 85, 255)        // #FE5F55 G.C.RED
 #define COLOR_RAIL_SORT RGBA_TO_PSP(253, 162, 0, 255)           // #FDA200 G.C.ORANGE
 #define COLOR_RAIL_INACTIVE RGBA_TO_PSP(102, 102, 102, 255)     // #666666 G.C.UI.BACKGROUND_INACTIVE
-#define COLOR_RAIL_SORT_FILL RGBA_TO_PSP(34, 34, 34, 217)       // #222222D9 dark box behind the sort captions (was alpha 34: white text on felt)
+#define COLOR_RAIL_SORT_FILL                                                                                           \
+    RGBA_TO_PSP(34, 34, 34, 217) // #222222D9 dark box behind the sort captions (was alpha 34: white text on felt)
 #define COLOR_RAIL_SORT_OUTLINE RGBA_TO_PSP(236, 238, 242, 255) // #ECEEF2 mix(WHITE, JOKER_GREY, 0.7)
 #define COLOR_RAIL_SORT_EMBOSS RGBA_TO_PSP(165, 167, 169, 255)  // #A5A7A9 darken(outline, 0.3) — line_emboss=1
 #define COLOR_RAIL_SHADOW RGBA_TO_PSP(0, 0, 0, 77)              // 30% black shadow
