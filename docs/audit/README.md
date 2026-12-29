@@ -6,8 +6,9 @@ tags: [index]
 
 **Reference** — the index of this corpus: one row per dated audit, newest first.
 
-Audits are dated records: the date in the filename is their status, so they carry no per-file
-status marker. A row here is what keeps an individual audit reachable rather than merely filed.
+Audits are dated records: the date in the filename is their status, even though most files also
+carry a frontmatter `status:` (`done`, or `reviewed` for the production-readiness pair). A row
+here is what keeps an individual audit reachable rather than merely filed.
 
 | Record | What it audits |
 |---|---|

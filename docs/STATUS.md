@@ -12,14 +12,14 @@ part a player notices has moved slowly. It points at the documents that own the 
 restating them.
 
 <!-- BEGIN generated: make status -->
-**Verified:** 2026-12-12, `origin/main` at `1f2c2f4` (build `v1`). Generated — `make status` rewrites this block; the commands are in the appendix.
+**Verified:** 2026-12-24, `origin/main` at `afa5f349` (build `v22`). Generated — `make status` rewrites this block; the commands are in the appendix.
 
 | | |
 |---|---|
-| Build | `v1` — `git rev-list --count`, not a semver release |
-| History | 1 commits, 0 merges, since 2026-12-12 |
-| Queue | 0 open issues, 0 closed, 0 merged PRs |
-| Code | 63k lines of C in `src/`, 53k in `tests/`, 28k shell, 111k docs |
+| Build | `v22` — `git rev-list --count`, not a semver release |
+| History | 22 commits, 7 merges, since 2026-12-12 |
+| Queue | 0 open issues, 0 closed, 7 merged PRs |
+| Code | 67k lines of C in `src/`, 62k in `tests/`, 31k shell, 119k docs |
 <!-- END generated: make status -->
 
 ---
@@ -27,7 +27,7 @@ restating them.
 ## The short version
 
 The port is **content-complete and release-incomplete**. Both planned roadmaps are worked off
-(v1.5 34/34, v1.6 16/17), the content audit reports no verified parity gaps **beyond the four fixed
+(v1.5 34/34, v1.6 23/24 — the exception is #1063, hardware), the content audit reports no verified parity gaps **beyond the four fixed
 in #2138**, and what remains open is polish, hygiene and one hardware pass.
 
 The part a player notices — animation and UI feel — is the part with the weakest evidence. The
@@ -64,14 +64,14 @@ than typed:
 
 The framing of each area is a judgement and is argued below:
 
-- **Animation and feel** — the front, tracked by #1482; its shape is the section that follows.
-- **Hygiene and architecture** — #1334 (screens build themselves inside their own draw function), #1336 (asset & UI pipeline tracking), #1525 (`cashout_def` invariant), #1536 (the incremental diff path has no production caller)
-- **Evidence and process** — #1534 (the settings-golden claim), #1532 (CI refused account-wide — see the ruling below)
-- **Hardware** — #1063, which the animation front depends on (see the third structural reason)
+- **Animation and feel** — the front that was tracked by #1482 (closed 2026-10-02); its shape is the section that follows. The remaining player-visible item is the sidebar rebuild, #2737.
+- **Hygiene and architecture** — the items that occupied this area have landed and closed: #1334, #1336, #1525, #1536. What remains open here is toolchain, not architecture: #2684 (the psp-gcc 15.2 SLP/fast-math miscompile behind #2667).
+- **Evidence and process** — #1534 and #1532 are both closed; the CI ruling below (from #1966, also closed) is now the standing record rather than an open question. The remaining process item is the public-repo wayfinder: #2606, with #2613 and #2618.
+- **Hardware** — #1063, which the animation front depends on (see the third structural reason); its bench findings have since been filed as #2922–#2924.
 
 ## The animation front
 
-**The plan exists** — #1482 is the tracking issue, children in dependency order. The current map is
+**The plan exists** — #1482 was the tracking issue (closed 2026-10-02), children in dependency order. The current map is
 `docs/design/animation-coverage-2026-09-15.md` (37 rows of `docs/animation-requirements.md` §1–§5
 probed against `src/` at `1423c2e1`): **37 wired, 0 partial, 0 not audited** — **corrected
 2026-10-13 (#2281):** the 2 partials mis-verdicted the tree (§2.2's tilt is mouse-only,
@@ -109,7 +109,7 @@ Every primitive the reference uses has a port equivalent: `juice_math.c`, `move_
 2. **This host cannot measure animation cost.** A software rasteriser does not pay for fill: a
    scoring burst measured 2.527 ms median against 2.592 ms for the 200 idle frames before it
    (#1509, on the frame split from #1480). There is therefore no reliable before/after or
-   burst-vs-idle check, which is why #1481's per-frame cost has never been bounded. #1521's
+   burst-vs-idle check, which is why, when #1481 landed, its per-frame cost could not be bounded by timing. #1521's
    `draw_work` counters give a *work* comparison where *time* is not measurable — on the played-hand
    flow `blend_px` moves with motion (160,921 vs 127,365 idle max) while the submitted-quad count
    stays flat.
@@ -189,14 +189,14 @@ Steps 2 and 4 still stand.
   withdrawn.
 
   **What is still true, and still matters:** `ci.yml` triggers on `pull_request` only. There is no
-  `push` trigger, so **no merge to `main` has ever produced a run** — every `main` entry in the
+  `push` trigger, so **no merge to `main` produces a run** — every `main` entry in the
   run list is a no-log refusal run from 2026-09-21. A PR head is at least one merge ahead of
-  `main` by definition, so CI verifies the branch and never the integration line. That gap is
-  open (#1966), it is a runner-minutes decision rather than a defect, and until it is closed the
-  local `make release-gate` remains the authority for what is on `main` — with the evidence
-  stated in the PR body, as before.
+  `main` by definition, so CI verifies the branch and never the integration line. #1966 (which
+  raised this) is closed — it stands as an accepted runner-minutes decision rather than a
+  defect — and the local `make release-gate` remains the authority for what is on `main`, with
+  the evidence stated in the PR body, as before.
 
-  **Telling "skipped" from "failing" (#1966).** A third state exists, and it is the one the
+  **Telling "skipped" from "failing" (the #1966 record).** A third state exists, and it is the one the
   checks UI cannot show you: a push that produced **no run object at all**. That happened on
   #1961's branch — `actions/runs?branch=…` returned `total_count: 0`, not queued and not
   pending, while the next push to the same branch ran normally. A red run executed and has a

@@ -1,6 +1,6 @@
 # Plan: #2850 — the stats tabs
 
-**Current** — the plan being implemented for the stats half of #2850.
+**Current** — implemented (stats half of #2850; the options-subpage half landed separately in #2852 — see `docs/changes/CHG-2850-option-subpages.md`).
 **Issue:** https://github.com/scotthawes/PSP-latro/issues/2850
 **Primary source:** `tools/prototype/options-text-d1.html` (approved)
 

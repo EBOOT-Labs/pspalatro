@@ -1,6 +1,6 @@
 # Plan: #2554 — the two locks, and the drop
 
-**Current** — the plan being implemented for #2554; once merged it is the record of the decision.
+**Current** — implemented for #2554; once merged it is the record of the decision.
 **Issue:** [#2554](https://github.com/scotthawes/PSP-latro/issues/2554)
 **Parent:** [#2546](https://github.com/scotthawes/PSP-latro/issues/2546) · **Contract:** `docs/design/specs/panel.md` §3, §5, §6
 

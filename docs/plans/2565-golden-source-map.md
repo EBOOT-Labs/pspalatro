@@ -1,6 +1,6 @@
 # Plan: #2565 — the golden source map is complete, and the check says when it is not
 
-**Current** — the plan being implemented for #2565; once merged it is the record of the decision.
+**Current** — implemented for #2565; once merged it is the record of the decision.
 **Issue:** https://github.com/scotthawes/PSP-latro/issues/2565
 **Parent:** #2555 (goldens and the five acceptance checks)
 

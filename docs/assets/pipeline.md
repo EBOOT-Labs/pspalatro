@@ -1,6 +1,6 @@
 ---
 type: doc
-status: done
+status: superseded
 area: build
 tags: [assets, pipeline, textures]
 priority: p1

@@ -48,6 +48,15 @@ Why the table was not simply generated: its rows carry curated descriptions that
 nowhere else, so generation would first have to migrate every historical row into its
 record — CHG-1657's *Why the table is not removed* is the measurement.
 
+## Historical duplicates and the archived/ copies
+
+CHG-005–CHG-008 each exist twice (two distinct records sharing one number, combined on one
+`INDEX.md` row), and CHG-001/CHG-003 also exist as divergent-frontmatter copies under
+`docs/changes/archived/`. Per CHG-1355/CHG-1394 these are left as record rather than
+renumbered or deleted: the number is the served issue for new records (gate-enforced by
+`scripts/check-chg-record.sh`), and the early collisions predate that scheme. Do not renumber
+or delete them without a superseding record.
+
 ## What counts as "non-trivial"
 
 - New feature or mechanic

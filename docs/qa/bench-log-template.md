@@ -8,7 +8,7 @@ tags: [bench,log,template]
 # Hardware bench log — <date>
 
 **Reference** — The template a hardware bench log entry starts from.
-Copy this file, fill it in during the pass, and keep the raw `debug.log` beside it. Protocol
+Copy this file, fill it in during the pass, and keep the raw per-build debug log beside it. Protocol
 and per-row actions: `docs/qa/hardware-bench.md`.
 
 ## Run identity
@@ -20,7 +20,7 @@ and per-row actions: `docs/qa/hardware-bench.md`.
 | Memory Stick | <UMA / PRO Duo, capacity> |
 | Build | <`make version` output, e.g. v2656_f218e634> |
 | Build flags | `make DEBUG=1` <+ overclock on/off in settings, audio on/off> |
-| Log | `<stick>/PSP/GAME/PSPalatro/debug.log` (attach; bytes: <n>) |
+| Log | `<stick>/PSP/GAME/PSPalatro/debug_<build>_<commit>.log` (attach; bytes: <n>) |
 | Operator | <name> |
 
 Report: `scripts/bench-log-report.py <log> --expect-clock <222|333>` — paste its output, or
