@@ -1,20 +1,20 @@
 ---
 type: doc
-status: in-progress
+status: done
 area: project
 tags: [runinfo,layout,plan]
 ---
 
 # 2880 — run info remainder
 
-**Current** — the plan being implemented for #2880.
+**Current** — implemented for #2880 (slice 1 merged in `85631b42`; slice 2's banded rows and fuller column labels are in `src/screen/runinfo.c`); the issue is closed.
 
 Artefact: `docs/design/wireframes/runinfo-d1.html` (agreed)
 
 Slice 1 (merged, `85631b42`): the single focusable node is ringed while the page is
 up, and a scroll bar shows the 10-row window.
 
-Slice 2 (this change), the artefact's remaining visual items:
+Slice 2 (implemented), the artefact's remaining visual items:
 
 - **Alternating row bands** — every other hand row on a darker band, so the eye can
   hold a row across five columns.
