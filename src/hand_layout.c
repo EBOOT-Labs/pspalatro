@@ -29,6 +29,12 @@ struct HandFanArea hand_layout_hand_area_for_stage(enum GameStage stage, float b
     // the fact that decides it.
     if (stage == GAME_STAGE_INGAME)
         return area_from((float)PANEL_TABLE_X, (float)PANEL_TABLE_W, base_y);
+    // Booster hand (signed-off wireframe 2026-12-29): drawn high in the play
+    // area, centred on the panel centre 262 like the choice row — not the
+    // shipped ingame span (centre 281.5). The shop stage's only fan consumer
+    // is the booster hand.
+    if (stage == GAME_STAGE_SHOP)
+        return area_from((float)PANEL_TABLE_X, (float)PANEL_TABLE_W, base_y);
     return hand_layout_hand_area(base_y);
 }
 
