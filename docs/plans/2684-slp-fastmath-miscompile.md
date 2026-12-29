@@ -101,6 +101,61 @@ insufficient for it (`CHG-2667:63-65`).
 - **Out of scope:** changing the shipped flags on suspicion; shipping per-function attributes
   (already shown insufficient for the fast-math trigger).
 
+## Findings from executing slices 1–3 (2026-12-29, psp-gcc 15.2.0 userland install)
+
+Toolchain: official `pspdev` debian tarball (release `v20261203`) extracted to the
+gitignored worktree `pspdev/`; `psp-gcc --version` = 15.2.0; `scripts/check-toolchain-env.sh`
+→ `status: ok`. All objects/reports under gitignored `build/2684/`. No code fix is landed —
+no site below is evidenced as the faulty instruction, and the shipped flags are unchanged.
+
+**Slice 1 — SLP report + disassembly diff (done, per-file and unity TU).**
+
+- Per-file `src/audio.c` at `-O2` vs `-O2 -fno-tree-slp-vectorize`: SLP succeeds on the
+  resample loop (`src/audio.c:329-330`, `vector(2) short`). The SLP codegen packs both
+  channels with two `ins` instructions and one merged `sw t0,-4(a1)` store, where the
+  scalar codegen emits two `lh` loads + two `sh` stores. The same shape appears in the
+  unity TU (`src/main.c` includes `audio.c` at line 39).
+- **The merged store is alignment-legal by construction:** `g_audio_buffer` is a static
+  `.bss` object in a section with alignment 4 (`psp-readelf`: `.bss.g_audio_buffer` align 4),
+  chunks stride 4096 bytes, and `data` is `int16_t[...]` since #2726 (`src/audio.c:30-34`).
+  The plan's candidate-1 hypothesis (2-mod-4 chunk base) is therefore **weakened**: if this
+  store faults on Allegrex, it is not a source alignment bug.
+- **`ins` is not the culprit:** the shipped-flags unity object (`-O3 -fno-tree-vectorize
+  -fno-tree-slp-vectorize`, the surviving configuration) contains 69 `ins` instructions;
+  `-O2` SLP-on has 122, `-O2 -fno-tree-slp-vectorize` 58. Allegrex executes `ins` in the
+  surviving build, so its presence in the SLP loop does not explain the power-off.
+- Unity SLP successes are numerous (top sites by report count: `src/ui/ui.c:91` bool-pair
+  stores in `ui_create`, `src/dbg_mem.c:51`, `src/ui/ui_screen.c:104/111`,
+  `src/game_state.c:624`). The `ui.c:91` pair (`expand_w`/`expand_h`) sits at offset 88/89
+  in `struct UINode` (`src/ui.h:50ff`) — an even offset in a 4-aligned struct, so the merged
+  `sh` is also alignment-legal on its face. No site examined so far emits a provably
+  misaligned widened access; the faulty instruction is still not convicted.
+
+**Slice 2 — alignment proof (done by construction/readelf).** Both suspect buffers are
+4-aligned by type: audio chunks (above) and the `Card` pool (`struct Cards` in
+`src/types.h:320-323`, embedded in static `g_game_state`; `struct Card` begins with the
+all-float `DrawObject`). If a future hardware bisect convicts an SLP access on either, that
+would make it a compiler bug, not a source alignment bug — the upstream-report trigger.
+
+**Slice 3 — minimal repro (not yet convicted).** The isolated paired-short pattern (extracted
+from `src/audio.c:326-330`) does not by itself prove a bad instruction: its SLP output
+(merged `sw` via `ins`) is legal for the types involved. A repro needs the specific site the
+hardware bisect convicts first; extracting patterns speculatively would not be evidence.
+
+**Fast-math candidates (from code reading, for the slice-4 hardware bisect).** The `-Ofast`
+death is at the menu→blinds transition (~frame 1063), i.e. first-executed code, not the
+always-running juice/springs. Ranked: (1) the dealing ceremony in `src/screen/menu.c:273-306`
+(first run at transition ticks 15–55: divisions by constants, `ease_out_cubic`, float→int
+sinks); (2) `graphics_draw_rotated_quad` (`src/graphics.c:1278-1362`, called 8×/frame during
+dealing; exact `angle == 0.0f` compare and `roundf` lowering are fast-math-sensitive);
+(3) `anim_update` tracks first armed at the stage switch (`src/game_state.c:932,994,1029,1067`).
+
+**Next step is slice 4 (hardware):** per-function `optimize("no-fast-math")` bisect starting
+with the dealing block, then `graphics_draw_rotated_quad`, then `anim_update` — and, for SLP,
+per-function SLP-off bisect over the unity report's top sites (`ui_create`, audio resample)
+on a PSP-3000 with the `crash/2667-qa` harness. Until a site is convicted on hardware, no
+flag relaxation is evidenced.
+
 ## Verification for the eventual fix
 
 - The #2667 hardware bisect table re-run with the relaxed flags (all rows survive, clean exit).
