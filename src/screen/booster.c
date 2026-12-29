@@ -6,7 +6,7 @@
 #include "ui/ui_screen.h" // Root nickname: ui_screen.c owns the node; this file only reads/updates it.
 
 #include "booster_open_beat.h" // #2034 — the opening beat; BOOSTER_REVEAL_FRAMES lives there now
-#include "booster_row.h" // BOOSTER_ROW_CENTRE_X for the content-column inset below
+#include "booster_row.h"       // BOOSTER_ROW_CENTRE_X for the content-column inset below
 #include <stdio.h>
 
 // (the booster tree root lives in the screen-router slot, UI_SCREEN_BOOSTER)
