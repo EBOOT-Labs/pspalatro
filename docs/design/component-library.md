@@ -187,7 +187,7 @@ optional `play_button_pos` swap is not ported; the default Play / Sort / Discard
 ---
 
 ### Sidebar panel (shared across game phases)
-- **Generation:** `runtime` — containers and elements drawn by the component path: a rounded panel fill with a 1 px frame, the four §6.1 bands, and each element as a **9-slice rounded surface tinted with its node colour**. The old 100×272 baked texture is retained behind `SIDEBAR_BAKED=1` as the A/B and rollback, not as the shipped path. Its colours are `sidebar.md` §6.3's sampled palette, **not** the component-library greys above.
+- **Generation:** `runtime` — containers and elements drawn by the component path: a rounded panel fill with a 1 px frame, the four §6.1 bands, and each element as a **9-slice rounded surface tinted with its node colour**. The old 100×272 baked texture's `SIDEBAR_BAKED=1` fallback was deleted in #2737 Slice A (owner ruling 2026-12-29); its colours were `sidebar.md` §6.3's sampled palette, **not** the component-library greys above.
 
 | Property | Value |
 |----------|-------|

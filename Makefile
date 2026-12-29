@@ -437,11 +437,6 @@ DEBUG=1
 CFLAGS += -DMEM_MEASURE
 endif
 
-# #2737 prototype: draw the in-game sidebar from the component library instead of
-# the baked PNGs. A/B only; off by default.
-ifdef SIDEBAR_BAKED
-CFLAGS += -DSIDEBAR_BAKED
-endif
 
 # Opt-in phase tracing (#1361): a marker per frame-phase transition, in the guest debug.log.
 # Off by default and compiled out without the define — a release build is unaffected.

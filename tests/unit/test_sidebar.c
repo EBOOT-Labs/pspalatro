@@ -1646,20 +1646,13 @@ static void test_sidebar_art_and_values_paint_at_one_layer(void) {
     int art = -1, art_draws = 0, dim = -1, value = -1;
     for (int i = 0; i < g_rec_n; i++) {
         const struct DrawRec *r = &g_rec[i];
-#ifdef SIDEBAR_BAKED
-        if (r->kind == REC_QUAD && r->tex == 7 && r->w == (float)SIDEBAR_W && r->h == (float)SIDEBAR_H) {
-            art_draws++;
-            art = i;
-        }
-#else
-        /* #2737/#2813: the shipped path draws the rail instead of blitting the bake;
-         * the panel's fill is the art, and only the walk paints it. */
+        /* #2737 Slice A: the component path draws the rail instead of blitting the
+         * bake; the panel's fill is the art, and only the walk paints it. */
         if (r->kind == REC_SOLID && r->color == COLOR_SIDEBAR_FILL && r->w == (float)SIDEBAR_W &&
             r->h == (float)SIDEBAR_H && art < 0) {
             art_draws = 1;
             art = i;
         }
-#endif
         if (r->color == OVERLAY_BACKDROP_COLOR && r->w >= (float)SCREEN_WIDTH && dim < 0)
             dim = i;
         if (r->kind == REC_TEXT && r->text && strcmp(r->text, "Round") == 0)
@@ -1845,14 +1838,11 @@ static void test_sidebar_entry_animation_moves_the_painted_rect(void) {
     printf("PASS: the entry animation moves the painted rect, panel and values together (#2470)\n");
 }
 
-/* #2515: the drawn quad is compared with the record, not with a constant.
- *
- * #2514 found a mismatch that had survived for months: the texture said 126, the node
- * said 118, and a test hard-coded 126 so it passed while the art was squeezed. This
- * asserts what the paint hook ISSUED — destination and sampled extent — so authored and
- * drawn are compared in the same breath.
- */
-static void test_sidebar_art_is_drawn_at_its_authored_size(void) {
+/* #2737 Slice A: the baked path is deleted, so the #2515 authored-size comparison
+ * has no quad to judge. What must now hold is the component path's own contract:
+ * the panel fill is issued at the panel's laid-out size, from the tree — and no
+ * full-panel textured quad (the bake) is issued at all. */
+static void test_sidebar_component_path_draws_panel_from_tree(void) {
     struct UINode *root = ui_zstack(SCREEN_WIDTH, SCREEN_HEIGHT);
     assert(root != NULL);
     ui_build_sidebar(root, SIDEBAR_PHASE_INGAME);
@@ -1864,43 +1854,22 @@ static void test_sidebar_art_is_drawn_at_its_authored_size(void) {
     struct UINode *sb = ui_find_by_id(root, UI_ID_SIDEBAR_SHARED);
     assert(sb != NULL);
 
+    rec_reset();
     ui_draw(root);
-    UISidebarArtQuad q;
-#ifndef SIDEBAR_BAKED
-    /* #2737: the shipped path draws the panel instead of blitting the bake, so the
-     * authored-size comparison has no quad to judge. The component path must issue
-     * NO baked quad — a leftover one would be a second owner of the art. */
-    assert(!ui_sidebar_art_quad(&q));
-    g_game_state.stage_state.stage = saved_stage;
-    printf("PASS: the component path issues no baked art quad; the panel is drawn from the tree (#2737)\n");
-    return;
-#else
-    int issued = ui_sidebar_art_quad(&q);
-    assert(issued); /* no texture, or the hook did not run — the test would prove nothing */
 
-    if (q.w != q.uv_w || q.h != q.uv_h) {
-        printf("FAIL: drawn %0.1fx%0.1f but sampled %0.1fx%0.1f — authored and drawn disagree\n", q.w, q.h, q.uv_w,
-               q.uv_h);
-        assert(0);
+    int fill_draws = 0;
+    for (int i = 0; i < g_rec_n; i++) {
+        const struct DrawRec *r = &g_rec[i];
+        if (r->kind == REC_SOLID && r->color == COLOR_SIDEBAR_FILL && r->w == (float)SIDEBAR_W &&
+            r->h == (float)SIDEBAR_H)
+            fill_draws++;
+        /* The bake, if it ever came back, would be one full-panel textured quad. */
+        assert(!(r->kind == REC_QUAD && r->w == (float)SIDEBAR_W && r->h == (float)SIDEBAR_H));
     }
-    assert(q.w == (float)TEX_GEOM_SIDEBAR_BG_W);
-    assert(q.h == (float)TEX_GEOM_SIDEBAR_BG_H);
-
-    /* The control that keeps the comparison load-bearing: a node that does not match
-     * its record must be visible as a mismatch, not silently equal. */
-    // Deliberately NOT re-laid out: layout would restore the width and hide the
-    // control. The point is what the paint does with the node it is handed.
-    sb->w = 99.0f;
-    ui_draw(root);
-    assert(ui_sidebar_art_quad(&q));
-    if (q.w == q.uv_w) {
-        printf("FAIL: a 99-wide panel still reports drawn == authored (%0.1f vs %0.1f)\n", q.w, q.uv_w);
-        assert(0);
-    }
+    assert(fill_draws == 1);
 
     g_game_state.stage_state.stage = saved_stage;
-    printf("PASS: the sidebar's art is drawn at its authored size, and a drifted node reads as a mismatch (#2515)\n");
-#endif
+    printf("PASS: the component path draws the panel fill from the tree and issues no baked quad (#2737)\n");
 }
 
 /* #2528 / spec §6.2: "In the shop, 20 holds the next-blind preview and 2 becomes
@@ -2172,7 +2141,7 @@ int main(void) {
     test_sidebar_sign_has_one_owner_per_frame();
     test_sidebar_phase_is_one_value_and_presence_agrees();
     test_sidebar_entry_animation_moves_the_painted_rect();
-    test_sidebar_art_is_drawn_at_its_authored_size();
+    test_sidebar_component_path_draws_panel_from_tree();
     test_money_tween_counts_up_to_the_wallet();
     test_money_tween_never_stacks_on_unchanged_wealth();
     test_money_tween_retargets_mid_flight();

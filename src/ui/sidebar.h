@@ -285,23 +285,6 @@ void ui_sidebar_bind_chrome_textures(int *tex, int tex_count);
 float ui_sidebar_painted_x(const struct UINode *n);
 float ui_sidebar_painted_y(const struct UINode *n);
 
-// ─── The drawn quad (#2515) ─────────────────────────────────────────────────
-// What the panel's baked art was ACTUALLY issued with: the destination rect and the
-// texture extent sampled. A host test reads this instead of trusting that a constant
-// equals a node's width — the failure #2514 found, where the texture said 126, the node
-// said 118, and a test hard-coded 126 so it passed while the art was squeezed.
-//
-// Returns 1 when a quad was issued since the last call's frame, 0 otherwise (no
-// texture, or the paint hook did not run). Comparing `w` against `uv_w` is the whole
-// question: equal means the object is drawn at the size it was authored.
-typedef struct {
-    float x, y;       // destination origin
-    float w, h;       // destination size
-    float uv_w, uv_h; // texture extent sampled
-} UISidebarArtQuad;
-
-int ui_sidebar_art_quad(UISidebarArtQuad *out);
-
 // Draw sidebar sign animation at g_active_sidebar_sign.host position.
 // Called by the panel's paint hook (sidebar.c) and by no other band — see
 // sidebar_sign_draws_this_frame().

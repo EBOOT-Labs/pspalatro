@@ -428,15 +428,16 @@ was closed because it did not reproduce the approved drawings.
 
 - **The component path is the shipped draw (#2737).** The panel, its four §6.1 bands and every
   element are drawn at runtime — a rounded fill with a 1 px frame, each element a 9-slice surface
-  in its node colour (§6.3 constants in `src/colors.h`). The baked 100×272 texture remains behind
-  `SIDEBAR_BAKED=1` as the A/B and rollback, not as the shipped path.
+  in its node colour (§6.3 constants in `src/colors.h`). The baked `SIDEBAR_BAKED=1` fallback
+  was deleted in Slice A (owner ruling 2026-12-29, before the hardware look); the baked
+  texture/assets retire in Slice C.
 - **Layout is container-sized (#2737, #3019):** every row in `s_sidebar_elements[]` stores an
   inset inside its §6.1 band, and the accessors resolve it against `sidebar_band_rect()` to the
   absolute rect in `Appendix A`. No row stores an absolute screen coordinate, so a band and its
-  occupants move together. The remaining #2737 work is the hardware look and deleting the
-  `SIDEBAR_BAKED=1` fallback.
-- Baked texture, when the fallback is on, is shared across ALL phases (blind select, in-game, shop,
-  cashout)
+  occupants move together. The remaining #2737 work is the hardware look, then retiring the
+  baked texture/assets.
+- The baked texture was shared across ALL phases (blind select, in-game, shop, cashout)
+  while the fallback existed
 - Zone 1 is empty in the baked texture — phase-specific text renders at runtime
 - Shop phase: draw_sidebar_sign() draws SHOP marquee ON TOP of the panel
 - In-game phase: blind badge tree nodes render blind name + score
