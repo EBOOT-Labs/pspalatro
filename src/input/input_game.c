@@ -220,12 +220,12 @@ void game_input_update_hand_select(bool no_input) {
             }
         }
 
+        /* Toggle on the PRESS edge, not release: release-gating made fast taps
+         * feel laggy and dropped selections whose release landed while
+         * moving_card. The #2938 lock-replay still works — a replayed press
+         * (g_replay_press) is also a press edge, fired on the unlock frame. */
         if (input_was_button_pressed(INPUT_BUTTON_CROSS)) {
             g_game_state.input_state.cross_pressed = true;
-        }
-
-        if (input_was_button_released(INPUT_BUTTON_CROSS) && g_game_state.input_state.cross_pressed) {
-            g_game_state.input_state.cross_pressed = false;
             if (!g_game_state.misc.moving_card) {
                 struct Card *selected_card = g_game_state.hand.cards[g_game_state.ui_anim.highlighted_item];
                 // #2938: derive the cap from the cards' own flags, not the cached
@@ -273,7 +273,13 @@ void game_input_update_hand_select(bool no_input) {
                     }
                 }
             }
-        } else if (input_was_button_released(INPUT_BUTTON_TRIANGLE)) {
+        }
+
+        if (input_was_button_released(INPUT_BUTTON_CROSS)) {
+            g_game_state.input_state.cross_pressed = false;
+        }
+
+        if (input_was_button_released(INPUT_BUTTON_TRIANGLE)) {
             if (g_game_state.stage_state.stage == GAME_STAGE_INGAME) {
                 game_discard_selected_cards();
             } else if (g_game_state.stage_state.stage == GAME_STAGE_SHOP &&
