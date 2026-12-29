@@ -1073,7 +1073,7 @@ void ui_update_run_setup_data(void) {
                 else
                     snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "No saved run to continue");
             } else {
-                snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "%d challenges  ·  press X to open the list",
+                snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "%d challenges  ·  press X or RB to open the list",
                          CHALLENGE_COUNT);
             }
             ui_text_set(note, g_tab_note_buf);
