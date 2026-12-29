@@ -67,6 +67,30 @@ human trigger.
    `cat` the per-build debug log, then `scripts/bench-log-report.py` on it host-side.
 4. For R5: owner presses SELECT+SQUARE in-game, then retrieve `screen.tga` via fileio.
 
+## Session 2 (same day, device re-enumerated Dev022–025)
+
+Relaunched by owner after the first drop. One command per pspsh session
+(30s drain each; shorter waits silently truncate — the link is slow, not dead).
+
+**Captured:**
+- `ver` → `PSPLink v3.2.1`.
+- `modlist` → 58 modules (kernel set + ARKCompatLayer/Stargate/Legacy_Software_Loader;
+  full list in session output). Game present.
+- `thlist` → 30 threads, incl. `main_thread` ×2, `user_main`, `update_thread`,
+  `tick_thread`, `GV`, `audiot0–3`, `PspLink`, `USBThread`, PRXShotModern workers.
+- `sysstat` → `System Status: 0x00000000`, `Idle Clocks: 0xF1064C`,
+  `Resume Count: 26781`, `Thread Switch: 105580`, `VFPU Switch: 1`.
+- `help misc` → `scrshot`, `devstat` (model/clocks/battery), `pspver`, `power`,
+  `clock`, `usbstat` all exist. `pspver`/`devstat` issued but produced no output
+  before the link silenced again — retry on next window.
+- `scrshot` issued once: no output, no file found host-side afterwards
+  (hostfs root `/root` searched). Inconclusive — likely needs the game thread
+  to cooperate or a quieter link; retry with `ls` verification in-window.
+
+Rows unchanged (still PENDING-OWNER): R1 (log fetch + ears), R2 (physical switch),
+R3 (battery pull), R4 (card swap), R5 (needs owner SELECT+SQUARE TGA or a working
+`scrshot` capture), R6 (`devstat`/`clock_readback` retry), R7 (overlay/eyes).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
