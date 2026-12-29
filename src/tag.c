@@ -225,9 +225,9 @@ void tag_process_trigger(int trigger)
             case TAG_TYPE_COUPON:
                 // Free current shop singles and booster packs (tag.lua:447-465)
                 g_game_state.modifiers.coupon_active = true;
-                for (int k = 0; k < g_game_state.shop.total_items; k++)
+                for (int k = 0; k < g_game_state.shop.total_items && k < MAX_ITEM_TYPES; k++)
                     g_game_state.shop.items[k].couponed = true;
-                for (int k = 0; k < g_game_state.shop.booster_count; k++)
+                for (int k = 0; k < g_game_state.shop.booster_count && k < MAX_BOOSTERS; k++)
                     g_game_state.shop.boosters[k].booster.couponed = true;
                 break;
 
