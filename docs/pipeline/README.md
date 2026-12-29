@@ -7,8 +7,9 @@ tags: [index]
 **Reference** — the index of this corpus: review-sweep verdicts parked out of the repository root,
 one per issue.
 
-A verdict is a dated record: the date and the PR it names are its status, so the files carry no
-per-file marker. A row here is what keeps an individual verdict reachable rather than merely filed.
+A verdict is a dated record: the date and the PR it names are its status, even though every
+file also carries a frontmatter `status: done`. A row here is what keeps an individual verdict
+reachable rather than merely filed.
 
 | Verdict | What it records |
 |---|---|

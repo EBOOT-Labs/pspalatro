@@ -1,6 +1,6 @@
 # Plan: #2586 — a mismatch keeps the frame it compared
 
-**Current** — the plan being implemented for #2586; once merged it is the record of the decision.
+**Current** — implemented for #2586; once merged it is the record of the decision.
 **Issue:** https://github.com/scotthawes/PSP-latro/issues/2586
 **Found while:** verifying the landing gate's pixel half (#2574) and failing to explain #2585.
 

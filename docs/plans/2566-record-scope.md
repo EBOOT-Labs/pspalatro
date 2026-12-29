@@ -1,4 +1,4 @@
-**Current** — the plan being implemented for #2566.
+**Current** — implemented for #2566.
 
 # 2566 — the record path derives its scope, and `--all` is explicit
 
