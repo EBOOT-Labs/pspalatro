@@ -414,6 +414,11 @@ BG_TARGET = test_bg_tune
 DSBG_SRCS = test_draw_stage_bg.c ../../src/draw_stage_bg.c ../../src/bg_tune.c ../../src/anim_track.c test_stubs.c
 DSBG_TARGET = test_draw_stage_bg
 
+# Bind-cache discipline, against the real graphics_bind_cache.inc (the seam
+# graphics.c includes; graphics.c itself is not host-linkable).
+BCT_SRCS = test_bind_cache.c test_stubs.c
+BCT_TARGET = test_bind_cache
+
 DDL_SRCS = test_debug_log.c ../../src/debug_log.c test_stubs.c
 DDL_TARGET = test_debug_log
 
@@ -1202,6 +1207,9 @@ $(BG_TARGET): $(BG_SRCS)
 
 $(DSBG_TARGET): $(DSBG_SRCS)
 	$(CC) $(CFLAGS) -o $(DSBG_TARGET) $(DSBG_SRCS) $(LDFLAGS) -lm
+
+$(BCT_TARGET): $(BCT_SRCS)
+	$(CC) $(CFLAGS) -o $(BCT_TARGET) $(BCT_SRCS) $(LDFLAGS) -lm
 
 $(DDL_TARGET): $(DDL_SRCS)
 	$(CC) $(CFLAGS) -o $(DDL_TARGET) $(DDL_SRCS) $(LDFLAGS)

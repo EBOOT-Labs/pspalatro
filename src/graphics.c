@@ -1088,18 +1088,16 @@ int graphics_load_texture_by_key(const char *load_key) {
 /* Bind cache for graphics_set_texture() below. Declared here, above the
  * destroy path, so destroying/reloading a slot can invalidate it: a reloaded
  * texture commonly reoccupies the same slot index, and a stale cache hit
- * would skip the sceGuTexImage bind and sample the freed buffer. */
-static int g_current_set_texture = -1;
-static int g_current_filter = -1;
+ * would skip the sceGuTexImage bind and sample the freed buffer. The cache
+ * discipline itself lives in graphics_bind_cache.inc so a host test can pin
+ * it without linking this TU (graphics_text.inc precedent). */
+#include "graphics_bind_cache.inc"
 
 void graphics_destroy_texture(int texture) {
     if (texture < 0 || texture >= MAX_TEXTURES) {
         return;
     }
-    if (g_current_set_texture == texture) {
-        g_current_set_texture = -99; /* invalidate, like graphics_set_raw_4444 */
-        g_current_filter = -1;
-    }
+    bind_cache_invalidate_for(texture);
     // GH #1329: one release path for both flavours. It frees heap-owned pixels,
     // uncharges whichever counter owns them (carray slots used to be charged and
     // then never uncharged), and clears the slot so no stale pointer can be
@@ -1212,7 +1210,7 @@ void graphics_set_no_texture() {
 // data must stay valid until next texture change.  Unswizzled GU_PSM_4444.
 void graphics_set_raw_4444(const void *data, int w, int h, int filter) {
     graphics_flush_quads();
-    g_current_set_texture = -99; // invalidate cache
+    bind_cache_invalidate_all();
     g_current_filter = filter;
     draw_work_add_bind(); // #1521: bypasses the slot cache, so it is always a real bind
     sceGuEnable(GU_TEXTURE_2D);
@@ -1225,7 +1223,7 @@ void graphics_set_raw_4444(const void *data, int w, int h, int filter) {
 }
 
 void graphics_set_texture(int texture, int filter) {
-    if (g_current_set_texture == texture && g_current_filter == filter)
+    if (bind_cache_hit(texture, filter))
         return;
 
     /* Guard like graphics_draw_9slice(): an out-of-range handle indexed
@@ -1238,8 +1236,7 @@ void graphics_set_texture(int texture, int filter) {
 
     graphics_flush_quads();
 
-    g_current_set_texture = texture;
-    g_current_filter = filter;
+    bind_cache_remember(texture, filter);
     draw_work_add_bind(); // #1521: a real texture state change (the early-out above skips no-ops)
 
     if (texture == -1) {
