@@ -85,8 +85,11 @@ TREE_TARGET = test_ui_tree
 TFIT_SRCS = test_text_fit.c ../../src/ui/ui.c ../../src/ui/ui_def.c ../../src/ui/ui_menu.c ../../src/screen/menu.c ../../src/screen/credits.c ../../src/game_data.c test_stubs.c
 TFIT_TARGET = test_text_fit
 
-SL_SRCS = ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/ini.c ../../src/save.c ../../src/save_run.c ../../src/save_highscores.c ../../src/save_collection.c ../../src/save_settings.c ../../src/save_profile.c ../../src/ui/ui.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c test_save_load.c test_stubs.c ../../src/hand_layout.c
+SL_SRCS = ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/ini.c ../../src/save.c ../../src/save_run.c ../../src/save_highscores.c ../../src/save_collection.c ../../src/save_settings.c ../../src/save_profile.c ../../src/ui/ui.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c test_save_load.c test_stubs.c ../../src/hand_layout.c ../../src/hal/hal_power.c
 SL_TARGET = test_save_load
+# -Istubs: hal_power.c includes <psppower.h>/<pspkernel.h>; the host shims in
+# stubs/ declare just enough, and test_save_load.c provides the sce* bodies.
+$(SL_TARGET): CFLAGS += -Istubs
 # #2961: diagnostic/capture builds must not persist fabricated state. Built
 # with -DMEM_MEASURE so SAVE_WRITES_DISABLED is active, then every save entry
 # point is called with the MEM_MEASURE all-discovered collection in memory.
@@ -413,6 +416,11 @@ BG_TARGET = test_bg_tune
 # suite, which is why the boss and pack arms could be absent for a month unnoticed.
 DSBG_SRCS = test_draw_stage_bg.c ../../src/draw_stage_bg.c ../../src/bg_tune.c ../../src/anim_track.c test_stubs.c
 DSBG_TARGET = test_draw_stage_bg
+
+# Deck-info index guards (suit/y bounds): links the real draw_deck_info.c, which
+# no suite linked before — its bucket loop trusted card->suit blindly.
+DDI_SRCS = test_draw_deck_info.c ../../src/draw_deck_info.c ../../src/util_cards.c ../../src/util_deck.c test_stubs.c
+DDI_TARGET = test_draw_deck_info
 
 DDL_SRCS = test_debug_log.c ../../src/debug_log.c test_stubs.c
 DDL_TARGET = test_debug_log
@@ -1202,6 +1210,9 @@ $(BG_TARGET): $(BG_SRCS)
 
 $(DSBG_TARGET): $(DSBG_SRCS)
 	$(CC) $(CFLAGS) -o $(DSBG_TARGET) $(DSBG_SRCS) $(LDFLAGS) -lm
+
+$(DDI_TARGET): $(DDI_SRCS)
+	$(CC) $(CFLAGS) -o $(DDI_TARGET) $(DDI_SRCS) $(LDFLAGS) -lm
 
 $(DDL_TARGET): $(DDL_SRCS)
 	$(CC) $(CFLAGS) -o $(DDL_TARGET) $(DDL_SRCS) $(LDFLAGS)

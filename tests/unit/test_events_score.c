@@ -2389,6 +2389,34 @@ static void test_boss_pillar_marks_all_played_cards(void) {
     printf("  PASS: Pillar marks every played card (non-scoring included) and debuffs it\n");
 }
 
+/* Deferred candidate §2: the SCORE_HAND terminator compared counter ==
+ * card_count; if the count ever shrank past the counter the terminator was
+ * skipped and hand.cards[counter] was read out of bounds. Seed the event
+ * directly (counter past a shrunk count) with a NULL sentinel at that slot:
+ * pre-fix dereferences NULL in card_is_steel; post-fix (>=) hands off. */
+static void test_score_hand_terminator_tolerates_shrunk_card_count(void) {
+    reset_state();
+    game_init_logic();
+    golden_card(0, CARD_RANK_3, CARD_SUIT_HEARTS, CARD_ENHANCEMENT_NONE, CARD_EDITION_BASE);
+    g_game_state.played_hand.card_count = 1;
+    g_game_state.played_hand.cards[0] = &g_golden_cards[0];
+    g_game_state.hand.card_count = 2;  /* shrunk from 3 */
+    g_game_state.hand.cards[3] = NULL; /* sentinel past the shrunk count */
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_HIGH_CARD;
+    g_game_state.scoring.current_base_chips = 5;
+    g_game_state.scoring.current_base_mult = 1;
+
+    automated_event_push(AUTOMATED_EVENT_SCORE, 0);
+    struct AutomatedEvent *top = &g_automated_event_stack[g_automated_event_stack_pos];
+    top->stage = SCORE_HAND;
+    top->params[3] = 3; /* SCORE_PARAM_HAND_CARD_COUNTER (auto_event_macros.h:219) */
+    automated_event_run();
+    /* The terminator fired (stage left SCORE_HAND in the same run call). */
+    assert(top->stage != SCORE_HAND);
+    printf("PASS: SCORE_HAND terminator tolerates counter past a shrunk hand\n");
+    reset_state();
+}
+
 int main(void) {
     printf("── Golden Scripted Hands (#955) ──\n");
     test_golden_core_hands();
@@ -2410,6 +2438,7 @@ int main(void) {
 
     printf("\n── Compound Scoring ──\n");
     test_compound_full_pipeline();
+    test_score_hand_terminator_tolerates_shrunk_card_count();
 
     printf("\n── Utilities ──\n");
     test_card_chip_values();

@@ -132,7 +132,7 @@ static void check_panel_arity(int want, const char *label)
                 right = n->x + n->w;
         }
         const float centre = (left + right) * 0.5f;
-        const float want_centre = CANVAS_X + CANVAS_W * 0.5f;
+        const float want_centre = BOOSTER_ROW_CENTRE_X; /* 262: panel centre, owner-adjudicated 292 -> 262 */
         if (fabsf(centre - want_centre) >= 0.5f) {
             printf("FAIL %s: row centre %.1f, play-area centre %.1f (%.1f px off)\n", label, (double)centre,
                    (double)want_centre, (double)(centre - want_centre));

@@ -84,6 +84,8 @@ void game_draw_offscreen_deck_info(void) {
 
     for (int i = 0; i < g_game_state.full_deck.card_count; i++) {
         struct Card *card = g_game_state.full_deck.cards[i];
+        if (card->suit >= 4)
+            continue; /* corrupt/forged state must not bucket into adjacent arrays */
 
         // ponytail: deck-info is a view — clamp per-suit count so draw[]
         // (sized DECK_INFO_MAX_SUIT_CARDS) can never overflow. Cards beyond
@@ -244,7 +246,7 @@ void game_draw_deck_info(void) {
 
     // Footer: focused card name (or controls hint) + Close button out of the grid.
     if (g_game_state.deck_info.current_card_x >= 0 && g_game_state.deck_info.current_card_y >= 0 &&
-        g_game_state.deck_info.current_card_x < DECK_INFO_MAX_SUIT_CARDS) {
+        g_game_state.deck_info.current_card_y < 4 && g_game_state.deck_info.current_card_x < DECK_INFO_MAX_SUIT_CARDS) {
         char cardname[64];
         game_set_card_name(&g_game_state.deck_info.current_card, cardname, sizeof(cardname));
         snprintf(str, sizeof(str), "Selected: %s", cardname);
@@ -264,7 +266,9 @@ void game_draw_deck_info(void) {
     if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_DECK_INFO_CARD) {
         g_freeze_cards = true;
         game_draw_card(&g_game_state.deck_info.current_card, NULL);
-        if (g_game_state.deck_info.partial &&
+        if (g_game_state.deck_info.partial && g_game_state.deck_info.current_card_y >= 0 &&
+            g_game_state.deck_info.current_card_y < 4 && g_game_state.deck_info.current_card_x >= 0 &&
+            g_game_state.deck_info.current_card_x < DECK_INFO_MAX_SUIT_CARDS &&
             !g_game_state.deck_info
                  .in_current_deck[g_game_state.deck_info.current_card_y][g_game_state.deck_info.current_card_x]) {
             graphics_set_texture(g_tex_handles[TEX_ENHANCERS], GRAPHICS_TEXTURE_FILTER_LINEAR);

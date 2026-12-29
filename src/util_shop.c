@@ -62,9 +62,18 @@ int shop_find_prev_available(int cur, int total, shop_avail_fn is_avail)
     return i;
 }
 
-bool shop_item_avail(int i, void *ctx) { (void)ctx; return g_game_state.shop.items[i].available; }
-bool shop_booster_avail(int i, void *ctx) { (void)ctx; return g_game_state.shop.boosters[i].available; }
-bool shop_booster_item_avail(int i, void *ctx) { (void)ctx; return g_game_state.shop.booster_items[i].available; }
+bool shop_item_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.items[i].available;
+}
+bool shop_booster_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_BOOSTERS && g_game_state.shop.boosters[i].available;
+}
+bool shop_booster_item_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.booster_items[i].available;
+}
 
 // ============================================================================
 // Pricing
@@ -205,7 +214,10 @@ int game_util_get_first_shop_single_index(void) {
 }
 
 int game_util_get_first_shop_booster_index(void) {
-    return shop_find_first_avail(g_game_state.shop.booster_count, shop_booster_avail);
+    int limit = g_game_state.shop.booster_count;
+    if (limit > MAX_BOOSTERS)
+        limit = MAX_BOOSTERS;
+    return shop_find_first_avail(limit, shop_booster_avail);
 }
 
 // #2886: consuming a pack shifts the shelf down and shrinks the LIVE count.
@@ -236,11 +248,17 @@ void game_util_consume_shop_booster(int index) {
 }
 
 int game_util_get_first_shop_item_index(void) {
-    return shop_find_first_avail(g_game_state.shop.total_items, shop_item_avail);
+    int limit = g_game_state.shop.total_items;
+    if (limit > MAX_ITEM_TYPES)
+        limit = MAX_ITEM_TYPES;
+    return shop_find_first_avail(limit, shop_item_avail);
 }
 
 int game_util_get_first_shop_booster_item_index(void) {
-    return shop_find_first_avail(g_game_state.shop.booster_total_items, shop_booster_item_avail);
+    int limit = g_game_state.shop.booster_total_items;
+    if (limit > MAX_ITEM_TYPES)
+        limit = MAX_ITEM_TYPES;
+    return shop_find_first_avail(limit, shop_booster_item_avail);
 }
 
 // ============================================================================
@@ -261,6 +279,8 @@ typedef bool (*shop_index_pred)(int idx, void *ctx);
 int game_util_pick_random_filtered(int total, shop_index_pred is_eligible, void *ctx)
 {
     if (total <= 0) return 0;
+    if (total > 256)
+        total = 256; /* possible[] bound — latent API guard */
     int possible[256];
     int count = 0;
     for (int i = 0; i < total; i++)
