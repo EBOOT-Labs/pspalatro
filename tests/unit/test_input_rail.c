@@ -764,6 +764,28 @@ static void test_rail_edge_leaves_the_zone(void) {
     printf("PASS: no_input suppresses the transition at the hand edge\n");
 }
 
+extern void game_input_update_deck_info_close(bool no_input);
+
+/* Owner bug report #14: the deck view opens in the CLOSE zone, where LEFT/RIGHT
+ * did nothing — the reporter could not cycle the deck at all without
+ * discovering UP first. LEFT/RIGHT from CLOSE must enter the card zone like UP. */
+static void test_deck_info_left_enters_card_zone(void) {
+    printf("── test_deck_info_left_enters_card_zone ──\n");
+    static struct Card deck_card;
+    memset(&deck_card, 0, sizeof(deck_card));
+    memset(&g_game_state.deck_info, 0, sizeof(g_game_state.deck_info));
+    g_game_state.deck_info.card_count[3] = 2;
+    g_game_state.deck_info.cards[3][0] = &deck_card;
+    g_game_state.deck_info.cards[3][1] = &deck_card;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK_INFO_CLOSE;
+
+    press_button(INPUT_BUTTON_LEFT);
+    game_input_update_deck_info_close(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_DECK_INFO_CARD);
+    printf("PASS: LEFT in the deck-view close zone enters the card zone\n");
+}
+
 /* #2938: the five-card cap must follow the cards' selected flags, not a stale
  * counter; a stale 5 with nothing selected used to block the first selection. */
 static void test_five_card_selection_uses_actual_flags(void) {
@@ -825,6 +847,7 @@ int main(void) {
     test_no_input_suppresses_transitions();
     test_rail_edge_leaves_the_zone();
     test_five_card_selection_uses_actual_flags();
+    test_deck_info_left_enters_card_zone();
     test_cross_press_toggles_immediately();
 
     printf("\nOK: all input_rail tests passed\n");

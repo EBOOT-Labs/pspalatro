@@ -876,7 +876,10 @@ void game_input_update_deck_info_close(bool no_input) {
 
     if (input_was_button_pressed(INPUT_BUTTON_CROSS) || input_was_button_pressed(INPUT_BUTTON_CIRCLE)) {
         game_go_back_to_previous_stage();
-    } else if (input_was_button_pressed(INPUT_BUTTON_UP)) {
+    } else if (input_was_button_pressed(INPUT_BUTTON_UP) || input_was_button_pressed(INPUT_BUTTON_LEFT) ||
+               input_was_button_pressed(INPUT_BUTTON_RIGHT)) {
+        /* The view opens in this CLOSE zone; UP was the only way into the cards,
+         * so LEFT/RIGHT (the cycle keys) appeared dead. Any direction enters. */
         game_util_get_first_deck_info_card(&g_game_state.deck_info.current_card_x,
                                            &g_game_state.deck_info.current_card_y);
         if (g_game_state.deck_info.current_card_x > -1 && g_game_state.deck_info.current_card_y > -1) {
