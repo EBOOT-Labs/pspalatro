@@ -91,6 +91,35 @@ Rows unchanged (still PENDING-OWNER): R1 (log fetch + ears), R2 (physical switch
 R3 (battery pull), R4 (card swap), R5 (needs owner SELECT+SQUARE TGA or a working
 `scrshot` capture), R6 (`devstat`/`clock_readback` retry), R7 (overlay/eyes).
 
+## Exit diagnosis (USB-storage inspection, same day)
+
+Read-only mount of the stick (owner in USB storage mode at the time) gave the
+missing evidence. No game-side USB handling exists in PSPalatro (no
+`sceUsb*` calls anywhere in `src/`), so the exit cannot be the game's USB code.
+
+- **Version skew (root cause):** the stick's `seplugins/psplink/psplink.prx`
+  (108,998 B, md5 `4d595b62…`) contains version string **v3.2.1** — despite its
+  copy date of today 23:05. The host tools (`pspsh`, `usbhostfs_pc`, built today
+  22:06 from psplinkusb **v4.0.1**) speak a newer protocol. Sessions degrade
+  exactly along that seam: `help`/`meminfo` answer, heavier commands
+  (`modlist`/`thlist` loops) stall, then the link flaps and the game exits.
+- **Game build on stick:** `PSP/GAME/PSPALATRO/EBOOT.PBP` dated Dec 24 22:17 —
+  the v0.16.0+15 release build, not a dev/RENDER_TEST build.
+- **Log evidence:** the last full session log (`debug_…_2.log`, 49MB) ends with a
+  clean `debug_log_shutdown` after a 68,831µs `audio_us` spike at frame 86630 —
+  no `suspend_cb` events anywhere in it. Every launch since (~23:08–23:18)
+  produced a **zero-byte** log (`_3`…`_9`): the game dies before the first log
+  flush when the v4 host client connects to the v3.2.1 plugin.
+- **Fix (owner one-step, next USB window):** replace the stick plugin with the
+  matched v4.0.1 build already staged on the host at `/root/psplink.prx`
+  (md5 `0dfed4b4…`, built from psplinkusb v4.0.1 with the local pspdev):
+  back up the old `psplink.prx`, copy the new one to
+  `ms0:/seplugins/psplink/psplink.prx`, eject, relaunch PSPalatro, and re-run
+  the pspsh session (`help` + `meminfo` + `modlist` in one session, device
+  still enumerated 60s later = fixed). The game-side HOME-exit callback
+  (`callbacks.c`) remains the likely exit path once the link breaks — it is
+  by-design behaviour, not the bug.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
