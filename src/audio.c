@@ -65,6 +65,14 @@ struct OggFile {
 static int g_music_tracks[MUSIC_CONTEXT_COUNT];
 static enum MusicContext g_current_music_ctx = MUSIC_NONE;
 
+/* Fade-out state: while fading, the music gain scale ramps 1 -> 0 over
+ * ~6 decoded batches (~1.1s), then the pending context starts at full gain.
+ * Reset by audio_play_ogg/audio_stop so a fade can never strand silence. */
+static float g_music_fade_scale = 1.0f;
+static bool g_music_fading = false;
+static enum MusicContext g_music_fade_target = MUSIC_NONE;
+#define MUSIC_FADE_STEP (1.0f / 6.0f)
+
 void audio_init_music_contexts(void) {
     for (int i = 0; i < MUSIC_CONTEXT_COUNT; i++)
         g_music_tracks[i] = -1;
@@ -101,6 +109,22 @@ void audio_set_music_context(enum MusicContext ctx) {
     audio_stop();
     audio_play_ogg(ogg_id, 1.0f);
     g_current_music_ctx = ctx;
+}
+
+/* Fade the current track out over ~6 decoded batches (~1.1s), then start the
+ * target context at full gain (audio_update drives the ramp). Re-triggering
+ * just retargets; audio_play_ogg/audio_stop cancel any fade in flight. */
+void audio_fade_music_out_to(enum MusicContext ctx) {
+    if (ctx < 0 || ctx >= MUSIC_CONTEXT_COUNT)
+        return;
+    /* Nothing playing: the ramp only advances inside the decode branch, so
+     * arming it here would strand the pending context forever. Switch now. */
+    if (g_audio_buffer.ogg_id < 0) {
+        audio_set_music_context(ctx);
+        return;
+    }
+    g_music_fade_target = ctx;
+    g_music_fading = true;
 }
 
 void audio_destroy_music_contexts(void) {
@@ -313,8 +337,22 @@ void audio_update(void) {
             // Both vol and master are 0-10 (steppers + CLAMP on load), so
             // their product divided by 100 gives a 0.0-1.0 multiplier,
             // scaled to 32768.
-            const int gain_i =
-                (int)((float)g_settings.music_volume * (float)g_settings.master_volume / 100.0f * 32768.0f + 0.5f);
+            /* Fade ramp: one step per decoded batch. At zero, hand over to the
+             * pending context (which resets the ring — so return without
+             * decoding into it this call). */
+            if (g_music_fading) {
+                g_music_fade_scale -= MUSIC_FADE_STEP;
+                if (g_music_fade_scale <= 0.0f) {
+                    enum MusicContext next = g_music_fade_target;
+                    g_music_fade_scale = 1.0f;
+                    g_music_fading = false;
+                    audio_set_music_context(next);
+                    return;
+                }
+            }
+            const int gain_i = (int)((float)g_settings.music_volume * (float)g_settings.master_volume / 100.0f *
+                                         32768.0f * g_music_fade_scale +
+                                     0.5f);
             const int chunk_samples = g_audio_buffer.src_buffer_size / 4;
             for (int c = 0; c < batch; c++) {
                 struct sample_t *dst = &batch_out[c * size];
@@ -628,6 +666,8 @@ void audio_play_ogg(int ogg_id, float speed) {
     g_audio_buffer.read_pos = 0;
     g_audio_buffer.write_pos = 0;
     g_audio_buffer.written = 0;
+    g_music_fade_scale = 1.0f;
+    g_music_fading = false;
     /* !(speed > 0) also catches NaN (every comparison false), which the old
      * two-sided clamp passed through into NaN->int casts downstream (UB). */
     g_audio_buffer.speed = (speed > 0.0f && speed <= 1.0f) ? speed : 1.0f;
@@ -643,6 +683,8 @@ void audio_stop(void) {
     g_audio_buffer.read_pos = 0;
     g_audio_buffer.write_pos = 0;
     g_audio_buffer.written = 0;
+    g_music_fade_scale = 1.0f;
+    g_music_fading = false;
 }
 
 // cppcheck-suppress shadowVariable - parameter intentionally shadows global

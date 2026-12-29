@@ -39,6 +39,10 @@ void audio_init_music_contexts(void);
 // loaded track.  No-op if ctx is already playing.
 void audio_set_music_context(enum MusicContext ctx);
 
+// Fade the current track out (~1.1s), then start the given context. Used on
+// loss so the game-over sting does not hard-cut the run music.
+void audio_fade_music_out_to(enum MusicContext ctx);
+
 // Unload all music tracks loaded by audio_init_music_contexts().
 void audio_destroy_music_contexts(void);
 
