@@ -1210,6 +1210,15 @@ void graphics_set_texture(int texture, int filter) {
     if (g_current_set_texture == texture && g_current_filter == filter)
         return;
 
+    /* Guard like graphics_draw_9slice(): an out-of-range handle indexed
+     * g_textures[] unchecked, and a destroyed slot (width/height cleared to 0)
+     * reached sceGuTexImage(0,0,...) and 1.0f/0. Invalid handles bind as
+     * no-texture instead. */
+    if (texture >= 0 &&
+        (texture >= MAX_TEXTURES || !g_textures[texture].in_use || g_textures[texture].width <= 0 ||
+         g_textures[texture].height <= 0))
+        texture = -1;
+
     graphics_flush_quads();
 
     g_current_set_texture = texture;
