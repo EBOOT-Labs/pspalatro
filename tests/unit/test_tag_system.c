@@ -319,6 +319,18 @@ void test_add_tag_double(void)
     assert(g_game_state.tags.tag_count == 2);
     assert(g_game_state.tags.tags[1].type == TAG_TYPE_DOUBLE);
     TEST_PASS("Double Tag does not duplicate another Double Tag");
+
+    /* Regression: a failed add at a full queue must not burn the Double. The
+     * triggered flag was set BEFORE the capacity check, so the incoming tag
+     * was rejected but the Double was silently consumed. */
+    reset_state();
+    for (int i = 0; i < 8; i++)
+        assert(tag_add_tag(TAG_TYPE_DOUBLE) == true);
+    assert(g_game_state.tags.tag_count == 8);
+    assert(tag_add_tag(TAG_TYPE_SKIP) == false);
+    assert(g_game_state.tags.tags[0].triggered == false);
+    assert(g_game_state.tags.tag_count == 8);
+    TEST_PASS("failed add at full queue does not consume the Double Tag");
 }
 
 /* =========================================================================
