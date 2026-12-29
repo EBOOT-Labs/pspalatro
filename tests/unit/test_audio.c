@@ -94,8 +94,6 @@ extern volatile struct audio_buffer g_audio_buffer; /* defined by src/audio.c */
  * counts int16s, so frame f's left sample carries value 2f. */
 static int g_ov_ramp;
 static long g_ov_ramp_pos;
-__attribute__((weak)) long ov_read_ramp_hook(void) { return g_ov_ramp_pos; }
-
 /* The Vorbis decoder. */
 __attribute__((weak)) int ov_open_callbacks(void *f, OggVorbis_File *vf, char **fn, int fl, ov_callbacks c) {
     (void)f;
@@ -428,7 +426,8 @@ static void test_play_ogg_speed(void) {
     /* NaN slips past both range comparisons in the old sanitiser, then feeds
      * NaN->int casts downstream (UB). It must land on the native-speed default
      * like every other out-of-range value. */
-    audio_play_ogg(1, NAN); assert(g_audio_buffer.speed == 1.0f);
+    audio_play_ogg(1, NAN);
+    assert(g_audio_buffer.speed == 1.0f);
     printf("PASS: play_ogg speed clamping\n");
 }
 /* M11: src_buffer_size is the SECOND half of audio_play_ogg's contract, and it
