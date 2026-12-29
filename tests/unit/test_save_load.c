@@ -5,6 +5,52 @@
 #include <stddef.h>
 #include "global.h"
 #include "ui/panel_rects.h"
+#include "hal/hal_power.h"
+#include <psppower.h> /* host shims in tests/unit/stubs (hal_power.c is linked) */
+#include <pspkernel.h>
+
+/* Raw scePowerLock/Unlock counting for the suspend-refcount test. The HAL
+ * (real hal_power.c, linked into this suite) is what refcounts; these count
+ * actual kernel calls. g_test_power_lock_count mirrors the net sce count so
+ * the older guard assertions keep their meaning. */
+extern int g_test_power_lock_count;
+int g_sce_power_lock_count = 0;
+int scePowerLock(int lock_type) {
+    (void)lock_type;
+    g_sce_power_lock_count++;
+    g_test_power_lock_count++;
+    return 0;
+}
+int scePowerUnlock(int lock_type) {
+    (void)lock_type;
+    g_sce_power_lock_count--;
+    if (g_test_power_lock_count > 0)
+        g_test_power_lock_count--;
+    return 0;
+}
+int scePowerSetClockFrequency(int cpu_mhz, int bus_mhz, int mem_mhz) {
+    (void)cpu_mhz;
+    (void)bus_mhz;
+    (void)mem_mhz;
+    return 0;
+}
+int scePowerGetCpuClockFrequencyInt(void) {
+    return 222;
+}
+int scePowerGetBusClockFrequencyInt(void) {
+    return 111;
+}
+int scePowerRegisterCallback(int power_cb, int cbid) {
+    (void)power_cb;
+    (void)cbid;
+    return 0;
+}
+SceUID sceKernelCreateCallback(const char *name, int (*func)(int, int, void *), void *arg) {
+    (void)name;
+    (void)func;
+    (void)arg;
+    return -1;
+}
 
 /* #855: power-switch lock count from the hal stub in test_stubs.c — the
  * kernel defers a power-button press while the lock is held, so a nonzero
@@ -481,6 +527,23 @@ static void test_suspend_guard(void)
     assert(save_suspend_blocked() == false);
     assert(g_test_power_lock_count == 0);
     printf("  PASS: suspend guard blocks/defer suspend during save I/O\n");
+}
+
+/* Regression (deferred-candidates §1): the suspend callback and the save
+ * guard are two owners of one uncounted kernel lock. Interleave: callback
+ * locks, main thread enters save_guard_begin, drain unlocks — the drain must
+ * NOT release the kernel lock while the guard's write is still in flight. */
+static void test_suspend_lock_refcount_interleave(void) {
+    assert(g_sce_power_lock_count == 0);
+    hal_power_lock_suspend(); /* callback arms (sce lock #1) */
+    assert(g_sce_power_lock_count == 1);
+    save_guard_begin();                  /* main thread starts a write between test and drain */
+    assert(g_sce_power_lock_count == 1); /* refcounted: still one sce lock */
+    hal_power_unlock_suspend();          /* drain */
+    assert(g_sce_power_lock_count == 1); /* guard still holds it */
+    save_guard_end();
+    assert(g_sce_power_lock_count == 0);
+    printf("  PASS: suspend lock refcount survives callback/guard interleave\n");
 }
 
 /* ═══ #855: guarded write completes and releases the guard ═════════════ */
@@ -1735,6 +1798,7 @@ int main(void)
     /* ── #855: suspend guard — no suspend-state change mid-write ── */
     printf("Testing #855 suspend guard...\n");
     test_suspend_guard();
+    test_suspend_lock_refcount_interleave();
     test_guarded_write_completes();
 
     /* ── #857: corruption suite — fail-graceful negative paths ── */

@@ -195,7 +195,8 @@ void game_set_shop_card_positions(void) {
     // seam keeps the pre-panel constants as the fallback for a tree that is not built,
     // so a suite with no screen still gets a position.
     float _px = 0.0f, _py = 0.0f;
-    for (int i = 0; i < g_game_state.shop.total_items; i++) {
+    int total_items = g_game_state.shop.total_items < MAX_ITEM_TYPES ? g_game_state.shop.total_items : MAX_ITEM_TYPES;
+    for (int i = 0; i < total_items; i++) {
         if (!g_game_state.shop.items[i].available)
             continue;
         struct DrawObject *draw = NULL;
@@ -224,7 +225,7 @@ void game_set_shop_card_positions(void) {
         if (!draw)
             continue;
         game_init_draw_object(draw);
-        game_shop_overlay_slot(SHOP_SLOT_ITEM, i, g_game_state.shop.total_items, &_px, &_py);
+        game_shop_overlay_slot(SHOP_SLOT_ITEM, i, total_items, &_px, &_py);
         draw->x = draw->initial_x = draw->final_x = _px - 23.0f; // #2748: the drawn 46 px card
         draw->y = draw->initial_y = draw->final_y = _py;
     }
@@ -238,12 +239,13 @@ void game_set_shop_card_positions(void) {
     // Row 2: Boosters (y = DRAW_SHOP_BOOSTER_Y)
     // #2886: the live count, both as the loop bound and as the count the row is
     // centred on — a shop holding one pack draws it as a one-card bay.
-    for (int i = 0; i < g_game_state.shop.booster_count; i++) {
+    int booster_count = g_game_state.shop.booster_count < MAX_BOOSTERS ? g_game_state.shop.booster_count : MAX_BOOSTERS;
+    for (int i = 0; i < booster_count; i++) {
         if (!g_game_state.shop.boosters[i].available)
             continue;
         struct DrawObject *draw = &g_game_state.shop.boosters[i].booster.draw;
         game_init_draw_object(draw);
-        game_shop_overlay_slot(SHOP_SLOT_BOOSTER, i, g_game_state.shop.booster_count, &_px, &_py);
+        game_shop_overlay_slot(SHOP_SLOT_BOOSTER, i, booster_count, &_px, &_py);
         draw->x = draw->initial_x = draw->final_x = _px - 23.0f; // the pack is 46 wide too
         draw->y = draw->initial_y = draw->final_y = _py;
     }
@@ -258,14 +260,16 @@ void game_set_shop_booster_position() {
 }
 
 void game_set_initial_final_shop_booster_item_position() {
-    for (int i = 0; i < g_game_state.shop.booster_item_count; i++) {
+    int booster_item_count =
+        g_game_state.shop.booster_item_count < MAX_ITEM_TYPES ? g_game_state.shop.booster_item_count : MAX_ITEM_TYPES;
+    for (int i = 0; i < booster_item_count; i++) {
         if (g_game_state.shop.booster_items[i].available) {
             struct DrawObject *draw = &(g_game_state.shop.booster_items[i].info.joker.draw);
             game_init_draw_object(draw);
             // #2817: the same rule the fresh open uses. This path used to pass
             // CARD_WIDTH where the open passed BOOSTER_CARD_WIDTH and skipped both
             // half-growth offsets, so a restored pack landed 9.89 px high.
-            draw->initial_x = draw->final_x = draw->x = booster_row_draw_x(i, g_game_state.shop.booster_item_count);
+            draw->initial_x = draw->final_x = draw->x = booster_row_draw_x(i, booster_item_count);
             draw->initial_y = draw->final_y = draw->y = booster_row_draw_y();
         }
     }
@@ -701,6 +705,8 @@ void game_shop_set_singles() {
     struct ShopGenLists ex;
     shop_gen_lists_init(&ex);
 
+    if (g_game_state.shop.total_items > MAX_ITEM_TYPES)
+        g_game_state.shop.total_items = MAX_ITEM_TYPES;
     g_game_state.shop.item_count = g_game_state.shop.total_items;
     // #2929: reference removes the old shop cards before rerolling; clear every
     // shelf slot so none of the previous stock culls the new pool.
@@ -712,6 +718,8 @@ void game_shop_set_singles() {
 }
 
 void game_shop_set_boosters() {
+    if (g_game_state.shop.total_boosters > MAX_BOOSTERS)
+        g_game_state.shop.total_boosters = MAX_BOOSTERS;
     g_game_state.shop.booster_count = g_game_state.shop.total_boosters;
     for (int i = 0; i < g_game_state.shop.total_boosters; i++) {
         g_game_state.shop.boosters[i].available = true;

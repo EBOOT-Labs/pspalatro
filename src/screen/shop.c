@@ -409,7 +409,7 @@ void game_draw_shop(void) {
         }
 
         // Tick booster draw springs (open animation)
-        for (int b = 0; b < g_game_state.shop.booster_count; b++) {
+        for (int b = 0; b < g_game_state.shop.booster_count && b < MAX_BOOSTERS; b++) {
             ui_spring_update(&g_game_state.shop.boosters[b].booster.draw.draw_spring, 1.0f / 60.0f);
         }
 
@@ -481,7 +481,7 @@ void game_draw_shop(void) {
                                 automated_event_is_active(AUTOMATED_EVENT_BUY_VOUCHER) || g_voucher_redeem_phase != 0;
 
         // Populate: Items 0-3
-        for (int _i = 0; _i < g_game_state.shop.total_items && _cn < 12; _i++) {
+        for (int _i = 0; _i < g_game_state.shop.total_items && _i < MAX_ITEM_TYPES && _cn < 12; _i++) {
             struct Item *_it = &g_game_state.shop.items[_i];
             struct DrawObject *_d = (struct DrawObject *)&_it->info;
             _dp[_cn] = _d;
@@ -582,7 +582,7 @@ void game_draw_shop(void) {
         }
 
         // Populate: Boosters (pos from DrawObject)
-        for (int _i = 0; _i < g_game_state.shop.booster_count && _cn < 12; _i++) {
+        for (int _i = 0; _i < g_game_state.shop.booster_count && _i < MAX_BOOSTERS && _cn < 12; _i++) {
             struct ShopBoosterSlot *_bs = &g_game_state.shop.boosters[_i];
             struct DrawObject *_d = &_bs->booster.draw;
             _dp[_cn] = _d;

@@ -418,6 +418,52 @@ static void test_resample_chunk_stride_at_half_speed(void) {
     printf("PASS: resample reads each chunk at its decoded stride (speed 0.5)\n");
 }
 
+/* Fade-out on loss: gain must ramp down over successive decoded batches and
+ * the pending context must take over (here the GAME_OVER track is unloaded,
+ * so the fade ends with scale restored and no strand-silence). */
+static void test_music_fade_ramps_gain_to_zero(void) {
+    memset((void *)&g_audio_buffer, 0, sizeof g_audio_buffer);
+    g_settings.music_volume = 10;
+    g_settings.master_volume = 10;
+    g_ov_ramp = 1;
+    g_ov_ramp_pos = 0;
+    audio_play_ogg(0, 1.0f);
+
+    struct audio_buffer *view = (struct audio_buffer *)&g_audio_buffer;
+
+    /* Baseline batch at unity gain: chunk 0, frame 1 left == ramp int16 #2. */
+    audio_update();
+    assert(((const int16_t *)view->chunks[0].data)[2] == 2);
+
+    audio_fade_music_out_to(MUSIC_GAME_OVER);
+    float prev_scale = 1.0f;
+    for (int step = 0; step < 5; step++) {
+        g_ov_ramp_pos = 0; /* keep ramp values inside int16 range per batch */
+        long base = g_ov_ramp_pos;
+        int wp = g_audio_buffer.write_pos;
+        view->written = 0; /* force the decode branch next update */
+        audio_update();
+        float scale = 1.0f - (float)(step + 1) / 6.0f;
+        assert(scale < prev_scale);
+        prev_scale = scale;
+        int gain_i = (int)(10.0f * 10.0f / 100.0f * 32768.0f * scale + 0.5f);
+        int expect = (int)(((long long)(base + 2) * gain_i) >> 15);
+        assert(((const int16_t *)view->chunks[wp].data)[2] == expect);
+    }
+    /* Sixth faded batch completes the ramp and hands over (track missing in
+     * this suite -> logged, scale already reset): gain is unity again after
+     * a fresh play, never stranded at silence. */
+    view->written = 0;
+    audio_update();
+    audio_play_ogg(0, 1.0f);
+    g_ov_ramp_pos = 0;
+    view->written = 0;
+    audio_update();
+    assert(((const int16_t *)view->chunks[0].data)[2] == 2);
+    g_ov_ramp = 0;
+    printf("PASS: music fade ramps gain down per batch and resets cleanly\n");
+}
+
 static void test_play_ogg_speed(void) {
     g_audio_buffer = (struct audio_buffer){0};
     audio_play_ogg(2, 0.0f); assert(g_audio_buffer.speed == 1.0f);
@@ -672,6 +718,7 @@ int main(void) {
     test_mix_clip_has_no_boosting_step();
     test_stop();
     test_resample_chunk_stride_at_half_speed();
+    test_music_fade_ramps_gain_to_zero();
     test_play_ogg_speed();
     test_play_ogg_scales_src_buffer_size();
     printf("OK: audio mixer + sfx + buffer state (against the real src/audio.c)\n");

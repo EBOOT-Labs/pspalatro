@@ -1880,8 +1880,39 @@ static void test_profile_voucher_counters(void) {
     printf("  PASS: shop spend/reroll counters feed voucher unlock progress\n");
 }
 
+/* Regression (deferred §2): the shop-count helpers trusted run-state counts
+ * that save-load clamps but in-memory corruption/settings could exceed the
+ * fixed shelf arrays. Getters must clamp like their singles twin, and the
+ * setters must clamp the counts they rebuild from. */
+static void test_shop_counts_are_clamped_to_shelf_arrays(void) {
+    clear_state();
+    g_game_state.shop.total_items = MAX_ITEM_TYPES + 5;
+    g_game_state.shop.booster_count = MAX_BOOSTERS + 9;
+    g_game_state.shop.booster_total_items = MAX_ITEM_TYPES + 3;
+    for (int i = 0; i < MAX_ITEM_TYPES; i++)
+        g_game_state.shop.items[i].available = false;
+    for (int i = 0; i < MAX_BOOSTERS; i++)
+        g_game_state.shop.boosters[i].available = false;
+    for (int i = 0; i < MAX_ITEM_TYPES; i++)
+        g_game_state.shop.booster_items[i].available = false;
+    g_game_state.shop.items[MAX_ITEM_TYPES - 1].available = true;
+    g_game_state.shop.boosters[MAX_BOOSTERS - 1].available = true;
+    g_game_state.shop.booster_items[MAX_ITEM_TYPES - 1].available = true;
+
+    assert(game_util_get_first_shop_single_index() == MAX_ITEM_TYPES - 1);
+    assert(game_util_get_first_shop_item_index() == MAX_ITEM_TYPES - 1);
+    assert(game_util_get_first_shop_booster_index() == MAX_BOOSTERS - 1);
+    assert(game_util_get_first_shop_booster_item_index() == MAX_ITEM_TYPES - 1);
+
+    g_game_state.shop.total_boosters = MAX_BOOSTERS + 7;
+    game_shop_set_boosters();
+    assert(g_game_state.shop.booster_count <= MAX_BOOSTERS);
+    printf("PASS: shop count helpers clamp to the shelf arrays\n");
+}
+
 int main(void)
 {
+    test_shop_counts_are_clamped_to_shelf_arrays();
     test_shop_init_slots();
     printf("\n");
     test_booster_kind_shares();
