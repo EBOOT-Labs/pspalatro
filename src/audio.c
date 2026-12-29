@@ -299,8 +299,8 @@ void audio_update(void) {
             }
 
             // ─── Resample once for the whole batch ───
-            // Per-chunk src base: chunk c consumes its own `size` decoded
-            // samples (identical to the previous per-chunk decode semantics).
+            // Per-chunk src base: chunk c consumes its own decoded samples
+            // (size*speed of them — see chunk_samples below).
             // PSP-110: Use 16.16 fixed-point for source index to avoid
             // per-sample roundf() (software FPU on MIPS R4000).  The gain
             // pre-multiply uses 64-bit arithmetic: gain_i ≤ 32768 and
@@ -315,16 +315,19 @@ void audio_update(void) {
             // scaled to 32768.
             const int gain_i =
                 (int)((float)g_settings.music_volume * (float)g_settings.master_volume / 100.0f * 32768.0f + 0.5f);
+            const int chunk_samples = g_audio_buffer.src_buffer_size / 4;
             for (int c = 0; c < batch; c++) {
                 struct sample_t *dst = &batch_out[c * size];
                 int i_src_fp = 0; // 16.16 fixed-point source index
                 for (int i = 0; i < size; i++) {
                     int index = i_src_fp >> 16;
-                    // Clamp to valid range — speed > 1 can overshoot at end
-                    if (index >= size)
-                        index = size - 1;
-                    int l = (int)src[c * size + index].l;
-                    int r = (int)src[c * size + index].r;
+                    // Clamp to this chunk's decoded range — chunk c starts at
+                    // c*chunk_samples in the decode buffer (at speed < 1 that is
+                    // NOT c*size; the old stride skipped half of every later chunk).
+                    if (index >= chunk_samples)
+                        index = chunk_samples - 1;
+                    int l = (int)src[c * chunk_samples + index].l;
+                    int r = (int)src[c * chunk_samples + index].r;
                     // Use 64-bit multiply for safety.
                     dst[i].l = (short)(((long long)l * gain_i) >> 15);
                     dst[i].r = (short)(((long long)r * gain_i) >> 15);
@@ -625,7 +628,9 @@ void audio_play_ogg(int ogg_id, float speed) {
     g_audio_buffer.read_pos = 0;
     g_audio_buffer.write_pos = 0;
     g_audio_buffer.written = 0;
-    g_audio_buffer.speed = (speed > 1.0f ? 1.0f : (speed <= 0.0f ? 1.0f : speed));
+    /* !(speed > 0) also catches NaN (every comparison false), which the old
+     * two-sided clamp passed through into NaN->int casts downstream (UB). */
+    g_audio_buffer.speed = (speed > 0.0f && speed <= 1.0f) ? speed : 1.0f;
     if (g_audio_buffer.speed == 1.0f) {
         g_audio_buffer.src_buffer_size = AUDIO_BUFFER_SIZE;
     } else {

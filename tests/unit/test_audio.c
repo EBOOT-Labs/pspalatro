@@ -88,6 +88,14 @@ extern volatile struct audio_buffer g_audio_buffer; /* defined by src/audio.c */
  * reached by any case here; they satisfy the linker for functions on paths this
  * suite does not drive (decoding, archive streaming, hardware setup). */
 
+/* Ramp mode for the stride regression below: when set, ov_read fills the buffer
+ * with a sample counter (each int16 = its own index), so chunk contents after
+ * audio_update reveal exactly which source samples the resample read. The ramp
+ * counts int16s, so frame f's left sample carries value 2f. */
+static int g_ov_ramp;
+static long g_ov_ramp_pos;
+__attribute__((weak)) long ov_read_ramp_hook(void) { return g_ov_ramp_pos; }
+
 /* The Vorbis decoder. */
 __attribute__((weak)) int ov_open_callbacks(void *f, OggVorbis_File *vf, char **fn, int fl, ov_callbacks c) {
     (void)f;
@@ -103,12 +111,19 @@ __attribute__((weak)) int ov_clear(OggVorbis_File *vf) {
 }
 __attribute__((weak)) long ov_read(OggVorbis_File *vf, char *b, int l, int *bs, int w, int s, int *bsi) {
     (void)vf;
-    (void)b;
-    (void)l;
     (void)bs;
     (void)w;
     (void)s;
     (void)bsi;
+    if (g_ov_ramp) {
+        int16_t *out = (int16_t *)b;
+        for (int i = 0; i < l / 2; i++)
+            out[i] = (int16_t)(g_ov_ramp_pos + i);
+        g_ov_ramp_pos += l / 2;
+        return l;
+    }
+    (void)b;
+    (void)l;
     return 0;
 }
 __attribute__((weak)) vorbis_info *ov_info(OggVorbis_File *vf, int s) {
@@ -381,11 +396,39 @@ static void test_stop(void) {
     assert(g_audio_buffer.ogg_id == -1 && g_audio_buffer.read_pos == 0 && g_audio_buffer.written == 0);
     printf("PASS: audio_stop resets\n");
 }
+/* Regression: at speed < 1 the decoder fills batch * src_buffer_size bytes —
+ * each chunk holds size*speed decoded samples — but the resample loop read
+ * chunk c from sample c*size. Chunk 1+ therefore skipped audio (and the tail
+ * read stale buffer contents). With the ramp stub, chunk 1's first output
+ * sample must be source frame 512 (1024 * 0.5), not frame 1024. */
+static void test_resample_chunk_stride_at_half_speed(void) {
+    memset((void *)&g_audio_buffer, 0, sizeof g_audio_buffer);
+    g_settings.music_volume = 10;
+    g_settings.master_volume = 10;
+    g_ov_ramp = 1;
+    g_ov_ramp_pos = 0;
+    audio_play_ogg(0, 0.5f);
+    audio_update();
+    g_ov_ramp = 0;
+
+    struct audio_buffer *view = (struct audio_buffer *)&g_audio_buffer;
+    const int16_t *chunk1_l = (const int16_t *)view->chunks[1].data;
+    assert(chunk1_l[0] == 1024); /* frame 512's left channel = int16 #1024 */
+    /* And chunk 0 starts at the first decoded sample. */
+    const int16_t *chunk0_l = (const int16_t *)view->chunks[0].data;
+    assert(chunk0_l[0] == 0);
+    printf("PASS: resample reads each chunk at its decoded stride (speed 0.5)\n");
+}
+
 static void test_play_ogg_speed(void) {
     g_audio_buffer = (struct audio_buffer){0};
     audio_play_ogg(2, 0.0f); assert(g_audio_buffer.speed == 1.0f);
     audio_play_ogg(3, 1.5f); assert(g_audio_buffer.speed == 1.0f);
     audio_play_ogg(1, 0.5f); assert(g_audio_buffer.speed == 0.5f);
+    /* NaN slips past both range comparisons in the old sanitiser, then feeds
+     * NaN->int casts downstream (UB). It must land on the native-speed default
+     * like every other out-of-range value. */
+    audio_play_ogg(1, NAN); assert(g_audio_buffer.speed == 1.0f);
     printf("PASS: play_ogg speed clamping\n");
 }
 /* M11: src_buffer_size is the SECOND half of audio_play_ogg's contract, and it
@@ -623,6 +666,7 @@ int main(void) {
     test_mix_clip_saturates();
     test_mix_clip_has_no_boosting_step();
     test_stop();
+    test_resample_chunk_stride_at_half_speed();
     test_play_ogg_speed();
     test_play_ogg_scales_src_buffer_size();
     printf("OK: audio mixer + sfx + buffer state (against the real src/audio.c)\n");
