@@ -99,8 +99,7 @@ static void test_set_push_pop(void)
  * wrote past params[20] into adjacent fields; >20 nested pushes walked off
  * g_automated_event_stack[20]; and a shorter event inherited the previous
  * event's leftover param values instead of zeros. */
-static void test_set_push_bounds_are_clamped(void)
-{
+static void test_set_push_bounds_are_clamped(void) {
     reset_stack();
 
     /* Clamp: 25 params offered, only the first AUTO_EVENT_MAX_PARAMS land. */
