@@ -176,14 +176,33 @@ void ui_update_booster_open(void)
             }
             int pick_limit = (g_game_state.shop.opened_booster.size == BOOSTER_PACK_SIZE_MEGA) ? 2 : 1;
             ui_text_set(n, ui_strpool_fmt("%s — Choose %d", pack_name, pick_limit));
-        } else if (ud == 201)
+        } else if (ud == 201) {
             n->visible = (g_game_state.shop.booster_total_items > 0);
+            /* Signed-off wireframe: celestial choices spread across the play-area
+             * width (panel x112..412, 300px) because the pick goes straight to a
+             * consumable slot; every other pack uses the centred 49px row. */
+            if (g_game_state.shop.opened_booster.type == BOOSTER_PACK_TYPE_CELESTIAL &&
+                g_game_state.shop.booster_total_items > 1) {
+                float gap = (300.0f - g_game_state.shop.booster_total_items * 54.0f) /
+                            (float)(g_game_state.shop.booster_total_items - 1);
+                n->gap = gap > 8.0f ? gap : 8.0f;
+            } else {
+                n->gap = 8.0f;
+            }
+        }
         else if (ud >= 210 && ud < 210 + MAX_BOOSTER_SLOTS)
         {
             int idx = ud - 210;
             if (idx < g_game_state.shop.booster_total_items && g_game_state.shop.booster_items[idx].available)
             {
                 n->visible = true; n->type = UI_IMAGE;
+                if (g_game_state.shop.opened_booster.type == BOOSTER_PACK_TYPE_CELESTIAL) {
+                    n->min_w = 54.0f;
+                    n->min_h = 73.0f;
+                } else {
+                    n->min_w = BOOSTER_CARD_WIDTH;
+                    n->min_h = BOOSTER_CARD_HEIGHT;
+                }
                 struct Item *item = &g_game_state.shop.booster_items[idx];
                 int item_type = item->type;
                 // #313: unrevealed items show generic card back
@@ -258,7 +277,7 @@ void ui_update_booster_open(void)
                                    idx == g_game_state.ui_anim.highlighted_item);
                 n->focused = _b_focused;
                 if (_b_focused) {
-                    n->anim_off_y = -8.0f;
+                    n->anim_off_y = -12.0f; /* signed-off wireframe: selected-card lift 12px */
                 } else {
                     n->anim_off_y = 0;
                 }

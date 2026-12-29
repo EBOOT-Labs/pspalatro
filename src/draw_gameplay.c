@@ -985,6 +985,7 @@ void game_draw_booster_items() {
                 struct DrawObject *d = (struct DrawObject *)&g_game_state.shop.booster_items[i].info;
                 float x, y, sm, am;
                 game_draw_idle_motion(d, &x, &y, &sm, &am);
+                am = 0.0f; /* signed-off wireframe: booster choices flat for ALL pack types (fan/droop only on handed-pack hand cards) */
                 float w = BOOSTER_CARD_WIDTH * (1.0f + sm);
                 float h = BOOSTER_CARD_HEIGHT * (1.0f + sm);
                 // Match the centred anchor the revealed cards use: the card
@@ -1014,11 +1015,13 @@ void game_draw_booster_items() {
                 // base is the reference booster size, not the 34x46 gameplay
                 // card.
                 struct DrawObject *idraw = (struct DrawObject *)&g_game_state.shop.booster_items[i].info;
-                idraw->scale = BOOSTER_CARD_SCALE *
-                               ((g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BOOSTER_ITEMS &&
-                                 i == g_game_state.ui_anim.highlighted_item)
-                                    ? HOVER_ZOOM_SCALE
-                                    : 1.0f);
+                bool booster_focused =
+                    (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BOOSTER_ITEMS &&
+                     i == g_game_state.ui_anim.highlighted_item);
+                idraw->scale = BOOSTER_CARD_SCALE * (booster_focused ? HOVER_ZOOM_SCALE : 1.0f);
+                /* Signed-off wireframe: the selected choice lifts 12px (recomputed
+                 * from the row rule each frame so it never accumulates). */
+                idraw->y = booster_row_draw_y() - (booster_focused ? 12.0f : 0.0f);
                 g_booster_draw_dispatch[g_game_state.shop.booster_items[i].type](
                     &g_game_state.shop.booster_items[i].info);
             }
