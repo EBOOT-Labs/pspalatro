@@ -611,31 +611,16 @@ static void draw_sidebar_widget_overlays(struct UINode *panel, int *tex, int tex
 // split for its pixels. Its one-owner guard (#2311) is unchanged: it is drawn
 // once per frame by whoever paints the panel, and draw_sidebar_sign() still
 // counts the draws.
-// #2515: the last quad the baked art was issued with. Written by the paint hook, read
-// by ui_sidebar_art_quad(); nothing else touches it, so the test and the draw cannot
-// describe the same frame differently.
-static UISidebarArtQuad s_art_quad;
-static int s_art_quad_valid;
-
-int ui_sidebar_art_quad(UISidebarArtQuad *out) {
-    if (!s_art_quad_valid || !out)
-        return 0;
-    *out = s_art_quad;
-    return 1;
-}
-
 static void sidebar_paint_art(struct UINode *panel) {
     if (!panel)
         return;
     int *tex = s_art_tex;
     int tex_count = s_art_tex_count;
-#ifndef SIDEBAR_BAKED
-    // #2737 prototype slice: draw the panel and its elements from the component
-    // library instead of the baked PNGs. The element node colours are already
-    // §6.3, and draw_sidebar_widget_overlays() already has a procedural 9-slice
-    // fallback — passing a NULL texture table reaches it. A/B against the baked
-    // path on the same screen before this becomes the default.
-    s_art_quad_valid = 0; // no baked quad is issued by this path
+    // #2737 Slice A (owner ruling 2026-12-29, before the hardware look): the
+    // panel and its elements are drawn from the component library — the baked
+    // SIDEBAR_BAKED path is deleted. The element node colours are §6.3, and
+    // draw_sidebar_widget_overlays() has a procedural 9-slice fallback —
+    // passing a NULL texture table reaches it.
     float px = ui_sidebar_painted_x(panel), py = ui_sidebar_painted_y(panel);
     uint32_t fill = panel->color ? panel->color : COLOR_SIDEBAR_FILL;
     // D1 rail: a flat full-height column. It runs off the top and bottom of the
@@ -654,35 +639,6 @@ static void sidebar_paint_art(struct UINode *panel) {
         graphics_draw_rounded_solid_quad_true(b->r.x, b->r.y, b->r.w, b->r.h, UI_RADIUS_BAND, COLOR_SIDEBAR_BAND_BG);
     }
     draw_sidebar_widget_overlays(panel, NULL, 0, true);
-#else
-    // ── Pre-baked full sidebar texture (all game phases) ──
-    // The baked texture covers the static bg in a single blit; the widget
-    // overlays are drawn on top of it.
-    if (g_tex_handles[TEX_GEN_SIDEBAR] >= 0 &&
-        (g_game_state.stage_state.stage == GAME_STAGE_INGAME || g_game_state.stage_state.stage == GAME_STAGE_BLINDS ||
-         g_game_state.stage_state.stage == GAME_STAGE_SHOP)) {
-        graphics_set_texture(g_tex_handles[TEX_GEN_SIDEBAR], GRAPHICS_TEXTURE_FILTER_LINEAR);
-        // #2515: record exactly what is issued, so a host test can compare it with the
-        // geometry record instead of with a constant that happens to be right today.
-        s_art_quad.x = ui_sidebar_painted_x(panel);
-        s_art_quad.y = ui_sidebar_painted_y(panel);
-        s_art_quad.w = panel->w;
-        s_art_quad.h = panel->h;
-        s_art_quad.uv_w = (float)TEX_GEOM_SIDEBAR_BG_W;
-        s_art_quad.uv_h = (float)TEX_GEOM_SIDEBAR_BG_H;
-        s_art_quad_valid = 1;
-        // #2514: the UV is the record's authored size, not a literal. It said 126 while
-        // the node said 118 — a 0.937 downscale on every frame, and a second copy of the
-        // number that nothing compared.
-        graphics_draw_quad(ui_sidebar_painted_x(panel), ui_sidebar_painted_y(panel), panel->w, panel->h, 0.0f, 0.0f,
-                           (float)TEX_GEOM_SIDEBAR_BG_W, (float)TEX_GEOM_SIDEBAR_BG_H, 0xFFFFFFFFu);
-        graphics_set_no_texture();
-        draw_sidebar_widget_overlays(panel, tex, tex_count, true);
-    } else {
-        // ── Fallback: individual overlay textures or procedural draws ──
-        draw_sidebar_widget_overlays(panel, tex, tex_count, false);
-    }
-#endif
     draw_sidebar_sign(&g_active_sidebar_sign, tex, tex_count);
 }
 
