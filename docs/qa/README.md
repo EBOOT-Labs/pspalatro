@@ -24,7 +24,7 @@ boot or frame dump, so this is enforced on review.
 
 ## Running the declarative cases
 
-Seven input scripts live in `tests/integration/cases/*.case`. Each drives the QA-input
+Ten input scripts live in `tests/integration/cases/*.case`. Each drives the QA-input
 EBOOT under headless PPSSPP and asserts the `[QA_*]` markers it writes to
 `qa_markers.log`. Run them with:
 
