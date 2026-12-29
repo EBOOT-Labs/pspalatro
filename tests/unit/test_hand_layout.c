@@ -145,12 +145,13 @@ int main(void) {
             check(last.x + CARD_WIDTH <= (float)(PANEL_TABLE_X + PANEL_TABLE_W), "the hand's right edge is inside 53");
         }
 
-        /* The booster pack is not a region and keeps the shipped area — named,
-         * so the two screens cannot drift into one another. */
+        /* The booster hand draws in the play area (signed-off wireframe
+         * 2026-12-29): panel rect now, centred on 262 like the choice row —
+         * not the shipped ingame span it used to share. */
         struct HandFanArea booster = hand_layout_hand_area_for_stage(GAME_STAGE_SHOP, DRAW_HAND_Y_IN_BOOSTER);
-        check(NEAR(booster.center_x, DRAW_HAND_X + HAND_SPLINE_W / 2.0f),
-              "a screen with no panel keeps the shipped hand area");
-        check(NEAR(booster.width, HAND_SPLINE_W), "a screen with no panel keeps the shipped span");
+        check(NEAR(booster.center_x, (float)PANEL_TABLE_X + (float)PANEL_TABLE_W / 2.0f),
+              "the booster hand centres on the panel centre");
+        check(NEAR(booster.width, (float)PANEL_TABLE_W), "the booster hand spans the panel width");
 
         /* #2744: the hand's two bands are 184 and 217; the scored row is 150.
          * The bands never overlap, which is what keeps the hand off the scored
