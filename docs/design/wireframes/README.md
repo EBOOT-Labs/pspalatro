@@ -20,6 +20,7 @@ must name that dependency in its table row here.
 |---|---|---|
 | [sidebar.html](sidebar.html) | the sidebar alone, numbered 1–31, with the sampled palette | **agreed** |
 | [sidebar-phases.html](sidebar-phases.html) | the sidebar in blind select, in game, shop and cash-out | **agreed** |
+| [sidebar-final.html](sidebar-final.html) | the sidebar final 240 px stack | **for approval** |
 | [ingame-layout.html](ingame-layout.html) | the in-game play area's four bands (header, scored row, hand, rail) with a per-phase editor and a JSON export | **agreed** |
 | [panel-by-phase.html](panel-by-phase.html) | the four permanent regions and the panel's contents in each phase, numbered 53–68 | **for approval** |
 | [shop-overlay.html](shop-overlay.html) | the shop **applied inside a screen** — sidebar, owned row and deck stay visible around it | **for approval** |
