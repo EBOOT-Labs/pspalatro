@@ -6,6 +6,20 @@
 #include <string.h>
 #include "global.h"
 
+/* Stubs for the two production helpers game_draw_card_hint() calls; the real
+ * ones live in game_util.c, which this suite does not link. Only their
+ * presence matters here — the facedown case must never reach them. */
+const char *g_enhancement_hint[CARD_ENHANCEMENT_COUNT];
+const char *g_edition_hint[CARD_EDITION_COUNT];
+void game_set_card_name(struct Card *card, char *name, size_t name_size) {
+    (void)card;
+    snprintf(name, name_size, "Ace of Spades");
+}
+int game_util_get_card_original_chips(struct Card *card) {
+    (void)card;
+    return 11;
+}
+
 static int g_text_calls;
 static char g_texts[16][96];
 static int g_panel_calls;
@@ -85,6 +99,27 @@ int main(void) {
     game_draw_tag_hint_at(100.0f, 100.0f, -1);
     assert(g_text_calls == 0 && g_panel_calls == 0);
     printf("  PASS: invalid tag draws nothing\n");
+
+    /* Facedown boss-blind cards must not reveal their identity: the hint shows
+     * a single Unknown line and none of the card's name/chips/enhancement. */
+    {
+        static struct Card facedown;
+        memset(&facedown, 0, sizeof(facedown));
+        facedown.draw.x = 200.0f;
+        facedown.draw.y = 150.0f;
+        facedown.draw.scale = 1.0f;
+        facedown.rank = CARD_RANK_ACE;
+        facedown.suit = 0;
+        facedown.facing = true; /* boss-blind facedown: value hidden by the back */
+        facedown.extra_chips = 30;
+        facedown.enhancement = CARD_ENHANCEMENT_BONUS;
+        reset_recording();
+        game_draw_card_hint(&facedown);
+        assert(g_panel_calls == 1);
+        assert(g_text_calls == 1);
+        assert(strcmp(g_texts[0], "Unknown") == 0);
+        printf("  PASS: facedown card hint shows Unknown only (no name/chips)\n");
+    }
 
     printf("OK: tag hint tests passed\n");
     return 0;
