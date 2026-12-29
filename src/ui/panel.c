@@ -52,7 +52,8 @@ _Static_assert(PANEL_CONSUMABLE_TRAY_X + PANEL_CONSUMABLE_TRAY_W == PANEL_OWNED_
 _Static_assert(PANEL_OWNED_CARD_Y + CARD_HEIGHT <= PANEL_OWNED_ROW_Y + PANEL_OWNED_ROW_H, "a card fits inside the row");
 _Static_assert(PANEL_DECK_X == 420 && PANEL_DECK_Y == 82 && PANEL_DECK_W == 56 && PANEL_DECK_H == 190,
                "the deck column is 420,82 56x190 (sidebar.md §7)");
-_Static_assert(PANEL_DECK_CARD_Y + PANEL_DECK_CARD_H == SCREEN_HEIGHT, "the back rests on the screen's bottom edge");
+_Static_assert(PANEL_DECK_CARD_Y + PANEL_DECK_CARD_H == SCREEN_HEIGHT - 6,
+               "the back rests 6px above the screen's bottom edge");
 // ── 55/56/57 (#2553), the row tiles 47's width with 4 px gutters ────────────
 _Static_assert(PANEL_BLIND_W > 97.0 && PANEL_BLIND_W < 98.0, "three panels on two 4 px gutters are 97.33 wide");
 _Static_assert(PANEL_BLIND_X(0) == PANEL_RECT_X, "the first panel starts at 47's left edge");
