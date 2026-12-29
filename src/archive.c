@@ -23,73 +23,71 @@ bool archive_open(const char *filename)
     };
     int n_paths = sizeof(fallback_paths) / sizeof(fallback_paths[0]);
 
-    const char *opened_path = NULL;
-    FILE *fp = NULL;
-    for (int i = 0; i < n_paths && !fp; i++)
-    {
-        fp = fopen(fallback_paths[i], "rb");
-        if (fp) opened_path = fallback_paths[i];
+    /* Try each fallback in order, but validity, not mere existence, decides:
+     * an existing-but-corrupt/non-zip file (stale empty game.love shadowing a
+     * good Balatro.exe, say) must not stop the search. A path wins only when
+     * its PK header is found AND libzip opens it. */
+    for (int i = 0; i < n_paths; i++) {
+        const char *candidate = fallback_paths[i];
+        FILE *fp = fopen(candidate, "rb");
+        if (!fp)
+            continue;
+
+        // Look for start of archive in the file
+        size_t count = 0;
+        uint8_t buffer[4];
+        bool found = false;
+        while (true) {
+            int ch = fgetc(fp);
+            if (ch == EOF) /* feof and ferror alike: this candidate is not a zip */
+                break;
+            uint8_t c = (uint8_t)ch;
+
+            if (count < 4) {
+                buffer[count] = c;
+            } else {
+                buffer[3] = c;
+            }
+
+            if (count >= 3 && buffer[0] == 'P' && buffer[1] == 'K' && buffer[2] == 0x03 && buffer[3] == 0x04) {
+                count -= 3;
+                found = true;
+                break;
+            }
+
+            count++;
+
+            if (count > 3) {
+                buffer[0] = buffer[1];
+                buffer[1] = buffer[2];
+                buffer[2] = buffer[3];
+            }
+        }
+        fclose(fp);
+        if (!found)
+            continue;
+
+        DEBUG_PRINTF("Archive header found in %s at offset %zu\n", candidate, count);
+
+        zip_error_t error;
+        zip_source_t *source = zip_source_file_create(candidate, count, -1, &error);
+        if (!source)
+            continue;
+        zip_t *zip = zip_open_from_source(source, 0, &error);
+        if (!zip) {
+            /* Ownership on failure is not documented in zip.h; leaking the
+             * source (bounded by the path count, boot-time only) is safer
+             * than a possible double-free. */
+            continue;
+        }
+        g_archive_source = source;
+        g_archive_file = zip;
+        return true;
     }
 
-    if (!fp)
-    {
-        snprintf(str, sizeof(str), "Can't open archive (tried %d paths)", n_paths);
-        game_draw_loading_text(str, COLOR_TEXT_RED, COLOR_BLACK);
-        return false;
-    }
-
-    // Look for start of archive in the file
-    size_t count = 0;
-    uint8_t buffer[4];
-    while(true)
-    {
-        uint8_t c = fgetc(fp);
-        if (feof(fp))
-        {
-            snprintf(str, sizeof(str), "Error finding archive header in file \"%s\"", opened_path);
-            fclose(fp);
-            return false;
-        }
-
-        if (count < 4)
-        {
-            buffer[count] = c;
-        }
-        else
-        {
-            buffer[3] = c;
-        }
-
-        if (count >= 3 && buffer[0] == 'P' && buffer[1] == 'K' && buffer[2] == 0x03 && buffer[3] == 0x04)
-        {
-            count -= 3;
-            break;
-        }
-
-        count++;
-
-        if (count > 3)
-        {
-            buffer[0] = buffer[1];
-            buffer[1] = buffer[2];
-            buffer[2] = buffer[3];
-        }
-    }
-    fclose(fp);
-
-    DEBUG_PRINTF("Archive header found in %s at offset %zu\n", opened_path, count);
-
-    zip_error_t error;
-    g_archive_source = zip_source_file_create(opened_path, count, -1, &error);
-    g_archive_file = zip_open_from_source(g_archive_source, 0, &error);
-    if (!g_archive_file)
-    {
-        snprintf(str, sizeof(str), "Error opening archive in file \"%s\"", opened_path);
-        game_draw_loading_text(str, COLOR_TEXT_RED, COLOR_BLACK);
-        return false;
-    }
-
-    return true;
+    snprintf(str, sizeof(str), "Can't open archive (tried %d paths)", n_paths);
+    game_draw_loading_text(str, COLOR_TEXT_RED, COLOR_BLACK);
+    return false;
 }
 
 void archive_close(void) {
