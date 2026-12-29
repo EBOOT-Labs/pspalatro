@@ -664,6 +664,8 @@ void draw_sidebar_sign(const SidebarSign *sign, int *tex_array, int tex_count) {
         return;
     if (sign->spec.tex_idx < 0 || sign->spec.tex_idx >= tex_count)
         return;
+    if (!tex_array)
+        return; /* (NULL, positive count) is representable via the bind API */
     int tex_handle = tex_array[sign->spec.tex_idx];
     if (tex_handle < 0)
         return;
