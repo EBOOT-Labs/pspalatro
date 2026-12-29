@@ -766,6 +766,22 @@ void game_input_update_game_over_panel(bool no_input) {
             game_restart_game();
         else if (action == 51)
             game_go_to_stage(GAME_STAGE_MENU, GAME_SUBSTAGE_MENU_DEFAULT);
+        else if (action == 15) {
+            /* Retry (the seed-row button, formerly a dead "Copy"): restart into
+             * run setup with the lost run's seed and deck/stake choice intact,
+             * so PLAY starts the same run again. game_restart_game() does not
+             * clear run.seed, but save/restore anyway across the restart. */
+            char seed[sizeof(g_game_state.run.seed)];
+            memcpy(seed, g_game_state.run.seed, sizeof(seed));
+            game_restart_game();
+            memcpy(g_game_state.run.seed, seed, sizeof(seed));
+            g_game_state.setup.active_tab = 0;
+            g_game_state.setup.seed_edit = false;
+            g_game_state.setup.seed_cursor = 0;
+            g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_MENU_RUN_SETUP;
+            g_game_state.ui_anim.highlighted_item = 0;
+            input_consume_button(INPUT_BUTTON_CROSS); /* prevent CROSS leak into run_setup */
+        }
     }
 
     if (input_was_button_pressed(INPUT_BUTTON_CIRCLE)) {

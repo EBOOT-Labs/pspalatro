@@ -328,6 +328,36 @@ static void test_select_opens_run_info(void)
  * game_input_update_blind() pushes SELECT_BLIND for whatever
  * `highlighted_item` names, and that index is a plain field other code can
  * move. A stale index must not start a different blind. */
+extern void game_input_update_game_over_panel(bool no_input);
+
+/* Owner bug report #2: the game-over Copy button (userdata 15, beside the seed
+ * label) was dead — CROSS on it fell through the 50/51 handler and did
+ * nothing. It must retry the run with the same seed: restart into run setup
+ * with the seed (and deck/stake choice) preserved. */
+static void test_game_over_copy_button_retries_same_seed(void) {
+    printf("── test_game_over_copy_button_retries_same_seed ──\n");
+    static struct UINode copy_btn;
+    memset(&copy_btn, 0, sizeof(copy_btn));
+    copy_btn.userdata = 15;
+
+    g_game_state.stage_state.stage = GAME_STAGE_GAME_OVER;
+    g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_MENU_DEFAULT;
+    strcpy(g_game_state.run.seed, "ABC123XY");
+    g_game_state.setup.selected_back = 3;
+    g_game_state.setup.selected_stake = 2;
+    g_focused_node = &copy_btn;
+
+    press_button(INPUT_BUTTON_CROSS);
+    game_input_update_game_over_panel(false);
+    g_test_button_pressed = false;
+    assert(g_game_state.stage_state.sub_stage == GAME_SUBSTAGE_MENU_RUN_SETUP);
+    assert(strcmp(g_game_state.run.seed, "ABC123XY") == 0);
+    assert(g_game_state.setup.selected_back == 3);
+    assert(g_game_state.setup.selected_stake == 2);
+    printf("PASS: game-over Copy button retries into run setup with the same seed\n");
+    g_focused_node = NULL;
+}
+
 static void test_blind_select_only_starts_current_blind(void) {
     printf("── test_blind_select_only_starts_current_blind ──\n");
 
@@ -1277,6 +1307,7 @@ int main(void)
     printf("\n");
 
     test_blind_select_only_starts_current_blind();
+    test_game_over_copy_button_retries_same_seed();
     test_blind_focus_cycles_and_skips_passed();
     test_blind_up_reaches_the_tray();
     test_blind_tag_is_focusable();
