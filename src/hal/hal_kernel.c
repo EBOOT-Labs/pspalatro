@@ -39,9 +39,16 @@ static int exit_callback_shim(int arg1, int arg2, void *common) {
 }
 
 void hal_kernel_register_exit_callback(hal_kernel_exit_callback_fn fn) {
+    /* Same re-registration guard as hal_power.c, plus the cbid check the
+     * power twin already had: a failed create (-1) must not be registered. */
+    if (g_user_exit_cb) {
+        g_user_exit_cb = fn;
+        return;
+    }
     g_user_exit_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Exit Callback", exit_callback_shim, NULL);
-    sceKernelRegisterExitCallback(cbid);
+    if (cbid >= 0)
+        sceKernelRegisterExitCallback(cbid);
 }
 
 // ─── Thread create/start/sleep ─────────────────────────────────────────────

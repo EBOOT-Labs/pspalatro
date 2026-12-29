@@ -40,16 +40,19 @@ int scePowerGetCpuClockFrequencyInt(void) {
 int scePowerGetBusClockFrequencyInt(void) {
     return 111;
 }
+int g_sce_create_cb_count = 0;
+int g_sce_register_cb_count = 0;
 int scePowerRegisterCallback(int power_cb, int cbid) {
     (void)power_cb;
     (void)cbid;
+    g_sce_register_cb_count++;
     return 0;
 }
 SceUID sceKernelCreateCallback(const char *name, int (*func)(int, int, void *), void *arg) {
     (void)name;
     (void)func;
     (void)arg;
-    return -1;
+    return 100 + g_sce_create_cb_count++;
 }
 
 /* #855: power-switch lock count from the hal stub in test_stubs.c — the
@@ -544,6 +547,20 @@ static void test_suspend_lock_refcount_interleave(void) {
     save_guard_end();
     assert(g_sce_power_lock_count == 0);
     printf("  PASS: suspend lock refcount survives callback/guard interleave\n");
+}
+
+/* Re-registering the suspend callback must replace the handler without
+ * creating a second kernel callback (leaked UID + double fire). */
+static void dummy_suspend_cb(int a, int b) {
+    (void)a;
+    (void)b;
+}
+static void test_suspend_callback_reregistration(void) {
+    hal_power_register_suspend_callback(dummy_suspend_cb);
+    hal_power_register_suspend_callback(dummy_suspend_cb);
+    assert(g_sce_create_cb_count == 1);
+    assert(g_sce_register_cb_count == 1);
+    printf("  PASS: suspend callback re-registration creates no second kernel callback\n");
 }
 
 /* ═══ #855: guarded write completes and releases the guard ═════════════ */
@@ -1799,6 +1816,7 @@ int main(void)
     printf("Testing #855 suspend guard...\n");
     test_suspend_guard();
     test_suspend_lock_refcount_interleave();
+    test_suspend_callback_reregistration();
     test_guarded_write_completes();
 
     /* ── #857: corruption suite — fail-graceful negative paths ── */

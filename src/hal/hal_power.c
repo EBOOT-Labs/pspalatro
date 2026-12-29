@@ -65,6 +65,12 @@ static int power_callback_shim(int arg1, int arg2, void *common) {
 }
 
 void hal_power_register_suspend_callback(hal_power_callback_fn fn) {
+    /* Re-registration replaces the handler only: creating a second kernel
+     * callback would leak the first UID and fire the shim twice. */
+    if (g_suspend_cb) {
+        g_suspend_cb = fn;
+        return;
+    }
     g_suspend_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Power Callback", power_callback_shim, NULL);
     if (cbid >= 0)
