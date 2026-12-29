@@ -1,14 +1,17 @@
 ---
 type: doc
-status: proposed
+status: done
 area: workflow
 tags: [ai,agents,workflow,adoption,phase1]
 ---
 
 # Plan: Phase 1 — AI Workflow Adoption
 
-**Proposed** — Adopt the four Tier-1 practices from the AI workflow research (2026-10-11).
-Describes the gap, the changes, and how success is measured.
+**Done** — Adopt the four Tier-1 practices from the AI workflow research (2026-10-11).
+Owner waived scorecard measurement on 2026-12-29. The three Changes below are verified
+in-tree: `.githooks/pre-push` + `scripts/pre-push-checks.sh` (superseding the local
+`keep/pre-push`), CI concurrency in `.github/workflows/ci.yml`, and this plan indexed in
+`docs/README.md`. Scorecard rows 7 and 11 are dropped.
 
 ## Goal
 
@@ -60,12 +63,8 @@ a signal-based measure (project-specific rules present) instead of a line count.
 
 ## Measurement
 
-The audit lives outside this repository, in the machine-wide OpenCode config; run it against
-this checkout and record the pass/warn/fail counts.
-
-Re-run after two weeks. Target: 12+ pass, 0 fail. Row 11 (5.5 files/commit) is not addressed
-here — it needs its own decision, as co-changed assets may make a single-digit figure normal
-for this codebase.
+Waived by the owner on 2026-12-29: no scorecard re-run, and the former target
+(12+ pass, 0 fail) no longer applies. Rows 7 and 11 are dropped.
 
 ## Risks
 

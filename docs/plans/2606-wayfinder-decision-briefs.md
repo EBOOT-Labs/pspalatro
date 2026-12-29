@@ -1,16 +1,17 @@
 ---
 type: doc
-status: proposed
+status: done
 area: project
 tags: [publication, wayfinder, counsel, licence]
 ---
 
 # Decision briefs: #2606 (map), #2613 (first commit), #2618 (counsel gate)
 
-**Proposed** — decision-ready briefs assembled 2026-12-28 from the three open wayfinder
-tickets (private tracker `scotthawes/PSP-latro`; this public repo carries no issues) and
-`docs/project/flip-runbook.md`. Nothing here re-opens decided questions; each brief ends with
-the exact decision still needed, from whom, and what it unblocks.
+**Done** — decisions made 2026-12-29: #2618 waived by the owner (option (b): written
+waiver/acceptance of the residual counsel risk); #2613 private archive read-only;
+#2606 tail settled. Briefs assembled 2026-12-28 from the three wayfinder tickets
+(private tracker `scotthawes/PSP-latro`; this public repo carries no issues) and
+`docs/project/flip-runbook.md`.
 **Tickets:** [#2606](https://github.com/scotthawes/PSP-latro/issues/2606) (map) ·
 [#2613](https://github.com/scotthawes/PSP-latro/issues/2613) (grilling) ·
 [#2618](https://github.com/scotthawes/PSP-latro/issues/2618) (task)
