@@ -80,7 +80,8 @@ bool tag_add_tag(int type)
             && type != TAG_TYPE_DOUBLE)
         {
             /* Capacity first: a rejected add must not burn the Double. */
-            if (g_game_state.tags.tag_count >= 8) return false;
+            if (g_game_state.tags.tag_count >= 8)
+                return false;
             g_game_state.tags.tags[i].triggered = true;
             // Add original
             int idx = g_game_state.tags.tag_count++;
