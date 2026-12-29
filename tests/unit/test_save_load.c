@@ -40,6 +40,13 @@ int scePowerGetCpuClockFrequencyInt(void) {
 int scePowerGetBusClockFrequencyInt(void) {
     return 111;
 }
+int sceKernelCpuSuspendIntr(void) {
+    return 0;
+}
+int sceKernelCpuResumeIntr(int enabled) {
+    (void)enabled;
+    return 0;
+}
 int g_sce_create_cb_count = 0;
 int g_sce_register_cb_count = 0;
 int scePowerRegisterCallback(int power_cb, int cbid) {
@@ -48,10 +55,15 @@ int scePowerRegisterCallback(int power_cb, int cbid) {
     g_sce_register_cb_count++;
     return 0;
 }
+int g_sce_create_cb_fail_next = 0;
 SceUID sceKernelCreateCallback(const char *name, int (*func)(int, int, void *), void *arg) {
     (void)name;
     (void)func;
     (void)arg;
+    if (g_sce_create_cb_fail_next) {
+        g_sce_create_cb_fail_next = 0;
+        return -1;
+    }
     return 100 + g_sce_create_cb_count++;
 }
 
@@ -555,6 +567,21 @@ static void dummy_suspend_cb(int a, int b) {
     (void)a;
     (void)b;
 }
+static void test_suspend_callback_failed_create_retries(void) {
+    /* A failed sceKernelCreateCallback must not strand registration: the
+     * handler pointer alone used to gate the replace-only path, so a -1
+     * create made every later register a no-op kernel-side. */
+    extern int g_sce_create_cb_fail_next;
+    g_sce_create_cb_fail_next = 1;
+    hal_power_register_suspend_callback(dummy_suspend_cb);
+    assert(g_sce_create_cb_count == 0);
+    assert(g_sce_register_cb_count == 0);
+    hal_power_register_suspend_callback(dummy_suspend_cb); /* retry succeeds */
+    assert(g_sce_create_cb_count == 1);
+    assert(g_sce_register_cb_count == 1);
+    printf("  PASS: failed callback create is retried on re-registration\n");
+}
+
 static void test_suspend_callback_reregistration(void) {
     hal_power_register_suspend_callback(dummy_suspend_cb);
     hal_power_register_suspend_callback(dummy_suspend_cb);
@@ -1816,6 +1843,7 @@ int main(void)
     printf("Testing #855 suspend guard...\n");
     test_suspend_guard();
     test_suspend_lock_refcount_interleave();
+    test_suspend_callback_failed_create_retries();
     test_suspend_callback_reregistration();
     test_guarded_write_completes();
 
