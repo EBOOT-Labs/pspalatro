@@ -2400,7 +2400,7 @@ static void test_score_hand_terminator_tolerates_shrunk_card_count(void) {
     golden_card(0, CARD_RANK_3, CARD_SUIT_HEARTS, CARD_ENHANCEMENT_NONE, CARD_EDITION_BASE);
     g_game_state.played_hand.card_count = 1;
     g_game_state.played_hand.cards[0] = &g_golden_cards[0];
-    g_game_state.hand.card_count = 2; /* shrunk from 3 */
+    g_game_state.hand.card_count = 2;  /* shrunk from 3 */
     g_game_state.hand.cards[3] = NULL; /* sentinel past the shrunk count */
     g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_HIGH_CARD;
     g_game_state.scoring.current_base_chips = 5;
