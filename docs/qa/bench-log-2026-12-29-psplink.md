@@ -120,6 +120,33 @@ missing evidence. No game-side USB handling exists in PSPalatro (no
   (`callbacks.c`) remains the likely exit path once the link breaks — it is
   by-design behaviour, not the bug.
 
+## Session 3 (matched v4.0.1 plugin on stick, stability proven by chief)
+
+Stick plugin replaced with the matched v4.0.1 build (old v3.2.1 backed up
+host-side as `/root/psplink-v3.2.1.bak`). One pspsh session then ran
+`help`+`meminfo`+`modlist` consecutively at menu (chief-verified stability).
+This session banked, one command per pspsh session:
+
+- `thlist` → 31 threads (full list captured): game threads `main_thread` ×2,
+  `user_main`, `update_thread`, `tick_thread`, `GV`, `audiot0–3`; PSPLink
+  threads `PspLink`, `PspLinkIdle`, `USBThread` (the Idle thread is new in
+  v4 — a plausible part of why v3.2.1 sessions wedged).
+- `devstat` → `DEV1 00000002 0000014D 000000A6 00000001 00000001 00000001
+  00000064 0000106C 00000018` — fields undecoded by the shell; tentatively
+  0x14D=333 (cpu MHz), 0xA6=166 (bus MHz) match the log's `clock_readback`,
+  0x64=100 (battery %), 0x106C=4204 (mV). Treat as raw until decoded.
+- `pspver` → `Version: 6.6.0 (0x06060010)` (firmware 6.60).
+- `ver` (session 2) → PSPLink v3.2.1 was the *old* plugin; v4 stick plugin
+  not yet re-queried with `ver` in this session.
+- `ls ms0:/PSP/GAME/PSPalatro/`, bare `ls`, `scrshot`: issued, **no output**
+  within 30s each (fileio stalls in this build/session state; `scrshot`
+  produced no file host-side). R5 capture remains owner-triggered TGA path.
+
+Row updates: R6 log-half evidence exists from the Dec 24 session log
+(`clock_readback 333/166/166` at boot, default clocks) — overclock variant +
+felt-fps/thermals still PENDING-OWNER. R1 log-half still needs the fileio
+fetch (stalls; retry next window, or read the log over USB storage as before).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
