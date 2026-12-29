@@ -138,6 +138,27 @@ int main(void)
     game_item_tile(ITEM_TYPE_JOKER, &jt, &tex, &u, &v, &tw);
     CHECK(tex == 42 && u == 1 + 2 * 71.0f && v == 1 + 3 * 95.0f && tw == 2);
 
+    /* 3b. Legendary jokers (owner bug report #16: "legendary jokers don't render
+     * joker image"). All five sit at v=8: tile 2 for u=3..6 (Caino..Chicot),
+     * tile 3 for Perkeo (u=7 wraps via u/7), tv=286 for all. Pins the UV math so
+     * a blank legendary is provably the missing Jokers_0_1/Jokers_1_1 carray in
+     * the build, not a code path — the render path is shared with ~28 other
+     * jokers on the same tiles. */
+    for (int t = JOKER_TYPE_CANIO; t <= JOKER_TYPE_PARKEO; t++) {
+        struct JokerType ljt = g_joker_types[t];
+        CHECK(ljt.v == 8);
+        game_item_tile(ITEM_TYPE_JOKER, &ljt, &tex, &u, &v, &tw);
+        CHECK(u == 1.0f + (float)(ljt.u % 7) * 71.0f);
+        CHECK(v == 286.0f && tw == 2);
+    }
+    g_joker_tiles[2] = 42;
+    g_joker_tiles[3] = 43;
+    for (int t = JOKER_TYPE_CANIO; t <= JOKER_TYPE_PARKEO; t++) {
+        struct JokerType ljt = g_joker_types[t];
+        game_item_tile(ITEM_TYPE_JOKER, &ljt, &tex, &u, &v, &tw);
+        CHECK(tex == (t == JOKER_TYPE_PARKEO ? 43 : 42));
+    }
+
     /* 4. planet/tarot/spectral share g_tarot_tiles; booster uses g_booster_tiles with tw=1 */
     struct PlanetType pt = {0}; pt.u = 1; pt.v = 1;
     game_item_tile(ITEM_TYPE_PLANET, &pt, &tex, &u, &v, &tw);
