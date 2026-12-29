@@ -401,9 +401,9 @@
       "src": "assets/originals/textures/BlindChips.png",
       "role": "runtime_png",
       "format": "rgba",
-      "max_dim": 512,
-      "w": 346,
-      "h": 512,
+      "max_dim": 1024,
+      "w": 693,
+      "h": 1024,
       "atlas": null,
       "load_key": "TEX_BLIND_CHIPS"
     },

@@ -382,7 +382,7 @@ game_update()
   ├─ automated_event_run()            — advance coroutine scoring/draw/discard
   ├─ game_update_ingame_hand()        — hand fan targets + hover/select springs (#2473)
   ├─ event_run()                      — tick active events → lerp card positions
-  └─ game_draw()                      draw_core.c:1028]
+  └─ game_draw()                      draw_core.c:1030]
        ├─ graphics_begin_draw()
        ├─ Animated background
        └─ stage switch
