@@ -353,7 +353,7 @@ void audio_update(void) {
             const int gain_i = (int)((float)g_settings.music_volume * (float)g_settings.master_volume / 100.0f *
                                          32768.0f * g_music_fade_scale +
                                      0.5f);
-            const int chunk_samples = g_audio_buffer.src_buffer_size / 4;
+            const int chunk_samples = g_audio_buffer.src_buffer_size / 4 > 0 ? g_audio_buffer.src_buffer_size / 4 : 1;
             for (int c = 0; c < batch; c++) {
                 struct sample_t *dst = &batch_out[c * size];
                 int i_src_fp = 0; // 16.16 fixed-point source index
@@ -675,6 +675,10 @@ void audio_play_ogg(int ogg_id, float speed) {
         g_audio_buffer.src_buffer_size = AUDIO_BUFFER_SIZE;
     } else {
         g_audio_buffer.src_buffer_size = (int)((float)(AUDIO_BUFFER_SIZE / 4) * (float)g_audio_buffer.speed) * 4;
+        /* A near-zero speed truncates to 0, and the resample clamp then reads
+         * index -1. One frame minimum keeps chunk_samples >= 1. */
+        if (g_audio_buffer.src_buffer_size < 4)
+            g_audio_buffer.src_buffer_size = 4;
     }
 }
 

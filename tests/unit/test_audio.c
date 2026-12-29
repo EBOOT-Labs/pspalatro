@@ -516,6 +516,12 @@ static void test_play_ogg_scales_src_buffer_size(void) {
     assert(g_audio_buffer.speed == 1.0f);
     assert(g_audio_buffer.src_buffer_size == AUDIO_BUFFER_SIZE);
 
+    /* Near-zero positive speed truncates the scaled size to 0; the resample
+     * clamp (chunk_samples - 1) would then read index -1. One frame minimum. */
+    audio_play_ogg(0, 0.0001f);
+    assert(g_audio_buffer.speed == 0.0001f);
+    assert(g_audio_buffer.src_buffer_size == 4);
+
     printf("PASS: src_buffer_size tracks the clamped speed and stays frame-aligned\n");
 }
 
