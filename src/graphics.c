@@ -1611,9 +1611,15 @@ static void graphics_format_to_plain(const char *text, void *item, char *plain, 
 
 // Compute total advance width for formatted text at the given size.
 static float graphics_get_formatted_text_advance(int font, const char *text, void *item, float size) {
+    /* Same guard as graphics_draw_text_formatted() below (#2696): a font slot
+     * that failed to load (-1) or an out-of-range role must not index
+     * g_fonts[] in the cell-width fallback that follows. Callers pass
+     * g_font_slots[...] unchecked (e.g. draw_deck_info.c). */
+    if (font < 0 || font >= g_font_count)
+        return 0.0f;
     static char plain[256];
     graphics_format_to_plain(text, item, plain, sizeof(plain));
-    if (font >= 0 && font < g_font_count && g_fonts[font].is_ttf)
+    if (g_fonts[font].is_ttf)
         return graphics_get_text_advance(font, plain, size);
     float total = 0.0f;
     float cell_w = (float)g_fonts[font].width;
