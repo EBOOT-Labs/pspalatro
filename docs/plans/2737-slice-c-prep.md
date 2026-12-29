@@ -77,8 +77,9 @@ make EBOOT.PBP                            # pack links without tex_sidebar_bg.c
 
 Attempted 2026-12-29 in this worktree (`pspdev/` psp-gcc 15.2.0, toolchain script
 `status:ok`, python-env OK): `make dev` fails at `Makefile:280` —
-`assets/originals/atlases/Jokers_0_3.png` cannot be derived because no licensed
-`game.love` exists here (the error itself prints the remedy: `make assets-from-game` with
+`assets/originals/atlases/Jokers_0_3.png` (game-derived — absent here; the guard refuses
+it in this tree, `make assets-from-game` writes it locally) cannot be derived because no
+licensed `game.love` exists here (the error itself prints the remedy: `make assets-from-game` with
 the archive in place, or `make worktree-assets` from a primary checkout that has them —
 neither exists in this environment). So a full PSP link proof is owner-machine work:
 provision derived assets first, then the sequence above. Per-file psp-gcc compiles of the
