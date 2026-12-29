@@ -612,6 +612,28 @@ int main(void) {
     printf("PASS: slide offset reaches the whole panel subtree, not its siblings\n");
     ui_destroy(slide_root);
 
+    /* ── Regression: destroy must purge the focus list ──
+     * ui_destroy cleared only g_focused_node; g_focus_list kept pointers to
+     * freed pool slots until the next ui_build_focus_list. A navigate/focus
+     * call in between dereferenced (or re-focused) freed/reused nodes. */
+    {
+        struct UINode *root = ui_zstack(480, 272);
+        struct UINode *b1 = ui_create(UI_BUTTON);
+        struct UINode *b2 = ui_create(UI_BUTTON);
+        b1->focusable = true;
+        b2->focusable = true;
+        ui_add_child(root, b1);
+        ui_add_child(root, b2);
+        ui_build_focus_list(root);
+        assert(ui_focus_count() == 2);
+        ui_destroy(root);
+        assert(ui_focus_count() == 0);
+        assert(ui_focus_at(0) == NULL);
+        ui_focus_first_visible(); /* must not touch the freed slots */
+        assert(ui_get_focused() == NULL);
+        printf("PASS: ui_destroy purges the focus list (no stale focus entries)\n");
+    }
+
     printf("\nOK: all UINode tree tests passed\n");
     return 0;
 }
