@@ -75,13 +75,14 @@ bool tag_add_tag(int type)
     // Check for active Double Tag — duplicates the incoming tag
     for (int i = 0; i < g_game_state.tags.tag_count; i++)
     {
-        if (!g_game_state.tags.tags[i].triggered
-            && g_game_state.tags.tags[i].type == TAG_TYPE_DOUBLE
-            && type != TAG_TYPE_DOUBLE)
-        {
+        if (!g_game_state.tags.tags[i].triggered && g_game_state.tags.tags[i].type == TAG_TYPE_DOUBLE &&
+            type != TAG_TYPE_DOUBLE && g_game_state.tags.tag_count <= 6) {
+            /* Capacity first: a rejected add must not burn the Double. At
+             * count 7 only the original would fit — spending the Double on a
+             * single copy burns it too, so fall through to the normal add
+             * and keep the Double for a later tag. */
             g_game_state.tags.tags[i].triggered = true;
             // Add original
-            if (g_game_state.tags.tag_count >= 8) return false;
             int idx = g_game_state.tags.tag_count++;
             g_game_state.tags.tags[idx].type = (uint8_t)type;
             g_game_state.tags.tags[idx].triggered = false;
