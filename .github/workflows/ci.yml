@@ -11,24 +11,26 @@ name: CI
 # covers the same ground locally and is the authority for a change. It is not
 # run per edit (#2573, ADR-0005): `make edit-gate` is that tier.
 #
-# ACTIONS IS DISABLED (#2577, decided 2026-10-23: billing stays off, so Actions
-# stays off). The toggle is `repos/<owner>/<repo>/actions/permissions` →
-#  {"enabled": false}, and the effect is that NO run is ever created: a PR shows
-#  "0 checks", and no amount of waiting produces any. The workflow below is kept
-#  because it is the thing to re-enable later, not because it runs today.
+# ACTIONS IS ENABLED on this repository (verified 2026-12-29:
+# `gh api repos/PSPalatro/pspalatro/actions/permissions` → {"enabled":true,...},
+# and PR-triggered runs of this workflow complete regularly). The five jobs below
+# are the PR gate: wait for all five to pass on the PR head — confirm conclusions
+# from `gh run view <id> --json jobs`, not the cached rollup (an empty conclusion
+# means still running). An empty check list means the workflow did not run —
+# nothing judged, never read as pending or green.
 #
-# This paragraph replaces a claim that the two lanes "run and pass on every PR
-# (verified 2026-10-01)". That was true when written and had been false for six
-# days by the time anyone read it: the last run of any workflow was 2026-10-16.
-# The previous revision of this comment made the opposite error — claiming the
-# account refused Actions when it did not — and cost #1961 ten days of treating a
-# real gate failure as an external excuse. Both mistakes have the same root: the
-# comment asserted a state nobody re-checked. Check the state, then read this.
+# History, so the next stale claim is recognisable: this workflow was disabled
+# on the private repo (#2577, decided 2026-10-23), and the header then claimed
+# "no run is ever created" long after the public repo had Actions on (found
+# 2026-12-29). Earlier still, a claim that the lanes "run and pass on every PR
+# (verified 2026-10-01)" had been false for six days by the time anyone read it.
+# Both mistakes have the same root: the comment asserted a state nobody
+# re-checked. Check the state (permissions API + `gh run list`), then read this.
 #
-# WHAT THIS MEANS FOR A PR: the merge authority is local and named. `make
-# landing-gate` on the branch, and `make release-gate` for a PBP. Do not report
-# "awaiting CI", and do not read "0 checks" as pending, green, or red — nothing
-# was judged, and docs/project/WORKFLOWS.md says so at the merge checklist.
+# WHAT THIS MEANS FOR A PR: CI here is a necessary gate, not the merge authority
+# by itself — `make landing-gate` on the branch, and `make release-gate` for a
+# PBP, remain the local evidence named in AGENTS.md and the merge checklist in
+# docs/project/WORKFLOWS.md.
 
 on:
   pull_request:

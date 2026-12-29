@@ -1,6 +1,6 @@
 # Plan: #2551 — the shop overlay in the panel's rect
 
-**Current** — the plan being implemented for #2551; once merged it is the record of the decision.
+**Current** — implemented for #2551; once merged it is the record of the decision.
 **Issue:** https://github.com/scotthawes/PSP-latro/issues/2551
 **Parent:** #2553's map (#2538) · **Blocks:** #2552 (cash-out shares this transition), #2554 (the drop)
 

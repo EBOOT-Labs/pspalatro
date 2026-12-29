@@ -1,6 +1,6 @@
 ---
 type: doc
-status: done
+status: proposed
 area: project
 tags: [backup, recovery, strategy]
 priority: p1

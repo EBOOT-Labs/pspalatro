@@ -49,13 +49,14 @@ re-verified: where a document cites its own verification date, it says so itself
 | Document | What it is |
 |---|---|
 | [`feature-parity.md`](feature-parity.md) | What the port has against the reference, plus the register of deliberate deviations |
-| [`card-effect-audit-matrix.md`](card-effect-audit-matrix.md) | Per-card mechanics parity audit matrix: reference citation, expected mechanism, verdict and evidence (#2925) |
+| [`card-effect-audit-matrix.md`](card-effect-audit-matrix.md) | **Reference** — per-card mechanics parity audit matrix: reference citation, expected mechanism, verdict and evidence (#2925) |
 
 ### Architecture and the game loop
 
 | Document | What it is |
 |---|---|
 | [`card_rendering.md`](card_rendering.md) | Card rendering pipeline, end to end |
+| [`architecture/SIDEBAR-MIGRATION-PLAN.md`](architecture/SIDEBAR-MIGRATION-PLAN.md) | **In progress** — plan for moving the sidebar from hand-written positions to container-based layout (#1494) |
 | [`background_animation.md`](background_animation.md) | The calm-plasma animated background |
 | [`background-definition-trials.md`](background-definition-trials.md) | The border/definition trial matrix and decisions behind #2685 |
 | [`background-felt-plasma-trials.md`](background-felt-plasma-trials.md) | What the felt/plasma trials learned: the felt is not a vortex |
@@ -92,9 +93,6 @@ re-verified: where a document cites its own verification date, it says so itself
 | [`design/edge-states.md`](design/edge-states.md) | Empty and edge state handling for every screen |
 | [`design/font-hierarchy.md`](design/font-hierarchy.md) | Type scale and which font each label uses |
 | [`design/input-matrix.md`](design/input-matrix.md) | Button mapping per screen |
-| [`design/GUIDB-LINKS.md`](design/GUIDB-LINKS.md) | GUIDB reference screenshots linked to specs |
-| [`design/PALETTE-TRACEABILITY.md`](design/PALETTE-TRACEABILITY.md) | GUIDB colours to spec hexes to runtime constants |
-| [`design/AUDIT-SPEC-SYNC.md`](design/AUDIT-SPEC-SYNC.md) | Workflow for syncing audit findings to specs |
 | [`architecture/diagrams/README.md`](architecture/diagrams/README.md) | Card system: lifecycle, hand input map, and the two positioning systems — generated, citations resolved by symbol lookup |
 | [`architecture/screen-lifecycle.md`](architecture/screen-lifecycle.md) | How a screen's node tree is built, who owns its lifetime, and how `stage` / `sub_stage` / overlay became one mechanism (#1334) |
 | [`design/visual-style-guide.md`](design/visual-style-guide.md) | Colours, typography, spacing — how the game is meant to look |
@@ -132,7 +130,7 @@ re-verified: where a document cites its own verification date, it says so itself
 | [`testing/scripts.md`](testing/scripts.md) | The scripts that drive an automated run: PPSSPP capture, the debugger client, golden sweeps |
 | [`testing/unity-build-fidelity.md`](testing/unity-build-fidelity.md) | Unity-build fidelity expectations for host unit tests (#2325) |
 | [`research/goldens-decision.md`](research/goldens-decision.md) | **Current** — the adopted public-tree option for #2617: keep the harness and map, drop the frames; the evidence for it and the public CI gap it leaves |
-| [`jev-integration.md`](jev-integration.md) | JEV classification toolkit: crash/error/test triage, image and OCR classifiers, setup, patterns, costs |
+| [`jev-integration.md`](jev-integration.md) | **Reference** — JEV classification toolkit: crash/error/test triage, image and OCR classifiers, setup, patterns, costs |
 
 ### Performance
 
@@ -171,7 +169,6 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`design/specs/negative-effects.md`](design/specs/negative-effects.md) | Negative Effects — Specification |
 | [`design/specs/options-popup.md`](design/specs/options-popup.md) | Screen: Options Popup |
 | [`design/specs/pause-overlay.md`](design/specs/pause-overlay.md) | Screen: Pause Overlay |
-| [`design/specs/panel.md`](design/specs/panel.md) | Panel system — the build contract: draw order, locks, focus graph, transitions, acceptance |
 | [`design/specs/poker-hands.md`](design/specs/poker-hands.md) | Poker Hands — Specification |
 | [`design/specs/profile.md`](design/specs/profile.md) | Screen: Profile Select |
 | [`design/specs/run-config.md`](design/specs/run-config.md) | Screen: Run Configuration |
@@ -193,7 +190,11 @@ One document per screen and one per game system. `_template.md` is where a new o
 |---|---|
 | [`UI_RESEARCH.md`](UI_RESEARCH.md) | Indie-UI patterns and library assessment behind the PSP UI choices |
 | [`font_test_research.md`](font_test_research.md) | Font and size research for the sidebar labels |
-| [`research/small-text-rendering.md`](research/small-text-rendering.md) | **Current** — small-text rendering research for #2951: m6x11plus native grid, cutoff vs AA, LÖVE/Balatro pipeline, recommendation |
+| [`design/GUIDB-LINKS.md`](design/GUIDB-LINKS.md) | **Reference** — GUIDB reference screenshots linked to specs |
+| [`design/PALETTE-TRACEABILITY.md`](design/PALETTE-TRACEABILITY.md) | **Reference** — GUIDB colours to spec hexes to runtime constants |
+| [`design/AUDIT-SPEC-SYNC.md`](design/AUDIT-SPEC-SYNC.md) | **Reference** — workflow for syncing audit findings to specs |
+| [`issues/2377-ui-core-state.md`](issues/2377-ui-core-state.md) | **Reference** — issue #2377 UI-core state survey: remaining globals, builder fan-in, build-in-draw sites |
+| [`research/small-text-rendering.md`](research/small-text-rendering.md) | **Reference** — small-text rendering research for #2951: m6x11plus native grid, cutoff vs AA, LÖVE/Balatro pipeline, recommendation (unshipped) |
 | [`porting/lua-to-c-psp.md`](porting/lua-to-c-psp.md) | LOVE/Lua to C porting decisions and the API mapping |
 | [`project/RUNTIME_PNG_RELOAD.md`](project/RUNTIME_PNG_RELOAD.md) | Runtime PNG hot-reload cheat-sheet |
 | [`qa/bench-log-template.md`](qa/bench-log-template.md) | The template a hardware bench log entry starts from |
@@ -206,7 +207,6 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`architecture/c-api-reference.md`](architecture/c-api-reference.md) | The C API this repo exposes, by header |
 | [`architecture/data-structures.md`](architecture/data-structures.md) | The structs, enums and typedefs the port is built on |
 | [`architecture/game-systems.md`](architecture/game-systems.md) | One row per game system, with the module that owns it |
-| [`architecture/SIDEBAR-MIGRATION-PLAN.md`](architecture/SIDEBAR-MIGRATION-PLAN.md) | **Current** — plan for moving the sidebar from hand-written positions to container-based layout (#1494) |
 | [`design/README.md`](design/README.md) | The index of the design directory |
 | [`plans/README.md`](plans/README.md) | The index of the plans directory |
 | [`porting/README.md`](porting/README.md) | The index of the porting directory |
@@ -217,12 +217,14 @@ One document per screen and one per game system. `_template.md` is where a new o
 
 | Document | What it is |
 |---|---|
-| [`UI_DESIGN.md`](UI_DESIGN.md) | UI review with recommendations; its own status line reads 'pending approval' |
-| [`architecture/overview.md`](architecture/overview.md) | A written-up tour of the layers, never ratified — `docs/ARCHITECTURE.md` is the page that stands |
-| [`performance/tracking.md`](performance/tracking.md) | An automated performance tracker — never built; the recorded measurements are the archive |
+| [`UI_DESIGN.md`](UI_DESIGN.md) | **Proposed** — UI review with recommendations; its own status line reads 'pending approval' |
+| [`architecture/overview.md`](architecture/overview.md) | **Proposed** — a written-up tour of the layers, never ratified — `docs/ARCHITECTURE.md` is the page that stands |
+| [`performance/tracking.md`](performance/tracking.md) | **Proposed** — an automated performance tracker — never built; the recorded measurements are the archive |
 | [`project/backup.md`](project/backup.md) | A backup strategy — never built; git history on the remote is the backup |
 | [`public/issue-tracker.md`](public/issue-tracker.md) | **Proposed** — the tracker document the public repository would carry: no leases, the claim as a comment (#2614) |
 | [`public/tracker-migration.md`](public/tracker-migration.md) | **Proposed** — the maintainer's checklist for moving open issues to the public tracker, and for the claim command that cannot work there (#2614) |
+| [`plans/phase-1-ai-workflow-adoption.md`](plans/phase-1-ai-workflow-adoption.md) | **Proposed** — adopt the four Tier-1 AI practices: pre-push gate, CI concurrency, plan convention (2026-10-11) |
+| [`design/specs/panel.md`](design/specs/panel.md) | **Proposed** — panel system build contract: draw order, locks, focus graph, transitions, acceptance |
 
 ## Obsidian Vault
 
@@ -250,7 +252,6 @@ when.
 | [`performance_gameplay_2026-09.md`](archive/performance_gameplay_2026-09.md) | What this repo can and cannot measure about frame cost |
 | [`performance_profile_2026-08.md`](archive/performance_profile_2026-08.md) | psp-gprof pass, August 2026 (issue #954) |
 | [`plans/sidebar-single-path-refactor.md`](plans/sidebar-single-path-refactor.md) | The plan that preceded #1332 and #1494; the tracker owns the remaining work |
-| [`plans/phase-1-ai-workflow-adoption.md`](plans/phase-1-ai-workflow-adoption.md) | Adopt the four Tier-1 AI practices: pre-push gate, CI concurrency, plan convention (2026-10-11) |
 | [`plans/2253-unmerged-branches-artefact-test.md`](plans/2253-unmerged-branches-artefact-test.md) | Teach check-unmerged-branches the artefact test (#2253) |
 | [`plans/2254-status-freshness-bound.md`](plans/2254-status-freshness-bound.md) | Bound STATUS.md stamp freshness at 120 commits (#2254) |
 | [`plans/2550-2553-owned-row-deck-blind-select.md`](plans/2550-2553-owned-row-deck-blind-select.md) | The owned row, the deck column and blind select's three panels inside the panel (#2550, #2553) |
@@ -286,6 +287,7 @@ when.
 | [`plans/2961-diagnostic-save-isolation.md`](plans/2961-diagnostic-save-isolation.md) | Diagnostic/capture builds never persist synthetic saves; MEM_MEASURE's all-discovered collection can no longer unlock decks or overwrite `collection.dat` (#2961) |
 | [`plans/2682-landing-gate-scope.md`](plans/2682-landing-gate-scope.md) | Landing gate defaults to four capture workers and only escalates benign `src/main.c` edits when they touch unity includes or draw/text code (#2682) |
 | [`plans/2606-wayfinder-decision-briefs.md`](plans/2606-wayfinder-decision-briefs.md) | Decision-ready briefs for the open wayfinder tickets #2606/#2613/#2618: what is already decided and executed, and the exact owner decisions still needed (#2606) |
+| [`plans/2684-slp-fastmath-miscompile.md`](plans/2684-slp-fastmath-miscompile.md) | Root-cause the psp-gcc 15.2 SLP/fast-math miscompile behind #2667: established bisect, candidate sites, and the hardware/toolchain evidence still needed (#2684) |
 | [`plans/2855-locked-deck-preview.md`](plans/2855-locked-deck-preview.md) | Locked decks preview the locked card back in run setup, on initial build and on deck change (#2855) |
 | [`plans/2569-new-file-scope.md`](plans/2569-new-file-scope.md) | New source files inherit screens declaring same-stem module siblings; orphans still sweep all screens (#2569) |
 | [`plans/2567-build-number-golden-scope.md`](plans/2567-build-number-golden-scope.md) | A changed build number claims the golden.json build-number screens (menu and title) in scope and staleness (#2567) |
@@ -314,11 +316,10 @@ when.
 | [`plans/2943-sticker-visibility.md`](plans/2943-sticker-visibility.md) | Sticker modifiers no longer leak into challenge/non-sticker runs; ability stickers draw when present and the setting gates in-run win stickers (#2943) |
 | [`plans/2859-title-golden-re-record.md`](plans/2859-title-golden-re-record.md) | Re-record the stale title golden against the deployed baked splash backdrop; document the runtime-asset requirement for recording (#2859) |
 | [`roadmaps/v1.5.md`](roadmaps/v1.5.md) | The v1.5 plan, 34/34 closed — the record of what was planned, not a to-do list |
-| [`roadmaps/v1.6.md`](roadmaps/v1.6.md) | The v1.6 plan, 16/17 closed — the open exception is #1063 |
+| [`roadmaps/v1.6.md`](roadmaps/v1.6.md) | The v1.6 plan, 23/24 closed — the open exception is #1063 |
 | [`round_flow_audit.md`](archive/round_flow_audit.md) | Round and ante progression flow audit |
 | [`issues/1688-lease-push-retry.md`](issues/1688-lease-push-retry.md) | Issue #1688 — retry the lease-claim push once when the transport leaves the ref unset |
 | [`issues/1689-text-fit-followups.md`](issues/1689-text-fit-followups.md) | Issue #1689 — text-fit follow-ups from the blind-select pass |
-| [`issues/2377-ui-core-state.md`](issues/2377-ui-core-state.md) | Issue #2377 — UI-core state survey: remaining globals, builder fan-in, build-in-draw sites |
 
 ## Superseded
 
@@ -335,7 +336,7 @@ an index that lists its contents, and each is append-only.
 
 | Directory | What it holds | Its index |
 |---|---|---|
-| `changes/` | One record per change merged to `main` — the audit trail | [`changes/INDEX.md`](changes/INDEX.md) |
+| `changes/` | One record per change merged to `main` — the audit trail (INDEX table closed at CHG-2479; later records are `rows/*.row` fragments) | [`changes/INDEX.md`](changes/INDEX.md) |
 | `audit/` | Dated codebase, UI and pipeline audits | [`audit/README.md`](audit/README.md) |
 | `pipeline/` | Review-sweep verdicts parked out of the repository root | [`pipeline/README.md`](pipeline/README.md) |
 
