@@ -1123,6 +1123,38 @@ static void test_checkpoint_save(void)
  * shared undiscovered '?' silhouette whenever those bytes are 0; collection.dat
  * can lag a run save, so loading a run used to leave every restored joker drawn
  * as the dark unknown card. */
+/* Regression: selected_back/selected_stake were copied from the save file
+ * unclamped (unlike every neighbouring field), then used to index
+ * g_deck_configs[]/g_stake_names[] and friends. A crafted save with a valid
+ * XOR byte (trivially recomputed) carrying 999 must clamp to deck 0/stake 0. */
+static void test_load_clamps_selected_back_and_stake(void)
+{
+    struct SaveData s;
+    memset(&s, 0, sizeof(s));
+    s.magic = SAVE_MAGIC;
+    s.version = SAVE_VERSION;
+    s.selected_back = 999;
+    s.selected_stake = -5;
+    test_write_crafted_save(&s, NULL, 0);
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == true);
+    assert(g_game_state.setup.selected_back == 0);
+    assert(g_game_state.setup.selected_stake == 0);
+
+    memset(&s, 0, sizeof(s));
+    s.magic = SAVE_MAGIC;
+    s.version = SAVE_VERSION;
+    s.selected_back = -1;
+    s.selected_stake = STAKE_COUNT + 3;
+    test_write_crafted_save(&s, NULL, 0);
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == true);
+    assert(g_game_state.setup.selected_back == 0);
+    assert(g_game_state.setup.selected_stake == 0);
+    test_remove_save_files();
+    printf("PASS: load clamps selected_back/selected_stake into table range\n");
+}
+
 static void test_restored_owned_cards_mark_discovery(void) {
     test_remove_save_files();
     memset(&g_game_state, 0, sizeof(g_game_state));
@@ -1737,6 +1769,7 @@ int main(void)
     remove("profile2.dat");
     remove("profile3.dat");
 
+    test_load_clamps_selected_back_and_stake();
     test_restored_owned_cards_mark_discovery();
     test_resume_restores_owned_card_layout();
 

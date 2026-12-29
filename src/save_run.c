@@ -375,8 +375,14 @@ bool game_load_run() {
         g_game_state.run.discards_used_in_round = save.boss.round_discards_used;
     }
     if (save.version >= 5) {
-        g_game_state.setup.selected_back = save.selected_back;
-        g_game_state.setup.selected_stake = save.selected_stake;
+        /* Clamp like every neighbouring field (and the settings loader at
+         * game_settings_load.c:185): these index g_deck_configs/g_stake_names
+         * and friends without guards on several draw/input paths, and the
+         * file's XOR byte is trivially recomputed by whoever crafted it. */
+        g_game_state.setup.selected_back =
+            (save.selected_back >= 0 && save.selected_back < BACK_DECK_COUNT) ? save.selected_back : 0;
+        g_game_state.setup.selected_stake =
+            (save.selected_stake >= 0 && save.selected_stake < STAKE_COUNT) ? save.selected_stake : 0;
         g_game_state.modifiers.no_interest = save.modifiers_no_interest;
         g_game_state.modifiers.enable_eternals = save.modifiers_eternal;
         g_game_state.modifiers.enable_perishables = save.modifiers_perishable;
