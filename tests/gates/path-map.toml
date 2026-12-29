@@ -21,6 +21,7 @@
 "src/card_render.c" = ["test_booster_open", "test_draw_gameplay", "test_motion_budget"]
 "src/card_render_atlas.c" = ["test_booster_open", "test_card_batch", "test_draw_gameplay", "test_motion_budget"]
 "src/challenge.c" = ["test_automated_events", "test_booster_open", "test_boss_effects", "test_boss_effects_2111", "test_card_batch", "test_card_clock", "test_card_effect_audit", "test_challenges", "test_challenges_screen", "test_collection_unlock", "test_consumable_effects", "test_debug_warp", "test_diagnostic_save_disable", "test_endless", "test_events_actions", "test_events_actions_blind_booster", "test_events_actions_shop_buy", "test_events_cashout", "test_events_score", "test_game_shop", "test_game_state", "test_hand_sequence", "test_joker_effects", "test_joker_parity_2138", "test_joker_parity_2308", "test_move", "test_played_hand_placement", "test_save_load", "test_scoring", "test_stats", "test_stickers", "test_tag_system", "test_voucher_pipeline"]
+"src/dbg_mem.c" = ["test_dbg_mem"]
 "src/debug_log.c" = ["test_debug_log"]
 "src/debug_warp.c" = ["test_debug_warp"]
 "src/draw_core.c" = ["test_booster_open", "test_card_batch", "test_draw_gameplay", "test_motion_budget", "test_shake", "test_texture_mapping"]

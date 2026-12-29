@@ -58,10 +58,22 @@ void *dbg_realloc(void *ptr, size_t size, const char *file, int line) {
     // realloc(NULL, size) acts like malloc — our macro-free code
     // calls real realloc which handles this correctly.
     void *p = realloc(ptr, size);
-    if (p && size > 0) {
+    if (!ptr && p && size > 0) {
+        /* realloc(NULL, n) acts like malloc. */
         g_dbg_mem_alloc_count++;
-        // Conservative: track the new size. If ptr was non-NULL,
-        // we'd ideally subtract the old size, but we don't track it.
+    } else if (ptr && size == 0) {
+        /* realloc(p, 0) frees p (glibc returns NULL); count it as the free it
+         * is, so alloc-free stays live allocations. */
+        g_dbg_mem_free_count++;
+        return p;
+    } else if (ptr && p && size > 0) {
+        /* Move/replace of a live allocation: net live count unchanged. The
+         * pair (+alloc, +free) keeps alloc-free == live for the overlay's
+         * leak heuristic; bytes stay conservative (full new size added). */
+        g_dbg_mem_alloc_count++;
+        g_dbg_mem_free_count++;
+    }
+    if (p && size > 0) {
         g_dbg_mem_allocated += size;
         if (g_dbg_mem_allocated > g_dbg_mem_peak)
             g_dbg_mem_peak = g_dbg_mem_allocated;

@@ -112,7 +112,6 @@ build = false
 [allowlist]
 "src/archive.c" = "archive runtime is exercised by hardware boot, not host stubs"
 "src/callbacks.c" = "PSP kernel callbacks only; no host entry point"
-"src/dbg_mem.c" = "heap instrumentation only active under DEBUG/PSP"
 "src/debug_log_cats.c" = "unity-only category logger wrappers"
 "src/debug_log_render.c" = "unity-only render snapshot logger"
 "src/debug_state_dump.c" = "unity-only debug state snapshot"
