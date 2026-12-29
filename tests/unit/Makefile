@@ -414,6 +414,11 @@ BG_TARGET = test_bg_tune
 DSBG_SRCS = test_draw_stage_bg.c ../../src/draw_stage_bg.c ../../src/bg_tune.c ../../src/anim_track.c test_stubs.c
 DSBG_TARGET = test_draw_stage_bg
 
+# Deck-info index guards (suit/y bounds): links the real draw_deck_info.c, which
+# no suite linked before — its bucket loop trusted card->suit blindly.
+DDI_SRCS = test_draw_deck_info.c ../../src/draw_deck_info.c ../../src/util_cards.c ../../src/util_deck.c test_stubs.c
+DDI_TARGET = test_draw_deck_info
+
 DDL_SRCS = test_debug_log.c ../../src/debug_log.c test_stubs.c
 DDL_TARGET = test_debug_log
 
@@ -1202,6 +1207,9 @@ $(BG_TARGET): $(BG_SRCS)
 
 $(DSBG_TARGET): $(DSBG_SRCS)
 	$(CC) $(CFLAGS) -o $(DSBG_TARGET) $(DSBG_SRCS) $(LDFLAGS) -lm
+
+$(DDI_TARGET): $(DDI_SRCS)
+	$(CC) $(CFLAGS) -o $(DDI_TARGET) $(DDI_SRCS) $(LDFLAGS) -lm
 
 $(DDL_TARGET): $(DDL_SRCS)
 	$(CC) $(CFLAGS) -o $(DDL_TARGET) $(DDL_SRCS) $(LDFLAGS)

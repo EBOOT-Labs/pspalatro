@@ -30,13 +30,6 @@ suites_from_files = true
 [prefixes."src/graphics.c"]
 build = true
 
-# #2877: the deck preview draws through graphics_* into the offscreen buffer and
-# samples it back, none of which the host can run. Its geometry — the part that can
-# be wrong silently — lives in src/deck_info_geometry.h and is pinned by
-# test_deck_info_geometry; this .c is the graphics shell around it.
-[prefixes."src/draw_deck_info.c"]
-build = true
-
 [prefixes."assets/"]
 # Baked into the EBOOT; pixel truth is the landing gate's job, not this one's.
 build = true
@@ -115,7 +108,6 @@ build = false
 "src/debug_log_cats.c" = "unity-only category logger wrappers"
 "src/debug_log_render.c" = "unity-only render snapshot logger"
 "src/debug_state_dump.c" = "unity-only debug state snapshot"
-"src/draw_deck_info.c" = "PSP offscreen draw shell; geometry pinned by test_deck_info_geometry"
 "src/font_legacy_data.c" = "generated legacy font data table"
 "src/graphics.c" = "PSP GE command layer; no host GPU path"
 "src/hal/hal_audio.c" = "PSP audio hardware HAL"
