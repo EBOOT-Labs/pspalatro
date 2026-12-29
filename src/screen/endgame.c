@@ -153,7 +153,9 @@ void ui_build_endgame_panel(bool won) {
     seed_lbl->min_h = 14;
     ui_add_child(seed_row, seed_lbl);
 
-    struct UINode *copy_btn = ui_create_subpage_action_button_color("Copy", COLOR_ACCENT_BLUE, 15);
+    /* "Retry" (was "Copy"): there is no clipboard on the PSP; the button now
+     * restarts into run setup with this run's seed preserved (input_game.c:15). */
+    struct UINode *copy_btn = ui_create_subpage_action_button_color("Retry", COLOR_ACCENT_BLUE, 15);
     copy_btn->min_w = 50;
     copy_btn->min_h = 14;
     copy_btn->text_color = COLOR_WHITE;

@@ -1073,7 +1073,7 @@ void ui_update_run_setup_data(void) {
                 else
                     snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "No saved run to continue");
             } else {
-                snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "%d challenges  ·  press X to open the list",
+                snprintf(g_tab_note_buf, sizeof(g_tab_note_buf), "%d challenges  ·  press X or RB to open the list",
                          CHALLENGE_COUNT);
             }
             ui_text_set(note, g_tab_note_buf);
@@ -1111,6 +1111,9 @@ void ui_update_run_setup_data(void) {
         } else {
             ui_text_set(dn, g_deck_configs[sel_back].name);
         }
+        /* Fixed 160px info box: long names + " (Locked)" clipped at base size.
+         * Shrink the type to fit the box instead of growing the rect. */
+        dn->text_size = ui_fit_text_size(dn, 156.0f, 1.0f);
     }
     if (dd)
         ui_text_set(dd, game_deck_unlocked(sel_back) ? g_deck_configs[sel_back].desc : deck_lock_requirement(sel_back));
@@ -1172,6 +1175,7 @@ void ui_update_run_setup_data(void) {
         } else {
             ui_text_set(sn, g_stake_names[sel_stake]);
         }
+        sn->text_size = ui_fit_text_size(sn, 136.0f, 0.9f);
     }
     if (sd) {
         if (stake_locked) {

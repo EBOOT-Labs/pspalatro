@@ -112,7 +112,6 @@ build = false
 [allowlist]
 "src/archive.c" = "archive runtime is exercised by hardware boot, not host stubs"
 "src/callbacks.c" = "PSP kernel callbacks only; no host entry point"
-"src/dbg_mem.c" = "heap instrumentation only active under DEBUG/PSP"
 "src/debug_log_cats.c" = "unity-only category logger wrappers"
 "src/debug_log_render.c" = "unity-only render snapshot logger"
 "src/debug_state_dump.c" = "unity-only debug state snapshot"
@@ -129,4 +128,3 @@ build = false
 "src/main.c" = "PSP entry point and unity-build root"
 "src/mem_measure.c" = "diagnostic capture instrumentation (MEM_MEASURE)"
 "src/test_runner.c" = "in-game test runner scaffold"
-"src/ui/ui_pool.c" = "unity UI node pool included by ui.c"

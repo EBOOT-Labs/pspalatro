@@ -107,6 +107,17 @@ void ui_destroy(struct UINode *node) {
         free(node->children);
     if (g_focused_node == node)
         g_focused_node = NULL;
+    /* Purge the focus list too: freed slots are memset/reused by the pool, so a
+     * stale entry would let focus/navigation dereference a dead (or reused)
+     * node until the next ui_build_focus_list. Compact in place. */
+    for (int i = 0; i < g_focus_count; i++) {
+        if (g_focus_list[i] == node) {
+            for (int j = i + 1; j < g_focus_count; j++)
+                g_focus_list[j - 1] = g_focus_list[j];
+            g_focus_list[--g_focus_count] = NULL;
+            break;
+        }
+    }
     ui_pool_free(node);
 }
 
@@ -319,6 +330,27 @@ int ui_matched_from_advances(int wa, int wb) {
     int w = (wa > wb ? wa : wb) + 16;
     return w < 48 ? 48 : w;
 }
+/* Largest size <= base_size whose measured advance fits max_w, floored at 60%
+ * of base. For text in a fixed-width box that must not grow (baked-art slot
+ * contract): the rect stays, the type shrinks — the run-setup deck/stake names
+ * clipped their " (Locked)" suffixes at base size (owner bug report). */
+float ui_fit_text_size(struct UINode *node, float max_w, float base_size) {
+    if (!node || max_w <= 0.0f)
+        return base_size;
+    const char *txt = ui_resolve_text(node);
+    if (!txt || !txt[0])
+        return base_size;
+    int f = (node->font_id >= 0) ? node->font_id : g_font_slots[FONT_ROLE_LARGE];
+    if (f < 0)
+        return base_size;
+    float tw = graphics_get_text_advance(f, txt, 1.0f);
+    if (tw <= max_w || tw <= 0.0f)
+        return base_size;
+    float fit = base_size * max_w / tw;
+    float floor_size = base_size * 0.6f;
+    return fit < floor_size ? floor_size : fit;
+}
+
 int ui_matched_width(const char *label_a, const char *label_b) {
     int body = g_font_slots[FONT_ROLE_BODY] >= 0 ? g_font_slots[FONT_ROLE_BODY] : g_font_slots[FONT_ROLE_LARGE];
     int wa = label_a ? (int)graphics_get_text_advance(body, label_a, 1.0f) : 0;

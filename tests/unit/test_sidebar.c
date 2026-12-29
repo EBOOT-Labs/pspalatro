@@ -1728,6 +1728,31 @@ static void test_sidebar_sign_has_one_owner_per_frame(void) {
     printf("PASS: the sidebar sign has one owner per frame (#2311)\n");
 }
 
+/* Regression: draw_sidebar_sign() bounds-checks tex_idx against tex_count but
+ * never NULL-checked tex_array, unlike draw_sidebar_widget_overlays(). The pair
+ * (NULL, positive count) is representable through the bind API, so the sign
+ * dereferenced NULL. It must return quietly, like the overlays path. */
+static void test_sidebar_sign_tolerates_null_texture_table(void) {
+    struct UINode *root = ui_zstack(SCREEN_WIDTH, SCREEN_HEIGHT);
+    assert(root != NULL);
+
+    SidebarSign saved_sign = g_active_sidebar_sign;
+    int saved_stage = g_game_state.stage_state.stage;
+    g_game_state.stage_state.stage = GAME_STAGE_SHOP;
+
+    ui_build_sidebar(root, SIDEBAR_PHASE_SHOP);
+    ui_layout(root, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    assert(g_active_sidebar_sign.host != NULL);
+    assert(g_active_sidebar_sign.kind != SIGN_KIND_NONE);
+
+    draw_sidebar_sign(&g_active_sidebar_sign, NULL, SIDEBAR_TEX_COUNT);
+
+    g_active_sidebar_sign = saved_sign;
+    g_game_state.stage_state.stage = saved_stage;
+    ui_tree_destroy(&root);
+    printf("PASS: the sidebar sign tolerates a NULL texture table\n");
+}
+
 /* #2468: one phase value, and the two pause entry paths agree.
  *
  * The defect this replaces was not that the pause overlay looked wrong — it was
@@ -2139,6 +2164,7 @@ int main(void) {
     test_sidebar_handname_text_pulses_on_hand_change();
     test_sidebar_art_and_values_paint_at_one_layer();
     test_sidebar_sign_has_one_owner_per_frame();
+    test_sidebar_sign_tolerates_null_texture_table();
     test_sidebar_phase_is_one_value_and_presence_agrees();
     test_sidebar_entry_animation_moves_the_painted_rect();
     test_sidebar_component_path_draws_panel_from_tree();

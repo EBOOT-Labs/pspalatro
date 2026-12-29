@@ -812,6 +812,26 @@ static void test_five_card_selection_uses_actual_flags(void) {
     printf("PASS: five cards select with a stale counter, and the counter tracks the flags\n");
 }
 
+/* Owner bug report: fast taps on card select/deselect sometimes do nothing.
+ * The toggle fired on button RELEASE, so the selection only registered when
+ * the release frame arrived (and was swallowed entirely while moving_card).
+ * A press must select immediately, on the press edge. */
+static void test_cross_press_toggles_immediately(void) {
+    printf("── test_cross_press_toggles_immediately ──\n");
+    g_game_state.stage_state.stage = GAME_STAGE_INGAME;
+    g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_INGAME_PICK_HAND;
+    set_hand(3, 0);
+    g_game_state.input_state.cross_pressed = false;
+    g_game_state.misc.moving_card = false;
+    g_game_state.scoring.selected_cards_count = 0;
+
+    press_button(INPUT_BUTTON_CROSS);
+    game_input_update_hand_select(false);
+    clear_buttons();
+    assert(g_game_state.hand.cards[0]->selected);
+    printf("PASS: CROSS press toggles selection on the press edge\n");
+}
+
 int main(void) {
     printf("=== test_input_rail ===\n\n");
 
@@ -828,6 +848,7 @@ int main(void) {
     test_rail_edge_leaves_the_zone();
     test_five_card_selection_uses_actual_flags();
     test_deck_info_left_enters_card_zone();
+    test_cross_press_toggles_immediately();
 
     printf("\nOK: all input_rail tests passed\n");
     return 0;

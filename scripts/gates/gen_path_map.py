@@ -24,6 +24,7 @@ Exit codes: 0 written or up to date · 1 --check found drift · 2 could not pars
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 import tempfile
@@ -77,8 +78,53 @@ def normalise(token: str) -> str | None:
     return path if path.startswith("src/") else None
 
 
-def dump_suites() -> list[tuple[str, str, list[str]]]:
-    """(var, target, expanded sources) for every suite make knows about."""
+INCLUDE_C_RE = re.compile(r'^\s*#include\s+"([^"]+\.c)"', re.MULTILINE)
+
+# util_joker.c is unity-included from game_util.c, so a textual closure would credit
+# it to every game_util suite. The curated TEXTUAL_INCLUDES list below (5 suites,
+# #2928) is the deliberate pin; keep it curated rather than let the closure widen it
+# silently. A maintainer who wants the wider mapping removes this line and regenerates.
+CLOSURE_EXCLUDE = {"src/util_joker.c"}
+
+
+def textual_closure(roots: list[Path]) -> set[str]:
+    """Repo-relative src/ paths reached from roots via `#include "x.c"`.
+
+    Suites link some sources textually (unity includes) instead of naming them in
+    *_SRCS; make's expansion cannot see those, so without this walk the included
+    file looks uncovered and the gate reports a false gap (ui_pool.c via ui.c is
+    the standing example). Anchored-line parse only: commented-out includes do not
+    count. #if-guarded includes DO count — over-attribution risk accepted for the
+    8 live includers outside main.c, and called out here rather than hidden.
+    """
+    seen_files: set[Path] = set()
+    reached: set[str] = set()
+    stack = list(roots)
+    while stack:
+        current = stack.pop()
+        if current in seen_files:
+            continue
+        seen_files.add(current)
+        try:
+            text = current.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for inc in INCLUDE_C_RE.findall(text):
+            resolved = (current.parent / inc).resolve()
+            try:
+                rel = resolved.relative_to(ROOT)
+            except ValueError:
+                continue
+            rel_str = rel.as_posix()
+            if rel_str.startswith("src/") and rel_str not in CLOSURE_EXCLUDE:
+                reached.add(rel_str)
+            if resolved not in seen_files:
+                stack.append(resolved)
+    return reached
+
+
+def dump_suites() -> list[tuple[str, str, list[str], list[str]]]:
+    """(var, target, src sources, raw tokens) for every suite make knows about."""
     with tempfile.NamedTemporaryFile("w", suffix=".mk", delete=False) as probe:
         probe.write(PROBE_MAKEFILE)
         probe_path = probe.name
@@ -99,16 +145,25 @@ def dump_suites() -> list[tuple[str, str, list[str]]]:
         if len(parts) != 3:
             continue
         var, target, sources = (p.strip() for p in parts)
-        paths = [p for p in (normalise(tok) for tok in sources.split()) if p]
+        tokens = sources.split()
+        paths = [p for p in (normalise(tok) for tok in tokens) if p]
         if target and paths:
-            suites.append((var, target, paths))
+            suites.append((var, target, paths, tokens))
     return suites
 
 
 def build_map() -> dict[str, list[str]]:
     files: dict[str, set[str]] = {}
-    for _var, target, sources in dump_suites():
+    for _var, target, sources, tokens in dump_suites():
         for source in sources:
+            files.setdefault(source, set()).add(target)
+        # Textual closure: seed from the suite's src sources and its own test .c
+        # (the raw token make-expansion keeps but normalise() drops), then follow
+        # `#include "*.c"` so unity-included files inherit the includer's suites.
+        roots = [ROOT / s for s in sources]
+        roots += [ROOT / "tests" / "unit" / tok for tok in tokens
+                  if tok.endswith(".c") and "/" not in tok]
+        for source in textual_closure(roots):
             files.setdefault(source, set()).add(target)
     for source, targets in TEXTUAL_INCLUDES.items():
         files.setdefault(source, set()).update(targets)

@@ -631,6 +631,22 @@ static void test_language_action_opens_picker(void)
            g_game_state.stage_state.sub_stage, g_overlay_seen);
 }
 
+/* ── 8b. RB on the Challenges tab opens the list ──
+ * Owner bug report: pressing RB on run selection "does nothing" for
+ * challenges. RB cycles tabs (0 → 1 → 2), so from New Run the first press
+ * lands on Continue and only the note text changes. Pressing RB again while
+ * already on Challenges must open the list, same as X-on-PLAY. */
+static void test_rb_on_challenges_tab_opens_list(void) {
+    printf("── test_rb_on_challenges_tab_opens_list ──\n");
+    g_game_state.setup.active_tab = 2;
+    g_game_state.stage_state.stage = GAME_STAGE_MENU;
+    g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_MENU_RUN_SETUP;
+    press_button(INPUT_BUTTON_RIGHT_TRIGGER);
+    game_input_update_run_setup(false);
+    assert(g_game_state.stage_state.sub_stage == GAME_SUBSTAGE_MENU_CHALLENGES);
+    printf("PASS: RB on the Challenges tab opens the challenges list\n");
+}
+
 /* ── 9. #2800: every Continue entry loads and enters BLINDS ──
  * Continue used to be three bare GAME_STAGE_BLINDS writes, so it armed the
  * run-start cover to hide the cut. It now goes through
@@ -911,6 +927,11 @@ static struct UINode *make_settings_focus_tree(void) {
     struct UINode *music = root->children[1];
     sfx->nav_down = music;
     music->nav_up = sfx;
+    /* Build the focus list for this tree. This used to be skipped: the test
+     * passed through stale g_focus_list entries from earlier trees whose pool
+     * slots the new nodes happened to reuse. ui_destroy now purges stale
+     * entries properly, so the list must be built for real. */
+    ui_build_focus_list(root);
     return root;
 }
 
@@ -1042,6 +1063,7 @@ int main(void)
     printf("\n");
 
     test_challenges_no_overlay();
+    test_rb_on_challenges_tab_opens_list();
 
     printf("\n");
 

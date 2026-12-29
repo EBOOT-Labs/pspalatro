@@ -315,6 +315,32 @@ static void test_label_with_declared_min_grows(void) {
     case_pass("PASS: label with a too-small declared min grows to its text (%.0fpx)\n", want);
 }
 
+/* ui_fit_text_size: the run-setup deck/stake names sit in fixed-width boxes
+ * (160/140px) whose rects must NOT grow (baked-art contract), so long locked
+ * titles ("<Deck> (Locked)") clipped. The fit helper shrinks the type instead:
+ * largest size whose measured advance fits max_w, floored at 60% of base. */
+static void test_fit_text_size_shrinks_long_title(void) {
+    case_begin();
+    struct UINode *lbl = ui_label("Painted Deck (Locked)", COLOR_WHITE, 1.0f);
+    ui_set_font(lbl, FONT_ROLE_LARGE); /* the deck name's font (ui_run_setup.c def) */
+    float natural = advance_pt(FONT_ROLE_LARGE, "Painted Deck (Locked)", 1.0f);
+    expect(natural > 160.0f, "probe title is wider than the 160px deck box at scale 1");
+
+    float fit = ui_fit_text_size(lbl, 160.0f, 1.0f);
+    expect(fit < 1.0f, "over-wide title shrinks below base size");
+    expect(advance_pt(FONT_ROLE_LARGE, "Painted Deck (Locked)", fit) <= 160.01f,
+           "fitted title fits the box at the returned size");
+    expect(fit >= 0.6f, "fit is floored, never a smudge");
+
+    struct UINode *short_lbl = ui_label("Red", COLOR_WHITE, 1.0f);
+    ui_set_font(short_lbl, FONT_ROLE_LARGE);
+    expect_near(ui_fit_text_size(short_lbl, 160.0f, 1.0f), 1.0f, 0.001f, "short title keeps base size");
+    expect_near(ui_fit_text_size(NULL, 160.0f, 1.0f), 1.0f, 0.001f, "NULL node keeps base size");
+    ui_destroy(lbl);
+    ui_destroy(short_lbl);
+    case_pass("PASS: ui_fit_text_size shrinks over-wide titles into their box\n");
+}
+
 /* A label that declares nothing is untouched: it takes its parent's box and centres
  * in it. Pinned because the rule above must not silently re-lay out every screen. */
 static void test_label_without_declared_min_fills_parent(void) {
@@ -450,6 +476,7 @@ int main(void) {
     test_button_in_hbox_gets_its_own_width();
     test_declared_button_width_is_kept_and_grown_from();
     test_label_with_declared_min_grows();
+    test_fit_text_size_shrinks_long_title();
     test_label_without_declared_min_fills_parent();
     test_slotted_node_is_not_resized_and_is_reported();
     test_menu_audit_is_clean();

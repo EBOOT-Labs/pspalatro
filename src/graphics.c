@@ -954,16 +954,26 @@ static void bilinear_scale_abgr(const uint8_t *src, int sw, int sh, uint8_t *dst
         float fy = sy - iy;
         if (iy >= sh - 1)
             iy = sh - 2;
+        if (iy < 0)
+            iy = 0; /* sh == 1: sh-2 underflows below the buffer */
+        int iy1 = iy + 1;
+        if (iy1 > sh - 1)
+            iy1 = sh - 1;
         for (int x = 0; x < dw; x++) {
             float sx = x * x_ratio;
             int ix = (int)sx;
             float fx = sx - ix;
             if (ix >= sw - 1)
                 ix = sw - 2;
+            if (ix < 0)
+                ix = 0; /* sw == 1: same underflow on the x axis */
+            int ix1 = ix + 1;
+            if (ix1 > sw - 1)
+                ix1 = sw - 1;
             const uint8_t *p00 = src + (iy * sw + ix) * 4;
-            const uint8_t *p10 = src + (iy * sw + ix + 1) * 4;
-            const uint8_t *p01 = src + ((iy + 1) * sw + ix) * 4;
-            const uint8_t *p11 = src + ((iy + 1) * sw + ix + 1) * 4;
+            const uint8_t *p10 = src + (iy * sw + ix1) * 4;
+            const uint8_t *p01 = src + (iy1 * sw + ix) * 4;
+            const uint8_t *p11 = src + (iy1 * sw + ix1) * 4;
             uint8_t *d = dst + (y * dw + x) * 4;
             for (int c = 0; c < 4; c++) {
                 float top = p00[c] * (1.0f - fx) + p10[c] * fx;
@@ -1075,9 +1085,20 @@ int graphics_load_texture_by_key(const char *load_key) {
     return -1;
 }
 
+/* Bind cache for graphics_set_texture() below. Declared here, above the
+ * destroy path, so destroying/reloading a slot can invalidate it: a reloaded
+ * texture commonly reoccupies the same slot index, and a stale cache hit
+ * would skip the sceGuTexImage bind and sample the freed buffer. */
+static int g_current_set_texture = -1;
+static int g_current_filter = -1;
+
 void graphics_destroy_texture(int texture) {
     if (texture < 0 || texture >= MAX_TEXTURES) {
         return;
+    }
+    if (g_current_set_texture == texture) {
+        g_current_set_texture = -99; /* invalidate, like graphics_set_raw_4444 */
+        g_current_filter = -1;
     }
     // GH #1329: one release path for both flavours. It frees heap-owned pixels,
     // uncharges whichever counter owns them (carray slots used to be charged and
@@ -1181,9 +1202,6 @@ void graphics_reload_all_runtime_pngs(void) {
     DEBUG_PRINTF("reload: all runtime PNGs refreshed\n");
 }
 
-static int g_current_set_texture = -1;
-static int g_current_filter = -1;
-
 void graphics_begin_draw();
 
 void graphics_set_no_texture() {
@@ -1209,6 +1227,14 @@ void graphics_set_raw_4444(const void *data, int w, int h, int filter) {
 void graphics_set_texture(int texture, int filter) {
     if (g_current_set_texture == texture && g_current_filter == filter)
         return;
+
+    /* Guard like graphics_draw_9slice(): an out-of-range handle indexed
+     * g_textures[] unchecked, and a destroyed slot (width/height cleared to 0)
+     * reached sceGuTexImage(0,0,...) and 1.0f/0. Invalid handles bind as
+     * no-texture instead. */
+    if (texture >= 0 && (texture >= MAX_TEXTURES || !g_textures[texture].in_use || g_textures[texture].width <= 0 ||
+                         g_textures[texture].height <= 0))
+        texture = -1;
 
     graphics_flush_quads();
 
@@ -1611,9 +1637,15 @@ static void graphics_format_to_plain(const char *text, void *item, char *plain, 
 
 // Compute total advance width for formatted text at the given size.
 static float graphics_get_formatted_text_advance(int font, const char *text, void *item, float size) {
+    /* Same guard as graphics_draw_text_formatted() below (#2696): a font slot
+     * that failed to load (-1) or an out-of-range role must not index
+     * g_fonts[] in the cell-width fallback that follows. Callers pass
+     * g_font_slots[...] unchecked (e.g. draw_deck_info.c). */
+    if (font < 0 || font >= g_font_count)
+        return 0.0f;
     static char plain[256];
     graphics_format_to_plain(text, item, plain, sizeof(plain));
-    if (font >= 0 && font < g_font_count && g_fonts[font].is_ttf)
+    if (g_fonts[font].is_ttf)
         return graphics_get_text_advance(font, plain, size);
     float total = 0.0f;
     float cell_w = (float)g_fonts[font].width;

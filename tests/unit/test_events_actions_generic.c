@@ -95,6 +95,41 @@ static void test_set_push_pop(void)
     printf("PASS: set resets, push copies frames, pop walks down and floors\n");
 }
 
+/* Regression: set/push used to trust num_params and the stack depth. >20 params
+ * wrote past params[20] into adjacent fields; >20 nested pushes walked off
+ * g_automated_event_stack[20]; and a shorter event inherited the previous
+ * event's leftover param values instead of zeros. */
+static void test_set_push_bounds_are_clamped(void) {
+    reset_stack();
+
+    /* Clamp: 25 params offered, only the first AUTO_EVENT_MAX_PARAMS land. */
+    automated_event_set(11, 25, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+                        24);
+    assert(g_automated_event->params[0] == 0);
+    assert(g_automated_event->params[AUTO_EVENT_MAX_PARAMS - 1] == AUTO_EVENT_MAX_PARAMS - 1);
+
+    /* Stale slots read as 0, not the previous event's values. */
+    automated_event_set(12, 3, 100, 200, 300);
+    automated_event_push(13, 1, 7);
+    assert(g_automated_event_stack[1].params[1] == 0);
+    assert(g_automated_event_stack[1].params[2] == 0);
+
+    /* Depth cap: pushes beyond the stack stop at the last frame. */
+    reset_stack();
+    automated_event_set(1, 0);
+    for (int i = 0; i < MAX_AUTOMATED_EVENTS + 5; i++)
+        automated_event_push(100 + i, 0);
+    assert(g_automated_event_stack_pos == MAX_AUTOMATED_EVENTS - 1);
+
+    /* Empty pop stays floored (and must not read stack[-1] in the debug log). */
+    reset_stack();
+    automated_event_set(9, 0);
+    automated_event_pop();
+    automated_event_pop();
+    assert(g_automated_event_stack_pos == -1);
+    printf("PASS: set/push clamp params and depth, zero stale params, pop floors\n");
+}
+
 static void test_is_active(void)
 {
     reset_stack();
@@ -126,6 +161,7 @@ int main(void)
     printf("test_events_actions_generic (#1273)\n");
     test_first_selected_card();
     test_set_push_pop();
+    test_set_push_bounds_are_clamped();
     test_is_active();
     printf("OK: generic event helpers\n");
     return 0;

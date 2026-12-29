@@ -27,6 +27,15 @@ void automated_event_set(int event_id, int num_params, ...)
     g_automated_event->stage = 0;
     g_automated_event->frame_count = 0;
 
+    /* Clamp to the frame: more params than slots used to write past params[]
+     * into the following fields. Slots past num_params are zeroed so a handler
+     * never reads a previous event's leftover values. */
+    if (num_params < 0)
+        num_params = 0;
+    if (num_params > AUTO_EVENT_MAX_PARAMS)
+        num_params = AUTO_EVENT_MAX_PARAMS;
+    memset(g_automated_event->params, 0, sizeof g_automated_event->params);
+
     va_list arguments;
 
     va_start(arguments, num_params);
@@ -47,11 +56,21 @@ void automated_event_push(int event_id, int num_params, ...)
     // #2499: seeded from the one motion clock's reciprocal (see events_api.h).
     if (g_automated_event_stack_pos < 0)
         g_current_speedup = 1.0f / card_motion_clock_scale();
+    /* Depth cap: nesting past the stack used to walk off the array. A dropped
+     * push leaves the current top frame running — the safe degradation. */
+    if (g_automated_event_stack_pos + 1 >= MAX_AUTOMATED_EVENTS)
+        return;
     g_automated_event_stack_pos++;
     // g_automated_event = &(g_automated_event_stack[g_automated_event_stack_pos]);
     g_automated_event_stack[g_automated_event_stack_pos].event_id = event_id;
     g_automated_event_stack[g_automated_event_stack_pos].stage = 0;
     g_automated_event_stack[g_automated_event_stack_pos].frame_count = 0;
+    if (num_params < 0)
+        num_params = 0;
+    if (num_params > AUTO_EVENT_MAX_PARAMS)
+        num_params = AUTO_EVENT_MAX_PARAMS;
+    memset(g_automated_event_stack[g_automated_event_stack_pos].params, 0,
+           sizeof g_automated_event_stack[g_automated_event_stack_pos].params);
 
     va_list arguments;
 
@@ -69,7 +88,10 @@ void automated_event_pop(void) {
     // An event that ends has no further claim on a saved zone: give it up if it was never
     // restored, so a later stage transition cannot consume a value from a scope that is over.
     game_discard_saved_input_zone();
-    DEBUG_PRINTF("AUTO EVENT pop %d\n", g_automated_event_stack[g_automated_event_stack_pos].event_id);
+    /* Log only when a frame exists: at stack_pos == -1 the old line read
+     * stack[-1] (debug builds only — the release macro compiles it out). */
+    if (g_automated_event_stack_pos > -1)
+        DEBUG_PRINTF("AUTO EVENT pop %d\n", g_automated_event_stack[g_automated_event_stack_pos].event_id);
 
     if (g_automated_event_stack_pos > -1)
     {

@@ -40,6 +40,24 @@ static float hint_card_h(const struct DrawObject *draw) {
 void game_draw_card_hint(struct Card *card) {
     if (card == NULL)
         return;
+    /* Facedown (boss-blind) cards: the back is all the player may know. Show a
+     * single Unknown line — never the name, chips, enhancement or edition the
+     * card underneath is hiding. */
+    if (card->facing) {
+        float left = card->draw.x - CARD_HINT_WIDTH / 2.0f + CARD_WIDTH / 2.0f;
+        if (left > SCREEN_WIDTH - CARD_HINT_WIDTH) {
+            left = SCREEN_WIDTH - CARD_HINT_WIDTH;
+        }
+        float height = HINT_HEIGHT(1);
+        float top = card->draw.y - (hint_card_h(&card->draw) - CARD_HEIGHT) / 2.0f - height - 4.0f;
+        if (top < 0.0f) {
+            top = card->draw.y + CARD_HEIGHT + (hint_card_h(&card->draw) - CARD_HEIGHT) / 2.0f + 4.0f;
+        }
+        draw_hint_panel(left, top, CARD_HINT_WIDTH, height);
+        graphics_draw_text_center(g_font_slots[FONT_ROLE_BODY], "Unknown", left + CARD_HINT_WIDTH / 2.0f,
+                                  top + HINT_FIRST_LINE_Y, 1.0f, COLOR_WHITE);
+        return;
+    }
     int line_count = 1;
     if (card->extra_chips > 0)
         line_count++;
