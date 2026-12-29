@@ -198,6 +198,7 @@ One document per screen and one per game system. `_template.md` is where a new o
 | [`porting/lua-to-c-psp.md`](porting/lua-to-c-psp.md) | LOVE/Lua to C porting decisions and the API mapping |
 | [`project/RUNTIME_PNG_RELOAD.md`](project/RUNTIME_PNG_RELOAD.md) | Runtime PNG hot-reload cheat-sheet |
 | [`qa/bench-log-template.md`](qa/bench-log-template.md) | The template a hardware bench log entry starts from |
+| [`qa/bench-log-2026-12-29-psplink.md`](qa/bench-log-2026-12-29-psplink.md) | First live PSPLink bench session (partial): captured command surface + meminfo, rows pending owner triggers after the device dropped |
 | [`skill_gaps.md`](skill_gaps.md) | PSP gotchas — swizzle limit, colour format, build pitfalls |
 | [`pspsdk/README.md`](pspsdk/README.md) | PSP SDK API reference, memory model, build system |
 | [`pspsdk/memory.md`](pspsdk/memory.md) | PSP memory layout, VRAM, user memory, debugging |
