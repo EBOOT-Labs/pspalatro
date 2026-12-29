@@ -985,7 +985,8 @@ void game_draw_booster_items() {
                 struct DrawObject *d = (struct DrawObject *)&g_game_state.shop.booster_items[i].info;
                 float x, y, sm, am;
                 game_draw_idle_motion(d, &x, &y, &sm, &am);
-                am = 0.0f; /* signed-off wireframe: booster choices flat for ALL pack types (fan/droop only on handed-pack hand cards) */
+                am = 0.0f; /* signed-off wireframe: booster choices flat for ALL pack types (fan/droop only on
+                              handed-pack hand cards) */
                 float w = BOOSTER_CARD_WIDTH * (1.0f + sm);
                 float h = BOOSTER_CARD_HEIGHT * (1.0f + sm);
                 // Match the centred anchor the revealed cards use: the card

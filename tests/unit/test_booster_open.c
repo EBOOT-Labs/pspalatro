@@ -331,7 +331,7 @@ int main(void)
         struct UINode *s2 = find_slot(2);
         assert(s0 && s2 && s0->visible && s2->visible);
         assert(fabsf(s0->w - 54.0f) < 0.5f && fabsf(s0->h - 73.0f) < 0.5f);
-        assert(fabsf(s0->x - (BOOSTER_ROW_CENTRE_X - 150.0f)) < 1.0f); /* 262-150=112 panel left */
+        assert(fabsf(s0->x - (BOOSTER_ROW_CENTRE_X - 150.0f)) < 1.0f);         /* 262-150=112 panel left */
         assert(fabsf(s2->x + s2->w - (BOOSTER_ROW_CENTRE_X + 150.0f)) < 1.0f); /* 412 panel right */
         printf("  celestial: slots spread %.1f..%.1f at %.0fpx wide\n", (double)s0->x, (double)(s2->x + s2->w),
                (double)s0->w);

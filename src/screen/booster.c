@@ -189,9 +189,7 @@ void ui_update_booster_open(void)
             } else {
                 n->gap = 8.0f;
             }
-        }
-        else if (ud >= 210 && ud < 210 + MAX_BOOSTER_SLOTS)
-        {
+        } else if (ud >= 210 && ud < 210 + MAX_BOOSTER_SLOTS) {
             int idx = ud - 210;
             if (idx < g_game_state.shop.booster_total_items && g_game_state.shop.booster_items[idx].available)
             {
