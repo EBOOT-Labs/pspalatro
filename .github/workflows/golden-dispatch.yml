@@ -5,7 +5,15 @@ name: Golden (manual, owner-secret-gated)
 # first step. Golden frames need the licensed Balatro archive (game.love /
 # Balatro.exe), which must never be committed to this public repo.
 #
-# Owner setup (one time):
+# CORRECTION (2026-12-29): the secret route below is INFEASIBLE — GitHub
+# secrets cap at 48KB and Balatro.exe is 54,536,299 bytes (~72MB base64).
+# Do not attempt to set GOLDEN_BALATRO_EXE_B64. The working capture path is
+# Mac-local over SSH (owner Mac, PPSSPPSDL 1.20.4 + local frames, proven
+# end-to-end 2026-12-29 — see docs/plans/golden-rerecord-prep.md). This
+# workflow remains only as the documented skeleton of that lane; deleting
+# it is fine.
+#
+# Owner setup (one time, INFEASIBLE — kept for the record):
 #   1. Add repository secret GOLDEN_BALATRO_EXE_B64 = base64 of the licensed
 #      Balatro.exe (the .love archive). Treat it as a credential.
 #   2. Actions → Golden (manual) → Run workflow → screens (e.g. "menu:0").

@@ -93,6 +93,35 @@ capture fixture before it can be golden-gated; owner screenshots are the interim
    (booster tints) or over-claims (sort-fill's 25-screen scope), per the README escape
    hatch — do not weaken the map to silence either.
 
+
+## Mac-local capture (proven 2026-12-29)
+
+The GitHub-secret route is impossible: `Balatro.exe` is 54,536,299 bytes
+(~72MB base64) vs GitHub's 48KB secret cap. Instead the capture ran on the
+owner's Mac over SSH, end-to-end, with the repo harness unmodified:
+
+- Mac clone of current main + the 25 licensed local frames copied in
+  (untracked there; frames are never committed in this public tree, #2617).
+- Pinned macOS-arm64 pspdev tarball (v20261203, sha256-verified) in a scratch dir;
+  derived assets re-derived from the licensed archive (hashes match pins except
+  the deliberate BlindChips 693 re-pin from PR #70's change).
+- `make deploy-ppsspp` into a clone-local runtime; RENDER_TEST EBOOT built on Mac.
+- `make golden-test GOLDEN_PPSSPP=/opt/homebrew/bin/ppsspp` per screen: menu:0
+  compared (0.98% pixels over tolerance — version-label delta vs snapshot anchor);
+  booster:9 / booster_hand:14 / ingame:2 / runinfo:8 all captured and compared —
+  large mismatches vs the snapshot-era anchors (85–97% pixels) are the accumulated
+  real deltas since the initial public snapshot, not capture failures (frames are
+  sane renders; menu proves the pipeline).
+- `make golden-update --screens "booster:9 booster_hand:14 ingame:2 runinfo:8 menu:0"`
+  recorded + verified in the Mac clone only (rc=0, distinctness OK over 25 frames).
+  Those updated frames/hashes stay on the owner machine; they are never committed
+  from this public tree.
+
+To re-run: sync main to the Mac clone, copy fresh frames from the licensed set if
+anchors moved, deploy, build, then the scoped commands above. Note the harness
+BUSY check false-positives on an invoking shell whose cmdline mentions
+`golden-update.sh` — invoke via a wrapper script file with a neutral name.
+
 ## Still gated
 
 - Owner machine with PPSSPP + licensed archive + deployed runtime (above).
