@@ -62,9 +62,18 @@ int shop_find_prev_available(int cur, int total, shop_avail_fn is_avail)
     return i;
 }
 
-bool shop_item_avail(int i, void *ctx) { (void)ctx; return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.items[i].available; }
-bool shop_booster_avail(int i, void *ctx) { (void)ctx; return i >= 0 && i < MAX_BOOSTERS && g_game_state.shop.boosters[i].available; }
-bool shop_booster_item_avail(int i, void *ctx) { (void)ctx; return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.booster_items[i].available; }
+bool shop_item_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.items[i].available;
+}
+bool shop_booster_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_BOOSTERS && g_game_state.shop.boosters[i].available;
+}
+bool shop_booster_item_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.booster_items[i].available;
+}
 
 // ============================================================================
 // Pricing

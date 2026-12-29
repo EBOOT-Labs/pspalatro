@@ -895,8 +895,7 @@ void event_func_arrange_cards(int index)
             if (g_settings.reduced_motion)
                 break;
             float t = event->duration == 0 ? 0.0f : ((float)event->current_time / (float)event->duration);
-            for(int i = 0; i < g_game_state.shop.total_items && i < MAX_ITEM_TYPES; i++)
-            {
+            for (int i = 0; i < g_game_state.shop.total_items && i < MAX_ITEM_TYPES; i++) {
                 if (!g_game_state.shop.items[i].available)
                     continue;
                 struct DrawObject *draw = (struct DrawObject *)&g_game_state.shop.items[i].info;
