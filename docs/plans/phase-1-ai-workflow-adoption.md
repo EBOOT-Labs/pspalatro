@@ -25,6 +25,9 @@ Measured with `~/.config/opencode/keep/scorecard.sh` on this checkout (2026-10-1
 
 | # | Practice | Before | After |
 |---|---|---|---|
+> The table below is the dated 2026-10-11 baseline; rows 7 and 11 were dropped by the
+> 2026-12-29 waiver (see Measurement).
+
 | 1 | Spec-first (plan files) | ⚠️ 1 file (idle) | ✅ convention exercised |
 | 2 | Plan tracked (dagr) | ✅ enabled | ✅ |
 | 3 | Verification gate | ✅ `make pre-merge-check` | ✅ |

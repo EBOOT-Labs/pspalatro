@@ -16,6 +16,13 @@ waiver/acceptance of the residual counsel risk); #2613 private archive read-only
 [#2613](https://github.com/scotthawes/PSP-latro/issues/2613) (grilling) ·
 [#2618](https://github.com/scotthawes/PSP-latro/issues/2618) (task)
 
+> **Decisions made 2026-12-29 (supersede the briefs below):** #2618 waived by the owner
+> in writing on the ticket (option (b)) and closed; #2613 decided archive read-only,
+> recorded and closed, and the private repo archived (`archived:true` verified);
+> #2606 tail accepted as settled-by-doing, recorded and closed (16/16 sub-issues).
+> The "Exact decision needed" sections below are the pre-decision briefs, kept as the
+> record of what was asked.
+
 ## Where things actually stand (common evidence)
 
 - The public repo **exists and is live**: `PSPalatro/pspalatro`, created 2026-12-12, public,
