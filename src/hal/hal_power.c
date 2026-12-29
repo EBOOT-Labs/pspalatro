@@ -36,18 +36,28 @@ hal_power_clock hal_power_get_clock(void) {
 // funnel through — makes the interleave safe: guard-lock, callback-lock,
 // drain-unlock leaves the kernel lock held (ref 1) until the guard ends. A
 // spurious unlock at ref 0 is a no-op instead of releasing someone else's
-// lock. The counter is a plain int like the existing save.c/callbacks.c
-// flags it now joins (single-core PSP; the race window is the increment
-// itself, same discipline as g_save_io_in_flight).
+// lock. The counter increment/decrement is interrupt-masked: the two owners
+// run on different threads, and a preemption inside the RMW would lose an
+// update and unlock early — the masking is the whole point of counting here.
 static int g_suspend_lock_ref = 0;
 
 void hal_power_lock_suspend(void) {
-    if (g_suspend_lock_ref++ == 0)
+    bool first = false;
+    /* sceKernelCpuSuspendIntr returns the previous interrupt state. */
+    int prev = sceKernelCpuSuspendIntr();
+    first = (g_suspend_lock_ref++ == 0);
+    sceKernelCpuResumeIntr(prev);
+    if (first)
         scePowerLock(0);
 }
 
 void hal_power_unlock_suspend(void) {
-    if (g_suspend_lock_ref > 0 && --g_suspend_lock_ref == 0)
+    bool last = false;
+    int prev = sceKernelCpuSuspendIntr();
+    if (g_suspend_lock_ref > 0)
+        last = (--g_suspend_lock_ref == 0);
+    sceKernelCpuResumeIntr(prev);
+    if (last)
         scePowerUnlock(0);
 }
 
@@ -64,9 +74,21 @@ static int power_callback_shim(int arg1, int arg2, void *common) {
     return 0;
 }
 
+static bool g_suspend_cb_registered = false;
+
 void hal_power_register_suspend_callback(hal_power_callback_fn fn) {
+    /* Re-registration replaces the handler only: creating a second kernel
+     * callback would leak the first UID and fire the shim twice. Tracked
+     * separately from the handler pointer: a failed create must retry on the
+     * next call, not strand the replace-only path forever. */
+    if (g_suspend_cb_registered) {
+        g_suspend_cb = fn;
+        return;
+    }
     g_suspend_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Power Callback", power_callback_shim, NULL);
-    if (cbid >= 0)
+    if (cbid >= 0) {
         scePowerRegisterCallback(-1, cbid);
+        g_suspend_cb_registered = true;
+    }
 }

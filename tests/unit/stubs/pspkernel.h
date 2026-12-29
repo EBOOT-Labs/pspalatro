@@ -4,4 +4,7 @@
 
 typedef int SceUID;
 
+int sceKernelCpuSuspendIntr(void);
+int sceKernelCpuResumeIntr(int enabled);
+
 SceUID sceKernelCreateCallback(const char *name, int (*func)(int, int, void *), void *arg);
