@@ -30,11 +30,26 @@ hal_power_clock hal_power_get_clock(void) {
 }
 
 // ─── Suspend guard (#855) ───────────────────────────────────────────────
-// scePowerLock/Unlock ref-counts nothing itself, so the save guard calls
-// these only on 0→1 / 1→0 transitions of its own counter (nested saves
-// like settings→collection+highscores nest in save.c, not here).
-void hal_power_lock_suspend(void) { scePowerLock(0); }
-void hal_power_unlock_suspend(void) { scePowerUnlock(0); }
+// scePowerLock/Unlock ref-counts nothing itself, and there are TWO owners:
+// the save guard (save.c, main thread) and the suspend callback's drain
+// (callbacks.c, callback thread). Counting here — the one place both owners
+// funnel through — makes the interleave safe: guard-lock, callback-lock,
+// drain-unlock leaves the kernel lock held (ref 1) until the guard ends. A
+// spurious unlock at ref 0 is a no-op instead of releasing someone else's
+// lock. The counter is a plain int like the existing save.c/callbacks.c
+// flags it now joins (single-core PSP; the race window is the increment
+// itself, same discipline as g_save_io_in_flight).
+static int g_suspend_lock_ref = 0;
+
+void hal_power_lock_suspend(void) {
+    if (g_suspend_lock_ref++ == 0)
+        scePowerLock(0);
+}
+
+void hal_power_unlock_suspend(void) {
+    if (g_suspend_lock_ref > 0 && --g_suspend_lock_ref == 0)
+        scePowerUnlock(0);
+}
 
 // ─── Power callback registration (#855) ─────────────────────────────────
 // ponytail: static shim converts PSP's (int,int,void*) kernel-callback

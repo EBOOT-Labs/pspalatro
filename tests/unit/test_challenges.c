@@ -434,6 +434,14 @@ static void test_challenge_unlock_progression(void)
     /* Invalid index handling */
     assert(game_is_challenge_unlocked(-1) == false);
     assert(game_is_challenge_unlocked(CHALLENGE_COUNT) == false);
+    /* game_start_challenge_run must bound-check like its siblings: -1 is the
+     * documented "not in challenge" sentinel for challenge_index. */
+    g_game_state.modifiers.challenge_active = false;
+    game_start_challenge_run(-1);
+    assert(g_game_state.modifiers.challenge_active == false);
+    game_start_challenge_run(CHALLENGE_COUNT);
+    assert(g_game_state.modifiers.challenge_active == false);
+    printf("  PASS: game_start_challenge_run rejects out-of-range indices\n");
     assert(game_is_challenge_unlocked(999) == false);
     printf("  PASS: invalid unlock indices handled safely\n");
 }

@@ -906,6 +906,8 @@ void game_switch_stage(void)
         switch (sub_stage)
         {
             case GAME_SUBSTAGE_INGAME_LOST_END:
+                audio_fade_music_out_to(MUSIC_GAME_OVER); /* fade the run music out on loss */
+                break;
             case GAME_SUBSTAGE_INGAME_WON_END:
                 audio_set_music_context(MUSIC_GAME_OVER);
                 break;
@@ -1186,6 +1188,8 @@ void game_go_to_stage(enum GameStage stage, enum GameSubstage sub_stage)
         switch (sub_stage)
         {
             case GAME_SUBSTAGE_INGAME_LOST_END:
+                audio_fade_music_out_to(MUSIC_GAME_OVER); /* fade the run music out on loss */
+                break;
             case GAME_SUBSTAGE_INGAME_WON_END:
                 audio_set_music_context(MUSIC_GAME_OVER);
                 break;

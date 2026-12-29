@@ -975,7 +975,7 @@ void game_draw_booster_items() {
     // #287: track whether all items are revealed (for skip-all button)
     bool booster_all_revealed = true;
 
-    for (int i = 0; i < g_game_state.shop.booster_total_items; i++) {
+    for (int i = 0; i < g_game_state.shop.booster_total_items && i < MAX_ITEM_TYPES; i++) {
         if (g_game_state.shop.booster_items[i].available) {
             // #313: unrevealed items draw card back
             int revealed = booster_beat_item_revealed(g_game_state.shop.booster_reveal_tick, i);
