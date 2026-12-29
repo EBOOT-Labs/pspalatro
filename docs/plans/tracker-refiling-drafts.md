@@ -58,8 +58,8 @@ after owner approval of wording (and label creation if fidelity is wanted).
   as node tree (bands 3/19/20/21 containers, elements leaves, UI_BUTTON buttons).
 - **Status:** Slice A (private PR #2742) + container sizing (private PR #3020) +
   baked-fallback deletion (public PR #14, owner ruling 2026-12-29) landed. Remaining:
-  Slice B hardware look (owner-reserved), then Slice C asset retirement (prep:
-  `docs/plans/2737-slice-c-prep.md`).
+  Slice B hardware look (owner-reserved), then Slice C asset retirement (prep doc in
+  PR #57).
 - **Acceptance:** no baked panel, no absolute text rects, palette one owner; hardware
   look confirmed, then bake/PNGs deleted with PSP build green.
 
