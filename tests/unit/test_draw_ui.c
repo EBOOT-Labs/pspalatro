@@ -167,7 +167,8 @@ static void test_bg_tune_for_state_booster(void) {
     BgTune shop = bg_tune_for_state();
     g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND;
     BgTune pack = bg_tune_for_state();
-    assert(pack.c1[0] < shop.c1[0]);
+    /* Per-pack washes raise single channels; darkness is luminance. */
+    assert(pack.c1[0] + pack.c1[1] + pack.c1[2] < shop.c1[0] + shop.c1[1] + shop.c1[2]);
     assert(pack.spin_speed == 0.0f && pack.flow_speed == 2.0f);
     g_game_state.stage_state.stage = GAME_STAGE_INGAME;
     g_game_state.stage_state.sub_stage = GAME_SUBSTAGE_INGAME_WON;
