@@ -13,6 +13,12 @@
 // Must be shared via unity-build include order with input_game.c.
 #define VISIBLE_HAND_ROWS 10 // REF: #2281 run info visible hand rows
 
+/* The panel size, stated once: the builder below and the scroll-bar draw both
+ * read it. They used to disagree (build 400x240, bar 312x250 centred
+ * independently), which put the track at x390 — over the PLAYED column. */
+#define RUNINFO_PANEL_W 400.0f
+#define RUNINFO_PANEL_H 240.0f
+
 int g_runinfo_scroll = 0;
 
 void ui_build_run_info(void) {
@@ -23,7 +29,7 @@ void ui_build_run_info(void) {
     }
     g_runinfo_scroll = 0;
 
-    float pw = 400, ph = 240; // #2770: the run-setup page size
+    float pw = RUNINFO_PANEL_W, ph = RUNINFO_PANEL_H; // #2770: the run-setup page size
     float left = (SCREEN_WIDTH - pw) / 2.0f;
     float top = (SCREEN_HEIGHT - ph) / 2.0f;
 
@@ -232,18 +238,20 @@ void ui_update_run_info(void) {
 // length is the visible fraction, its position the scroll.
 static void runinfo_draw_scroll_bar(struct UINode *root) {
     (void)root;
-    // The panel rect is the shared subpage size, centred (#2880). Reading it from
-    // the constants rather than the tree keeps this a pure draw on top.
-    float panel_x = (SCREEN_WIDTH - DRAW_RUN_INFO_WIDTH) * 0.5f;
-    float panel_y = (SCREEN_HEIGHT - DRAW_RUN_INFO_HEIGHT) * 0.5f;
+    // The panel rect is the builder's own size, centred — the same constants
+    // ui_build_run_info lays out with, so the track hugs the real right edge
+    // (x434) instead of a stale 312px rect centred elsewhere (x390, over the
+    // PLAYED column).
+    float panel_x = (SCREEN_WIDTH - RUNINFO_PANEL_W) * 0.5f;
+    float panel_y = (SCREEN_HEIGHT - RUNINFO_PANEL_H) * 0.5f;
     int count = GAME_POKER_HAND_COUNT - 1; // the list starts at the second hand
     int max_scroll = count - VISIBLE_HAND_ROWS;
     if (max_scroll <= 0)
         return; // everything fits: no bar
 
-    float track_x = panel_x + DRAW_RUN_INFO_WIDTH - 6.0f;
+    float track_x = panel_x + RUNINFO_PANEL_W - 6.0f;
     float track_y = panel_y + 34.0f;
-    float track_h = DRAW_RUN_INFO_HEIGHT - 66.0f;
+    float track_h = RUNINFO_PANEL_H - 66.0f;
     float thumb_h = track_h * (float)VISIBLE_HAND_ROWS / (float)count;
     if (thumb_h < 12.0f)
         thumb_h = 12.0f;

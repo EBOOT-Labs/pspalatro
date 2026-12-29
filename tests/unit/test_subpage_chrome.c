@@ -58,6 +58,22 @@ void ui_draw_focus_border(void);
 // nodes independently).
 void ui_sort_layer_walk(struct UINode *node) { (void)node; }
 
+/* Capture for the run-info scroll-bar geometry test below. Strong definition
+ * overrides the weak stub in test_stubs.c; recording only, draws nothing. */
+static float g_rq_x[8], g_rq_w[8];
+static int g_rq_count;
+void graphics_draw_rounded_solid_quad(float x, float y, float w, float h, float r, uint32_t color) {
+    (void)y;
+    (void)h;
+    (void)r;
+    (void)color;
+    if (g_rq_count < 8) {
+        g_rq_x[g_rq_count] = x;
+        g_rq_w[g_rq_count] = w;
+        g_rq_count++;
+    }
+}
+
 // ─── M1: backdrop-presence detection ───────────────────────────────────
 
 static void test_root_has_backdrop(void)
@@ -283,6 +299,34 @@ static void test_run_info_panel_attached(void) {
     printf("OK\n");
 }
 
+/* Owner bug report #12: the scroll track was drawn at the right edge of a
+ * stale 312px-centred rect (x390) — over the PLAYED column of the actual
+ * 400px panel (40..440). The track must hug the real panel's right edge,
+ * clear of the last column. */
+static void test_run_info_scrollbar_hugs_real_panel(void) {
+    printf("test_run_info_scrollbar_hugs_real_panel ... ");
+    ui_build_run_info();
+    struct UINode *runinfo_root = ui_screen_root(UI_SCREEN_RUN_INFO);
+    assert(runinfo_root != NULL);
+    g_runinfo_scroll = 1;
+    g_rq_count = 0;
+    runinfo_draw_scroll_bar(runinfo_root);
+    assert(g_rq_count >= 2); /* track + thumb */
+    /* Track is the tall quad; thumb is the short one. Both at the same x. */
+    float track_x = -1.0f;
+    for (int i = 0; i < g_rq_count; i++)
+        if (g_rq_w[i] <= 4.0f && g_rq_x[i] > track_x)
+            track_x = g_rq_x[i];
+    assert(track_x > 0.0f);
+    /* Panel is 400 wide centred: right edge 440. Track (6px inset) at 434,
+     * clear of the PLAYED column ending near x424. */
+    ASSERT_NEAR(track_x, 434.0f, 0.01f);
+    g_runinfo_scroll = 0;
+    ui_destroy(runinfo_root);
+    ui_screen_set_root(UI_SCREEN_RUN_INFO, NULL);
+    printf("OK\n");
+}
+
 // ─── S6: standard back-button construction (M6/M21) ──────────────────
 
 static void test_back_button_standard(void)
@@ -434,6 +478,7 @@ int main(void)
     test_panel_spec_shadow();
     test_pause_panel_spec_height();
     test_run_info_panel_attached();
+    test_run_info_scrollbar_hugs_real_panel();
     test_back_button_standard();
     test_endgame_overlay_wash_by_outcome();
     test_credits_page_has_source_and_two_columns();
