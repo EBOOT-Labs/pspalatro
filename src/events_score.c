@@ -849,7 +849,11 @@ static bool events_score_phase_hand(void) {
     AUTO_EVENT_START()
     AUTO_EVENT_NAMED_STAGE(SCORE_HAND) // Score hand cards
     {
-        if (g_automated_event->params[SCORE_PARAM_HAND_CARD_COUNTER] == g_game_state.hand.card_count) {
+        /* >=, not == (matching the joker loop below): if card_count ever shrank
+         * past the counter mid-phase, == would skip the terminator and read
+         * cards[counter] out of bounds. No live shrink path exists today;
+         * this pins the invariant instead of assuming it. */
+        if (g_automated_event->params[SCORE_PARAM_HAND_CARD_COUNTER] >= g_game_state.hand.card_count) {
             g_automated_event->params[SCORE_PARAM_FINAL_JOKER_COUNTER] = 0;
             g_automated_event->stage = SCORE_JOKER_EDITION_PRE;
             g_automated_event->frame_count = 0;
