@@ -16,8 +16,8 @@ name: CI
 #
 # ACTIONS IS ENABLED on this repository (verified 2026-12-29:
 # `gh api repos/PSPalatro/pspalatro/actions/permissions` → {"enabled":true,...},
-# and PR-triggered runs of this workflow complete regularly). The six jobs below
-# are the PR gate: wait for all six to pass on the PR head — confirm conclusions
+# and PR-triggered runs of this workflow complete regularly). The seven jobs below
+# are the PR gate: wait for all seven to pass on the PR head — confirm conclusions
 # from `gh run view <id> --json jobs`, not the cached rollup (an empty conclusion
 # means still running). An empty check list means the workflow did not run —
 # nothing judged, never read as pending or green.
@@ -244,6 +244,49 @@ jobs:
             -DDISC_ID=\"PSPALATRO\" -DASSET_ROOT='"ms0:/PSP/GAME/PSPALATRO"' \
             -c -o /tmp/main-ci.o src/main.c
           ls -lh /tmp/main-ci.o
+
+  # PPSSPP probe: proves the pinned emulator binary downloads, verifies by
+  # sha256, extracts and executes on the runner. This is a BINARY probe only —
+  # it boots no game: golden/boot capture needs a PSPSDK-built EBOOT plus the
+  # licensed runtime (Balatro.exe), which a public runner must never have.
+  # The honest golden lane is the manual workflow_dispatch skeleton in
+  # golden-dispatch.yml, gated on an owner-provided secret.
+  ppsspp-probe:
+    name: PPSSPP Probe (binary only, no game boot)
+    runs-on: ubuntu-latest
+    env:
+      PPSSPP_VERSION: v1.20.4
+      PPSSPP_SHA256: 661c098e6b7f7610171a57b7c533ce8bba6f2312b71e76d61e850461973eba21
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache PPSSPP AppImage
+        id: ppsspp-cache
+        uses: actions/cache@v4
+        with:
+          path: ppsspp-appimage
+          key: ppsspp-${{ env.PPSSPP_VERSION }}-anylinux-x86_64
+
+      - name: Download + verify pinned PPSSPP
+        if: steps.ppsspp-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ppsspp-appimage
+          curl -fsSL -o ppsspp-appimage/PPSSPP.AppImage \
+            "https://github.com/hrydgard/ppsspp/releases/download/${PPSSPP_VERSION}/PPSSPP-${PPSSPP_VERSION}-anylinux-x86_64.AppImage"
+          echo "${PPSSPP_SHA256}  ppsspp-appimage/PPSSPP.AppImage" | sha256sum -c -
+
+      - name: Extract and probe PPSSPPHeadless-equivalent
+        run: |
+          chmod +x ppsspp-appimage/PPSSPP.AppImage
+          mkdir -p /tmp/ppsspp-extract && cd /tmp/ppsspp-extract
+          "$GITHUB_WORKSPACE/ppsspp-appimage/PPSSPP.AppImage" --appimage-extract >/dev/null 2>&1 || true
+          BIN=$(find . -name PPSSPPSDL -type f | head -1)
+          test -n "$BIN"
+          VER=$("$BIN" --version | head -1)
+          echo "PPSSPP binary: $BIN version: $VER"
+          test "$VER" = "v1.20.4"
+          "$BIN" --help >/dev/null
+          echo "PPSSPP probe OK (binary executes; no game was booted — see golden-dispatch.yml for the licensed lane)"
 
   test-shadow-guards:
     name: Test shadow guards (reachability + duplication)
