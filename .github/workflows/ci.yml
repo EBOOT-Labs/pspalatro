@@ -6,15 +6,18 @@ name: CI
 # `lint` job is carried over verbatim because check_hook_fast_lane.sh asserts
 # its shape (pinned clang-format, exit-code capture, tests/ coverage — #1397)
 # and because pre-commit-checks.sh reads its CLANG_FORMAT_VERSION as the local
-# The psp-build, psp-boot, asset-validation and merge-gate jobs are NOT
-# restored: they need the PSP SDK or minutes of runner, and `make release-gate`
-# covers the same ground locally and is the authority for a change. It is not
-# run per edit (#2573, ADR-0005): `make edit-gate` is that tier.
+# The psp-boot, asset-validation and merge-gate jobs are NOT restored: they need
+# licensed assets or minutes of runner, and `make release-gate` covers the same
+# ground locally and is the authority for a change. It is not run per edit
+# (#2573, ADR-0005): `make edit-gate` is that tier. One PSP lane DOES run here:
+# `psp-compile` below compiles the unity TU with the pinned toolchain (object
+# only — a full EBOOT link needs the licensed derived art, which a public
+# runner must never have).
 #
 # ACTIONS IS ENABLED on this repository (verified 2026-12-29:
 # `gh api repos/PSPalatro/pspalatro/actions/permissions` → {"enabled":true,...},
-# and PR-triggered runs of this workflow complete regularly). The five jobs below
-# are the PR gate: wait for all five to pass on the PR head — confirm conclusions
+# and PR-triggered runs of this workflow complete regularly). The six jobs below
+# are the PR gate: wait for all six to pass on the PR head — confirm conclusions
 # from `gh run view <id> --json jobs`, not the cached rollup (an empty conclusion
 # means still running). An empty check list means the workflow did not run —
 # nothing judged, never read as pending or green.
@@ -180,6 +183,67 @@ jobs:
       # own run: target that needs no SDK.
       - name: Run host unit test suite
         run: make -C tests/unit run PUBLIC_CI=1
+
+  # PSP compile lane: the unity TU (`src/main.c` includes every other .c)
+  # compiled object-only with the pinned psp-gcc 15.2.0. This catches
+  # "does not compile for allegrex" on every PR — host gcc alone misses
+  # target-specific breaks (and the #2667-class codegen hazards live here).
+  # Object-only on purpose: linking an EBOOT needs the derived texture set,
+  # which is derived from the licensed game.love and must never exist on a
+  # public runner. Toolchain: pspdev-debian tarball, pinned release + sha256
+  # (verified 2026-12-29 against the release API; the same tarball the
+  # worktree-local installs use).
+  psp-compile:
+    name: PSP Compile (unity TU, no link)
+    runs-on: ubuntu-latest
+    env:
+      PSPDEV_VERSION: v20261203
+      PSPDEV_SHA256: 63ace3d6269e5ab213dcb787237f4904ffc01a91c5dbedbc83cf616cf4ec892b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install Pillow
+
+      - name: Cache PSPSDK toolchain
+        id: pspdev-cache
+        uses: actions/cache@v4
+        with:
+          path: pspdev
+          key: pspdev-${{ env.PSPDEV_VERSION }}-debian
+
+      - name: Download pinned PSPSDK
+        if: steps.pspdev-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/pspdev.tar.gz \
+            "https://github.com/pspdev/pspdev/releases/download/${PSPDEV_VERSION}/pspdev-debian-latest.tar.gz"
+          echo "${PSPDEV_SHA256}  /tmp/pspdev.tar.gz" | sha256sum -c -
+          tar xzf /tmp/pspdev.tar.gz
+
+      - name: Generate tex headers
+        run: make -C tests/unit tex-manifest
+
+      - name: Compile unity TU (object only, shipped flags)
+        run: |
+          export PSPDEV="$PWD/pspdev"
+          export PATH="$PSPDEV/bin:$PATH"
+          SDK=$(psp-config --pspsdk-path)
+          psp-gcc --version
+          bash scripts/check-toolchain-env.sh
+          psp-gcc -Isrc -Ibuild -Ibuild/host-gen/generated -Ibuild/host-gen \
+            -I"$SDK/include" -I"$PSPDEV/psp/include" \
+            -w -march=allegrex -G0 -O3 -fno-tree-vectorize -fno-tree-slp-vectorize \
+            -ffunction-sections -fdata-sections \
+            -DGIT_VERSION='"ci"' -DVERSION_SHORT='"ci"' \
+            -DDISC_ID=\"PSPALATRO\" -DASSET_ROOT='"ms0:/PSP/GAME/PSPALATRO"' \
+            -c -o /tmp/main-ci.o src/main.c
+          ls -lh /tmp/main-ci.o
 
   test-shadow-guards:
     name: Test shadow guards (reachability + duplication)
