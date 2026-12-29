@@ -93,9 +93,9 @@ re-verified: where a document cites its own verification date, it says so itself
 | [`design/edge-states.md`](design/edge-states.md) | Empty and edge state handling for every screen |
 | [`design/font-hierarchy.md`](design/font-hierarchy.md) | Type scale and which font each label uses |
 | [`design/input-matrix.md`](design/input-matrix.md) | Button mapping per screen |
-| [`design/GUIDB-LINKS.md`](design/GUIDB-LINKS.md) | GUIDB reference screenshots linked to specs |
-| [`design/PALETTE-TRACEABILITY.md`](design/PALETTE-TRACEABILITY.md) | GUIDB colours to spec hexes to runtime constants |
-| [`design/AUDIT-SPEC-SYNC.md`](design/AUDIT-SPEC-SYNC.md) | Workflow for syncing audit findings to specs |
+| [`design/GUIDB-LINKS.md`](design/GUIDB-LINKS.md) | **Reference** — GUIDB reference screenshots linked to specs |
+| [`design/PALETTE-TRACEABILITY.md`](design/PALETTE-TRACEABILITY.md) | **Reference** — GUIDB colours to spec hexes to runtime constants |
+| [`design/AUDIT-SPEC-SYNC.md`](design/AUDIT-SPEC-SYNC.md) | **Reference** — workflow for syncing audit findings to specs |
 | [`architecture/diagrams/README.md`](architecture/diagrams/README.md) | Card system: lifecycle, hand input map, and the two positioning systems — generated, citations resolved by symbol lookup |
 | [`architecture/screen-lifecycle.md`](architecture/screen-lifecycle.md) | How a screen's node tree is built, who owns its lifetime, and how `stage` / `sub_stage` / overlay became one mechanism (#1334) |
 | [`design/visual-style-guide.md`](design/visual-style-guide.md) | Colours, typography, spacing — how the game is meant to look |
@@ -133,7 +133,7 @@ re-verified: where a document cites its own verification date, it says so itself
 | [`testing/scripts.md`](testing/scripts.md) | The scripts that drive an automated run: PPSSPP capture, the debugger client, golden sweeps |
 | [`testing/unity-build-fidelity.md`](testing/unity-build-fidelity.md) | Unity-build fidelity expectations for host unit tests (#2325) |
 | [`research/goldens-decision.md`](research/goldens-decision.md) | **Current** — the adopted public-tree option for #2617: keep the harness and map, drop the frames; the evidence for it and the public CI gap it leaves |
-| [`jev-integration.md`](jev-integration.md) | JEV classification toolkit: crash/error/test triage, image and OCR classifiers, setup, patterns, costs |
+| [`jev-integration.md`](jev-integration.md) | **Reference** — JEV classification toolkit: crash/error/test triage, image and OCR classifiers, setup, patterns, costs |
 
 ### Performance
 
@@ -334,7 +334,7 @@ an index that lists its contents, and each is append-only.
 
 | Directory | What it holds | Its index |
 |---|---|---|
-| `changes/` | One record per change merged to `main` — the audit trail | [`changes/INDEX.md`](changes/INDEX.md) |
+| `changes/` | One record per change merged to `main` — the audit trail (INDEX table closed at CHG-2479; later records are `rows/*.row` fragments) | [`changes/INDEX.md`](changes/INDEX.md) |
 | `audit/` | Dated codebase, UI and pipeline audits | [`audit/README.md`](audit/README.md) |
 | `pipeline/` | Review-sweep verdicts parked out of the repository root | [`pipeline/README.md`](pipeline/README.md) |
 
