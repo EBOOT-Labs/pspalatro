@@ -587,6 +587,36 @@ To resume: restore the host-authorized key to
 pve1), then re-run the session-14 batch shape. The `_9` size
 discrepancy (session 14) remains unresolved.
 
+## Session 18 (USB-storage harvest #2: new menu-only log; no screen.tga)
+
+Owner sequence: launched PSPalatro (PSPLink Type-B enumerated, then
+disconnected), played briefly, exited to XMB, selected USB Connection.
+Harvest via read-only mount (clean unmount, device remained enumerated
+afterwards). Host SSH auth worked from this session.
+
+- **`screen.tga` still absent** — SELECT+SQUARE was not triggered during
+  this play window either. R5 on-stick trigger evidence remains negative;
+  all captures remain pspsh `scrshot` to host0.
+- **Newest log: `_9` again, now 3,760,863 B (2026-12-30 13:39)** — smaller
+  than the 10,858,578 B harvested in session 12. The file appears to have
+  been truncated/restarted by a later boot under the same name (the
+  session-14 pspsh view, 3,584,239 B, is consistent with this lineage,
+  while the session-12 harvest's 11 MB copy — preserved in gitignored
+  `build/debug9-full.log` — may reflect a different stick state or a
+  same-name rotation the naming scheme does not discriminate). Recorded
+  as unresolved-but-contained: both copies are banked locally.
+- Analysis of the new log (41,721 events, **8,252 frames ~138 s**):
+  `bench-log-report.py` — R1 `audio_callback_len 1024/1024` PASS again,
+  R6 stock 333/166/166, boot 12 steps 0 failures, 0 ERROR. Parse:
+  audio spikes **1,160/8,252 (14.1%)** (same ~14–15% band as full _9),
+  1 underrun, **stage 0 in all 138 screen samples, 0 stage changes** —
+  menu-only again; no transition/shop window (#65 still unmeasured),
+  no suspend events.
+
+Rows unchanged. Next window needs an actual run start (menu → blinds →
+hand/shop) inside one launch for #65, plus SELECT+SQUARE at a
+gameplay moment for the on-stick `screen.tga`.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
