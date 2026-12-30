@@ -571,6 +571,22 @@ remedy per the close-out checklist: different known-good **data**
 cable and/or a **direct rear port bypassing the VIA hub**, then the
 10 s-clean-enumeration stability criterion before any pspsh session.
 
+## Session 17 (blocked before device contact: host SSH key missing)
+
+Chief verified Dev062 enumerated, but this session could not reach the
+host at all: `~/.ssh/id_ed25519_github` is **absent** in the agent
+environment (`~/.ssh/` recreated with only `known_hosts`; no ssh-agent,
+no key found on disk), so `ssh root@192.168.0.169` fails at
+authentication before any pspsh work. No commands were issued to the
+device; nothing captured. This is an environment/access regression,
+not a device or cable data point — sessions 15–16 cable evidence
+stands separately.
+
+To resume: restore the host-authorized key to
+`~/.ssh/id_ed25519_github` (or re-authorize this environment's key on
+pve1), then re-run the session-14 batch shape. The `_9` size
+discrepancy (session 14) remains unresolved.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
