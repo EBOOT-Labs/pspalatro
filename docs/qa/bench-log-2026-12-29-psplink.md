@@ -166,6 +166,30 @@ Remaining for next window (in order): `ls` again to find the newest
 R5/Slice B still needs the owner SELECT+SQUARE TGA trigger (no working pspsh
 screenshot path yet) or a successful `scrshot`+verify.
 
+## Session 5 (scrshot syntax found; device dropped before file fetch)
+
+One session (`thstat @main_thread`, `ls ms0:/PSP/GAME/PSPALATRO/`, `scrshot`):
+
+- `thstat @main_thread` → **no output at all** (the `@name` form parses but
+  returns nothing for this thread in v4; try `thstat @user_main` or a numeric
+  UID from `thlist` next window).
+- `ls` full listing banked host-side (`/tmp/bench/s5.txt`, 108 lines).
+  Newest log in the dir: `debug_v0.16.0+15_81dfc4e_9.log`, 469,284 B,
+  29-12-2026 23:18 (the post-fix launches _3–_8 are still zero-byte;
+  _9 is the first non-empty post-fix log).
+- `scrshot` bare → **`Usage: file [pri]`** — it needs a filename argument.
+  Next window: `scrshot host0:/screen.tga` (or an ms0 path), then verify the
+  file exists host-side. This is the R5/Slice-B capture path if it works.
+- `cp ms0:…_9.log host0:/debug9.log` issued next: no output, file absent
+  host-side, device dropped. `cp` therefore also did not complete; the
+  R1/R6 log evidence for _9 is already partially in hand from the _2 log
+  read over USB storage (audio_callback_len 1024/1024, clock_readback
+  333/166/166 at boot). Re-fetch _9 next window via `cp` retry or USB storage.
+
+Exact next-window commands, in order: `thstat @user_main`; `thstat <uid from
+thlist>`; `scrshot host0:/screen.tga`; `ls host0:/`; `cp` _9 log retry;
+`cat` tail if cp works.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
