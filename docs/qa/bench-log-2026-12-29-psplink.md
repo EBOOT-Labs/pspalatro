@@ -241,6 +241,29 @@ evidenced** (overclock variant + felt/thermals still owner). R5: frame
 capture path proven (`scrshot` BMP 480×272) — host golden compare against
 the menu frame is the next offline step, not yet run.
 
+## Session 8 (clock/devstat/ls; device SURVIVED the session)
+
+Batched `ver`, `clock`, `devstat`, `ls` in one session:
+
+- `ver` → PSPLink v4.0.1. Bare `clock` → no output (needs args; raw
+  `devstat` below is the usable clock evidence in this build).
+- `devstat` → `DEV1 00000002 0000014D 000000A6 00000001 00000001 00000001
+  00000064 00001070 00000018`. Vs session 3: only the voltage-like field
+  moved (`0x106C`→`0x1070`, 4204→4208 if mV). `0x14D`=333 and `0xA6`=166
+  unchanged — consistent with the _9 log's `clock_readback 333/166/166`.
+  `0x64`=100 (battery %). Still raw/undecoded by shell docs; do not over-claim.
+- `_9` log now **1,533,953 B** (was 469,284 B at session 5 listing, 416,434 B
+  when cp'd in session 7): the game was still appending during the cp, which
+  explains the session-7 size discrepancy. The fetched copy may be a prefix
+  of the final file; R1/R6 lines already in it are unaffected.
+- **Device still enumerated after the session finished** (post-check
+  `lsusb` present) — first session in this series to end without a drop.
+  `scrshot` skipped per brief (same menu screen).
+
+Host-side items from the brief were completed in session 7 and are not
+redone: PIL decode (480×272 BMP, `build/screen-session7.png` gitignored),
+`bench-log-report.py` on _9 (R1 PASS, R6 default 333/166/166).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
