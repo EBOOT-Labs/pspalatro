@@ -740,6 +740,33 @@ cable/PSP USB transceiver path rather than the hub (both hub ports
 1-2.4 and 1-2.2, and a claimed rear port, show the same reset cadence
 once bound).
 
+## Session 24 (persistent install loop exhausted: 150 attempts, 0 mounts)
+
+Owner-directed persistent retry: a detached host script
+(`/root/install-loop.sh`, log `/root/install-loop.log`) looped up to
+150 attempts (~25 min from 14:28 GMT): on any `/dev/sd*1` appearance,
+mount RW, copy staged EBOOT via `EBOOT.PBP.new` + rename-over, sync,
+md5-verify on stick (target `db838a43…`), clean unmount. Staged file
+hash-verified on host before launch (sha256 `e159b564…` =
+worktree `build/EBOOT-install.PBP`).
+
+**Result: EXHAUSTED — zero mounts in 150 attempts.** The block device
+never formed in any attempt (device renumbered 096→097 during the
+window, usb-storage binds followed by `reset high-speed USB device`
+on hub port 1-2.2, final state `USB disconnect` with nothing
+enumerated). No SUCCESS is claimed; **no write to the stick has ever
+landed** in sessions 22–24. Stick EBOOT state remains unknown from
+session 22's interrupted copy. Old-EBOOT backup intact at host
+`/root/psp-backup-20261230-140003/` (not overwritten, per instruction).
+
+The failure is now firmly below the filesystem layer: the PSP's USB
+mass-storage enumeration stalls between usb-storage bind and SCSI
+READ CAPACITY on this host/hub/cable combination, while the same
+host mounted the same stick successfully in sessions 12 and 18–19
+earlier today. Discriminators for the owner: different cable,
+different host port (true rear, not hub), or another host — the
+install completes in seconds once `/dev/sda1` appears.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
