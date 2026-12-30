@@ -386,6 +386,7 @@ bool automated_event_hand_card_swap(void) {
         case EVENT_CARD_LOCATION_JOKER: {
             if (a >= g_game_state.jokers.joker_count || b >= g_game_state.jokers.joker_count)
                 return true;
+            event_cancel_draws_in_range(g_game_state.jokers.jokers, sizeof(g_game_state.jokers.jokers));
             struct Joker temp_joker = g_game_state.jokers.jokers[b];
             g_game_state.jokers.jokers[b] = g_game_state.jokers.jokers[a];
             g_game_state.jokers.jokers[a] = temp_joker;
@@ -394,6 +395,9 @@ bool automated_event_hand_card_swap(void) {
         case EVENT_CARD_LOCATION_CONSUMABLES: {
             if (a >= g_game_state.consumables.item_count || b >= g_game_state.consumables.item_count)
                 return true;
+            event_cancel_draws_in_range(&g_game_state.consumables.items[a < b ? a : b],
+                                        (size_t)((a > b ? a : b) - (a < b ? a : b) + 1) *
+                                            sizeof(g_game_state.consumables.items[0]));
             struct ConsumableItem temp_item = g_game_state.consumables.items[b];
             g_game_state.consumables.items[b] = g_game_state.consumables.items[a];
             g_game_state.consumables.items[a] = temp_item;
@@ -1010,6 +1014,7 @@ bool automated_event_sell_consumable(void) {
                 g_game_state.economy.consumable_slots > 0)
                 g_game_state.economy.consumable_slots--;
         }
+        event_cancel_consumable_draws_from(g_game_state.ui_anim.highlighted_item);
         for (int j = g_game_state.ui_anim.highlighted_item + 1; j < g_game_state.consumables.item_count; j++) {
             g_game_state.consumables.items[j - 1] = g_game_state.consumables.items[j];
         }
@@ -1159,6 +1164,7 @@ bool automated_event_use_planet(void) {
                     g_game_state.economy.consumable_slots > 0)
                     g_game_state.economy.consumable_slots--;
             }
+            event_cancel_consumable_draws_from(g_game_state.ui_anim.highlighted_item);
             for (int j = g_game_state.ui_anim.highlighted_item + 1; j < g_game_state.consumables.item_count; j++) {
                 g_game_state.consumables.items[j - 1] = g_game_state.consumables.items[j];
             }

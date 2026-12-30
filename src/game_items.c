@@ -510,6 +510,12 @@ void game_add_joker(struct Joker *joker) {
     // save-load, spectral/tarot application, and shop purchases)
     game_mark_edition_discovered(joker->edition);
     g_game_state.jokers.jokers[g_game_state.jokers.joker_count] = *joker;
+    // A shop/pack/spectral source DrawObject can still be mid-materialize or
+    // mid-dissolve; an owned card must never inherit alpha 0. Position/angle are
+    // kept for the buy/fly arrange.
+    g_game_state.jokers.jokers[g_game_state.jokers.joker_count].draw.alpha = 1.0f;
+    g_game_state.jokers.jokers[g_game_state.jokers.joker_count].draw.dissolve = 0.0f;
+    g_game_state.jokers.jokers[g_game_state.jokers.joker_count].draw.burn_scale = 1.0f;
     // #1009: copy as-is — NO game_init_joker re-init. The joker was already
     // initialized (param1, stickers, draw) at generation or by the caller;
     // re-initializing here would re-roll the sticker poll (a shop joker shown

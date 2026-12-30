@@ -143,23 +143,14 @@ static int spectral_pick_editionless_joker(void) {
 // 1490-1495): eternal Jokers always survive, and the chosen Joker keeps its
 // original slot. Returns the chosen Joker's index after compaction.
 static int spectral_keep_joker_and_remove_others(int keep) {
-    int write = 0;
-    int kept = -1;
-    for (int read = 0; read < g_game_state.jokers.joker_count; read++) {
-        struct Joker *j = &g_game_state.jokers.jokers[read];
-        if (read != keep && !j->eternal) {
-            if (j->edition == CARD_EDITION_NEGATIVE && g_game_state.jokers.negative_count > 0)
-                g_game_state.jokers.negative_count--;
+    for (int i = g_game_state.jokers.joker_count - 1; i >= 0; i--) {
+        if (i == keep || g_game_state.jokers.jokers[i].eternal)
             continue;
-        }
-        if (write != read)
-            g_game_state.jokers.jokers[write] = *j;
-        if (read == keep)
-            kept = write;
-        write++;
+        game_remove_joker(i);
+        if (i < keep)
+            keep--;
     }
-    g_game_state.jokers.joker_count = (uint16_t)write;
-    return kept;
+    return keep;
 }
 
 bool automated_event_use_spectral(void) {
@@ -590,6 +581,7 @@ bool automated_event_use_spectral(void) {
                     g_game_state.economy.consumable_slots > 0)
                     g_game_state.economy.consumable_slots--;
             }
+            event_cancel_consumable_draws_from(g_game_state.ui_anim.highlighted_item);
             for (int j = g_game_state.ui_anim.highlighted_item + 1; j < g_game_state.consumables.item_count; j++) {
                 g_game_state.consumables.items[j - 1] = g_game_state.consumables.items[j];
             }

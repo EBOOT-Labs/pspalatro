@@ -563,6 +563,14 @@ void event_cancel_draws_in_range(const void *base, size_t bytes) {
     }
 }
 
+void event_cancel_consumable_draws_from(int from_index) {
+    int count = (int)g_game_state.consumables.item_count;
+    if (from_index < 0 || from_index >= count)
+        return;
+    event_cancel_draws_in_range(&g_game_state.consumables.items[from_index],
+                                (size_t)(count - from_index) * sizeof(g_game_state.consumables.items[0]));
+}
+
 static struct DrawObject *event_location_draw_obj(int loc, int idx)
 {
     switch (loc)

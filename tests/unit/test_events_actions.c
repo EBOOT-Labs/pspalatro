@@ -367,6 +367,138 @@ static void test_used_spectral_leaves_no_stale_slot(void) {
     printf("  PASS: used spectral is removed and its slot left clean\n");
 }
 
+
+/* Regression: shifting the consumable array moves the surviving item onto the
+ * address the consumed item's dissolve/juice/pop events still hold, and the
+ * event completes by writing alpha 0 onto the survivor — the owned card goes
+ * invisible. No active draw event may remain aimed at the consumables array
+ * after the shift. */
+static int active_draw_events_in_consumables(void) {
+    const char *lo = (const char *)g_game_state.consumables.items;
+    const char *hi = lo + sizeof(g_game_state.consumables.items);
+    int n = 0;
+    for (int i = 0; i < MAX_EVENTS; i++) {
+        if (!g_events[i].active || g_events[i].draw == NULL)
+            continue;
+        const char *p = (const char *)g_events[i].draw;
+        if (p >= lo && p < hi)
+            n++;
+    }
+    return n;
+}
+
+static void test_shift_clears_consumable_draw_events(void) {
+    /* tarot */
+    reset_state();
+    event_init();
+    g_game_state.consumables.item_count = 2;
+    g_game_state.consumables.items[0].type = ITEM_TYPE_TAROT;
+    g_game_state.consumables.items[0].tarot.type = TAROT_TYPE_MAGICIAN;
+    g_game_state.consumables.items[1].type = ITEM_TYPE_TAROT;
+    g_game_state.consumables.items[1].tarot.type = TAROT_TYPE_HERMIT;
+    g_game_state.ui_anim.highlighted_item = 0;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_CONSUMABLES;
+    hand_add_card(CARD_RANK_5, CARD_SUIT_HEARTS, true);
+    run_event(AUTOMATED_EVENT_USE_TAROT);
+    assert(g_game_state.consumables.item_count == 1);
+    assert(g_game_state.consumables.items[0].tarot.type == TAROT_TYPE_HERMIT);
+    assert(active_draw_events_in_consumables() == 0);
+
+    /* planet */
+    reset_state();
+    event_init();
+    g_game_state.consumables.item_count = 2;
+    g_game_state.consumables.items[0].type = ITEM_TYPE_PLANET;
+    g_game_state.consumables.items[0].planet.type = PLANET_TYPE_MARS;
+    g_game_state.consumables.items[1].type = ITEM_TYPE_PLANET;
+    g_game_state.consumables.items[1].planet.type = PLANET_TYPE_JUPITER;
+    g_game_state.ui_anim.highlighted_item = 0;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_CONSUMABLES;
+    hand_add_card(CARD_RANK_5, CARD_SUIT_HEARTS, true);
+    g_game_state.scoring.selected_cards_count = 1;
+    run_event(AUTOMATED_EVENT_USE_PLANET);
+    assert(g_game_state.consumables.item_count == 1);
+    assert(g_game_state.consumables.items[0].planet.type == PLANET_TYPE_JUPITER);
+    assert(active_draw_events_in_consumables() == 0);
+
+    /* sell */
+    reset_state();
+    event_init();
+    g_game_state.consumables.item_count = 2;
+    g_game_state.consumables.items[0].type = ITEM_TYPE_PLANET;
+    g_game_state.consumables.items[0].planet.type = PLANET_TYPE_MARS;
+    g_game_state.consumables.items[1].type = ITEM_TYPE_PLANET;
+    g_game_state.consumables.items[1].planet.type = PLANET_TYPE_JUPITER;
+    g_game_state.ui_anim.highlighted_item = 0;
+    run_event(AUTOMATED_EVENT_SELL_CONSUMABLE);
+    assert(g_game_state.consumables.item_count == 1);
+    assert(g_game_state.consumables.items[0].planet.type == PLANET_TYPE_JUPITER);
+    assert(active_draw_events_in_consumables() == 0);
+
+    /* spectral */
+    reset_state();
+    event_init();
+    add_joker(JOKER_TYPE_GREEDY_JOKER);
+    g_game_state.consumables.item_count = 2;
+    g_game_state.consumables.items[0].type = ITEM_TYPE_SPECTRAL;
+    g_game_state.consumables.items[0].spectral.type = SPECTRAL_TYPE_ANKH;
+    g_game_state.consumables.items[1].type = ITEM_TYPE_SPECTRAL;
+    g_game_state.consumables.items[1].spectral.type = SPECTRAL_TYPE_BLACK_HOLE;
+    g_game_state.ui_anim.highlighted_item = 0;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_CONSUMABLES;
+    run_event(AUTOMATED_EVENT_USE_SPECTRAL);
+    assert(g_game_state.consumables.item_count == 1);
+    assert(g_game_state.consumables.items[0].spectral.type == SPECTRAL_TYPE_BLACK_HOLE);
+    assert(active_draw_events_in_consumables() == 0);
+    printf("  PASS: tarot/planet/sell/spectral shifts drop stale consumable draw events\n");
+}
+
+/* Ankh/Hex compact the joker rail; open joker events must follow their joker
+ * or be cancelled, never stay bound to a stale index/address. */
+static void test_spectral_ankh_repairs_joker_events(void) {
+    for (unsigned seed = 1; seed <= 24; seed++) {
+        reset_state();
+        event_init();
+        game_util_rng_seed(seed);
+        add_joker(JOKER_TYPE_GREEDY_JOKER);
+        add_joker(JOKER_TYPE_LUSTY_JOKER);
+        add_joker(JOKER_TYPE_HALF_JOKER);
+        event_add_pop_joker(0, 30);
+        event_add_pop_joker(1, 30);
+        event_add_pop_joker(2, 30);
+        test_set_spectral_consumable(SPECTRAL_TYPE_ANKH);
+        run_event(AUTOMATED_EVENT_USE_SPECTRAL);
+        assert(g_game_state.jokers.joker_count >= 2);
+        for (int i = 0; i < MAX_EVENTS; i++) {
+            if (!g_events[i].active || g_events[i].card_location != EVENT_CARD_LOCATION_JOKER)
+                continue;
+            assert(g_events[i].card_index >= 0);
+            assert(g_events[i].card_index < g_game_state.jokers.joker_count);
+            assert(g_events[i].draw == &g_game_state.jokers.jokers[g_events[i].card_index].draw);
+        }
+    }
+    printf("  PASS: Ankh/Hex compaction repairs or cancels indexed joker events\n");
+}
+
+/* A joker acquired mid-animation must not inherit alpha 0 / dissolve state. */
+static void test_add_joker_normalizes_draw_alpha(void) {
+    reset_state();
+    struct Joker j;
+    memset(&j, 0, sizeof(j));
+    j.type = JOKER_TYPE_JOKER;
+    j.edition = CARD_EDITION_BASE;
+    game_init_joker(&j, false);
+    j.draw.alpha = 0.0f;
+    j.draw.dissolve = 1.0f;
+    j.draw.burn_scale = 0.4f;
+    game_add_joker(&j);
+    assert(g_game_state.jokers.joker_count == 1);
+    assert(g_game_state.jokers.jokers[0].draw.alpha == 1.0f);
+    assert(g_game_state.jokers.jokers[0].draw.dissolve == 0.0f);
+    assert(g_game_state.jokers.jokers[0].draw.burn_scale == 1.0f);
+    printf("  PASS: game_add_joker normalizes inherited alpha/dissolve/burn state\n");
+}
+
 /* #1833: applying a tarot from the consumable slots WHILE a pack is open
  * used to restore focus to CONSUMABLES — but every skip binding (Circle,
  * Triangle, back-out) lives only in game_input_update_booster_items(),
@@ -2203,6 +2335,8 @@ int main(void)
     test_used_planet_leaves_no_stale_slot();
     test_sold_consumable_leaves_no_stale_slot();
     test_used_spectral_leaves_no_stale_slot();
+    test_shift_clears_consumable_draw_events();
+    test_add_joker_normalizes_draw_alpha();
     test_tarot_magician_no_selected_card_noop();
     test_tarot_in_open_pack_restores_pack_focus();
     test_tarot_in_shop_no_pack_keeps_consumable_focus();
@@ -2218,6 +2352,7 @@ int main(void)
     test_spectral_ankh_duplicates_joker();
     test_spectral_ankh_single_joker();
     test_spectral_ankh_no_jokers_noop();
+    test_spectral_ankh_repairs_joker_events();
     test_spectral_targeted_apply_to_hand();
     test_familiar_grim_incantation_hand_and_enhancements();
     test_immolate_hand_destroy_and_dollars();

@@ -722,6 +722,10 @@ bool automated_event_use_tarot(void) {
                     g_game_state.economy.consumable_slots > 0)
                     g_game_state.economy.consumable_slots--;
             }
+            // Shifting the value array moves the next consumable onto the address
+            // a dissolve/juice event still names; cancel those events first so the
+            // survivor cannot inherit alpha 0 from the consumed card's fade-out.
+            event_cancel_consumable_draws_from(g_game_state.ui_anim.highlighted_item);
             for (int j = g_game_state.ui_anim.highlighted_item + 1; j < g_game_state.consumables.item_count; j++) {
                 g_game_state.consumables.items[j - 1] = g_game_state.consumables.items[j];
             }

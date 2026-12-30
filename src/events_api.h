@@ -126,6 +126,9 @@ void event_remove_joker_indexed(int removed_index);
 // DrawObject lies inside [base, base + bytes) and clear its target so no later
 // frame can write through an address that now belongs to a different object.
 void event_cancel_draws_in_range(const void *base, size_t bytes);
+// Cancel draw events aimed at consumables[from_index..item_count) before a
+// shift/move re-points those addresses at the next occupant.
+void event_cancel_consumable_draws_from(int from_index);
 
 // #2131: name the joker an event is aimed at, from a DrawObject* the caller
 // already holds. The event_add_* paths that take a bare pointer call this
