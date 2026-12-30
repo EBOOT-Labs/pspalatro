@@ -264,3 +264,44 @@ PSPLink session transcript, and any exception/EPC text if present.
 - Two consecutive PASS builds required before any flag relaxation is proposed,
   and slice 5 (recovery + frame-time measurement) still applies.
 
+### SLP enumeration pass (2026-12-30, host-side, psp-gcc 15.2.0)
+
+Method: the unity TU (`src/main.c`) compiled at `-O2` (SLP on, vectorize
+off-removed) with `-fopt-info-vec-all` using the Makefile's exact compile
+line (`make -n src/main.o`, `-O3`→`-O2`, both `-fno-tree-*` dropped) into
+gitignored `build/2684/unity-O2.o` + report. Shipped flags unchanged.
+
+- **191 successful SLP sites** (`optimized: basic block part vectorized`),
+  mostly `width=2` (paired halfword/bool/char ops) with a `width=4` minority.
+  Highest counts: `src/ui/ui.c:91` ×115 (the `expand_w/expand_h` pair in
+  `ui_create`), `src/screen/blinds.c:214` ×12 (same pair), `src/screen/
+  stats.c:228/235` ×6/×7 (same pair), `src/game_state.c:624` ×5 (`width=4`,
+  `stage_state` int triple in `game_go_back_to_previous_stage`), plus a long
+  tail across `save_run.c`, `game.c`, `ui_builders.c`, `shop.c`, `stats.c`.
+  The audio resample SLP site is now at `src/audio.c:370` (`width=4`; the
+  `326-330` refs above predate the gain/resample rework).
+- **Alignment audit of the top/early sites — all legal by construction:**
+  `expand_w/expand_h` sit at offsets 88/89 in `struct UINode` (`src/ui.h:65`)
+  inside the static `g_node_pool[384]` array (`src/ui/ui_pool.c:24`), whose
+  element alignment is ≥4, so the merged halfword store lands on an even
+  address. `game_state.c:624`'s int triple is in the static `g_game_state`.
+  Audio chunks are 4-aligned by type/section (slice 2 above). No site
+  examined emits a provably misaligned widened access.
+- **Fast-math code reading (F1/F2)**: the dealing loop (`menu.c:273-306`)
+  and `graphics_draw_rotated_quad` (`graphics.c:1303` `angle == 0.0f`,
+  `roundf` ×4 at `:1338-1341`) show no UB and no NaN-dependent logic that
+  `-ffinite-math-only` would obviously corrupt; `angle` derives from
+  `(1-eased)*2π` and is finite on every reachable path read. This weakens,
+  but does not exonerate, the F1/F2 ranking — a miscompile need not be
+  visible as source UB.
+- **Conclusion: still NOT convicted.** Host-side enumeration is exhausted
+  to the point of diminishing returns: the remaining step is slice 4
+  (hardware per-function bisect on a PSP-3000-class console with the
+  `crash/2667-qa` harness, or its manual substitute). **No flag recovery
+  is evidenced**; shipped flags stay `-O3 -fno-tree-vectorize
+  -fno-tree-slp-vectorize` (no fast-math). Do not relax flags on this
+  pass. Blockers for slice 4 as of 2026-12-30: harness not in-tree,
+  and the bench PSPLink link is electrically marginal (see
+  `docs/qa/bench-log-2026-12-29-psplink.md` close-out: hub port 1-2.4
+  contact) — fix cable/port before any bisect session.
+
