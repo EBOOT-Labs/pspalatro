@@ -941,15 +941,16 @@ static void coll_item_art(int cat, int idx, struct coll_art *a) {
         break;
     }
     case 11: { // Blinds — reference order; b_undiscovered {0,30} when unknown
-        static const int bl_y[31] = {0,   16,  33,  49,  66,  82,  99,  115, 132, 148, 165, 181, 198, 214, 231, 247,
-                                     264, 280, 297, 313, 330, 346, 362, 379, 395, 412, 428, 445, 461, 478, 494};
-        static const int bl_h[31] = {16, 17, 16, 17, 16, 17, 16, 17, 16, 17, 16, 17, 16, 17, 16, 17,
-                                     16, 17, 16, 17, 16, 16, 17, 16, 17, 16, 17, 16, 17, 16, 16};
+        /* 693/714 resample (owner bug #8): uniform 33px pitch/frame. */
+        static const int bl_y[31] = {0,   33,  66,  99,  132, 165, 198, 231, 264, 297, 330, 363, 396, 429, 462, 495,
+                                     528, 561, 594, 627, 660, 693, 726, 759, 792, 825, 858, 891, 924, 957, 990};
+        static const int bl_h[31] = {33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33,
+                                     33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33, 33};
         int row = known ? game_collection_blind_atlas_row(idx) : 30; // game.lua:302
         a->tex = g_tex_handles[TEX_BLIND_CHIPS];
         a->u = 0;
         a->v = (float)bl_y[row];
-        a->uw = 16.0f;
+        a->uw = 33.0f;
         a->vh = (float)bl_h[row];
         if (known) {
             a->discovered = true;

@@ -1,0 +1,302 @@
+---
+type: doc
+status: done
+area: project
+tags: [bench, log, hardware]
+---
+
+# Hardware bench log — 2026-12-29 (PSPLink session, device dropped mid-pass)
+
+**Current** — partial entry from the first live PSPLink session. The device
+enumerated and answered shell commands, then the USB link began flapping
+(connect/waiting cycles in the hostfs log) and real probes stopped answering.
+Rows below mark exactly what was captured vs what remains for the relaunch.
+
+## Run identity
+
+| field | value |
+|-------|-------|
+| Device | PSP (USB 054c:01c9, PSPLink autoloaded); model/region UNKNOWN — not captured |
+| Firmware | UNKNOWN — not captured |
+| Memory Stick | UNKNOWN — not captured |
+| Build | UNKNOWN — owner launched the installed PSPalatro; `make version` of that build not captured |
+| Build flags | UNKNOWN |
+| Log | not retrieved (device dropped before fileio reads) |
+| Operator | agent session via host pve1 (192.168.0.169, usbhostfs_pc + pspsh pty driver) |
+| Captured at | 2026-12-29 ~23:10–23:20 host time (usbhostfs log timestamps) |
+
+## Captured evidence
+
+pspsh command surface (verbatim `help`): categories `thread module memory fileio
+debugger misc`. Working probe: `meminfo` (one full capture before the drop):
+
+```
+Memory Partitions:
+1  | 0x88000000 |   3145728 |    344064 |    318464 | 000C
+2  | 0x08800000 |  41943040 |  16871680 |  16810240 | 000F   <- user partition: 16.1 MiB free, max block 16,810,240 B
+5  | 0x08400000 |   4194304 |   4194304 |   4194304 | 000F
+8  | 0x8BF00000 |   1048576 |    697344 |    697344 | 000C
+```
+
+Game state at capture: menu (`ui_screen: built 'menu'` in shell output).
+Issued but no output before the drop (inconclusive — slow vs flapping link):
+`modlist`, `sysstat`, `thlist`, `thstat`, `modstat`. No screenshot/dump command
+appears in the enumerated categories; the in-game SELECT+SQUARE TGA dump
+(`ms0:/PSP/GAME/PSPalatro/screen.tga`) remains the framebuffer path and needs a
+human trigger.
+
+## Rows
+
+| # | Subsystem | Verdict | Evidence | Notes |
+|---|-----------|---------|----------|-------|
+| R1 | Audio-on init | PENDING-OWNER | debug log not retrieved; ear check pending | Relaunch: `cat` the per-build debug log via fileio, then `bench-log-report.py` |
+| R2 | Power/suspend | PENDING-OWNER | needs physical POWER press + resume | Capture automatable after trigger |
+| R3 | Save during power loss | PENDING-OWNER | needs battery pull at each phase | Post-boot log/file checks automatable |
+| R4 | Memory-stick FAT | PENDING-OWNER | needs second stick | — |
+| R5 | VRAM/framebuffer | PENDING-OWNER | no dump command in pspsh surface; in-game TGA dump needs owner trigger (SELECT+SQUARE), then retrieve via fileio and run golden compare | — |
+| R6 | CPU frequency | PENDING-OWNER | `clock_readback` lives in the debug log (not retrieved); overclock variant needs settings change + reboot | Log half fully automatable on relaunch |
+| R7 | Input on silicon | PENDING-OWNER | PAD readout is DEBUG-overlay only; needs screen capture or human eyes | — |
+
+## Relaunch instruction (exact)
+
+1. On the PSP: launch PSPalatro, keep it awake (disable auto-sleep or tap a button
+   periodically — the link flapped within minutes, consistent with suspend).
+2. Confirm on host: `lsusb | grep 054c` and the host's usbhostfs log showing the connection.
+3. Re-run the pty driver (`build/pspsh_driver.py` in the worktree, copied to the host's
+   temp dir): `help <category>`, `modlist`, `thstat`, `meminfo`, `ls ms0:/PSP/GAME/PSPalatro/`,
+   `cat` the per-build debug log, then `scripts/bench-log-report.py` on it host-side.
+4. For R5: owner presses SELECT+SQUARE in-game, then retrieve `screen.tga` via fileio.
+
+## Session 2 (same day, device re-enumerated Dev022–025)
+
+Relaunched by owner after the first drop. One command per pspsh session
+(30s drain each; shorter waits silently truncate — the link is slow, not dead).
+
+**Captured:**
+- `ver` → `PSPLink v3.2.1`.
+- `modlist` → 58 modules (kernel set + ARKCompatLayer/Stargate/Legacy_Software_Loader;
+  full list in session output). Game present.
+- `thlist` → 30 threads, incl. `main_thread` ×2, `user_main`, `update_thread`,
+  `tick_thread`, `GV`, `audiot0–3`, `PspLink`, `USBThread`, PRXShotModern workers.
+- `sysstat` → `System Status: 0x00000000`, `Idle Clocks: 0xF1064C`,
+  `Resume Count: 26781`, `Thread Switch: 105580`, `VFPU Switch: 1`.
+- `help misc` → `scrshot`, `devstat` (model/clocks/battery), `pspver`, `power`,
+  `clock`, `usbstat` all exist. `pspver`/`devstat` issued but produced no output
+  before the link silenced again — retry on next window.
+- `scrshot` issued once: no output, no file found host-side afterwards
+  (hostfs root `/root` searched). Inconclusive — likely needs the game thread
+  to cooperate or a quieter link; retry with `ls` verification in-window.
+
+Rows unchanged (still PENDING-OWNER): R1 (log fetch + ears), R2 (physical switch),
+R3 (battery pull), R4 (card swap), R5 (needs owner SELECT+SQUARE TGA or a working
+`scrshot` capture), R6 (`devstat`/`clock_readback` retry), R7 (overlay/eyes).
+
+## Exit diagnosis (USB-storage inspection, same day)
+
+Read-only mount of the stick (owner in USB storage mode at the time) gave the
+missing evidence. No game-side USB handling exists in PSPalatro (no
+`sceUsb*` calls anywhere in `src/`), so the exit cannot be the game's USB code.
+
+- **Version skew (root cause):** the stick's `seplugins/psplink/psplink.prx`
+  (108,998 B, md5 `4d595b62…`) contains version string **v3.2.1** — despite its
+  copy date of today 23:05. The host tools (`pspsh`, `usbhostfs_pc`, built today
+  22:06 from psplinkusb **v4.0.1**) speak a newer protocol. Sessions degrade
+  exactly along that seam: `help`/`meminfo` answer, heavier commands
+  (`modlist`/`thlist` loops) stall, then the link flaps and the game exits.
+- **Game build on stick:** `PSP/GAME/PSPALATRO/EBOOT.PBP` dated Dec 24 22:17 —
+  the v0.16.0+15 release build, not a dev/RENDER_TEST build.
+- **Log evidence:** the last full session log (`debug_…_2.log`, 49MB) ends with a
+  clean `debug_log_shutdown` after a 68,831µs `audio_us` spike at frame 86630 —
+  no `suspend_cb` events anywhere in it. Every launch since (~23:08–23:18)
+  produced a **zero-byte** log (`_3`…`_9`): the game dies before the first log
+  flush when the v4 host client connects to the v3.2.1 plugin.
+- **Fix (owner one-step, next USB window):** replace the stick plugin with the
+  matched v4.0.1 build already staged on the host at `/root/psplink.prx`
+  (md5 `0dfed4b4…`, built from psplinkusb v4.0.1 with the local pspdev):
+  back up the old `psplink.prx`, copy the new one to
+  `ms0:/seplugins/psplink/psplink.prx`, eject, relaunch PSPalatro, and re-run
+  the pspsh session (`help` + `meminfo` + `modlist` in one session, device
+  still enumerated 60s later = fixed). The game-side HOME-exit callback
+  (`callbacks.c`) remains the likely exit path once the link breaks — it is
+  by-design behaviour, not the bug.
+
+## Session 3 (matched v4.0.1 plugin on stick, stability proven by chief)
+
+Stick plugin replaced with the matched v4.0.1 build (old v3.2.1 backed up
+host-side as `/root/psplink-v3.2.1.bak`). One pspsh session then ran
+`help`+`meminfo`+`modlist` consecutively at menu (chief-verified stability).
+This session banked, one command per pspsh session:
+
+- `thlist` → 31 threads (full list captured): game threads `main_thread` ×2,
+  `user_main`, `update_thread`, `tick_thread`, `GV`, `audiot0–3`; PSPLink
+  threads `PspLink`, `PspLinkIdle`, `USBThread` (the Idle thread is new in
+  v4 — a plausible part of why v3.2.1 sessions wedged).
+- `devstat` → `DEV1 00000002 0000014D 000000A6 00000001 00000001 00000001
+  00000064 0000106C 00000018` — fields undecoded by the shell; tentatively
+  0x14D=333 (cpu MHz), 0xA6=166 (bus MHz) match the log's `clock_readback`,
+  0x64=100 (battery %), 0x106C=4204 (mV). Treat as raw until decoded.
+- `pspver` → `Version: 6.6.0 (0x06060010)` (firmware 6.60).
+- `ver` (session 2) → PSPLink v3.2.1 was the *old* plugin; v4 stick plugin
+  not yet re-queried with `ver` in this session.
+- `ls ms0:/PSP/GAME/PSPalatro/`, bare `ls`, `scrshot`: issued, **no output**
+  within 30s each (fileio stalls in this build/session state; `scrshot`
+  produced no file host-side). R5 capture remains owner-triggered TGA path.
+
+Row updates: R6 log-half evidence exists from the Dec 24 session log
+(`clock_readback 333/166/166` at boot, default clocks) — overclock variant +
+felt-fps/thermals still PENDING-OWNER. R1 log-half still needs the fileio
+fetch (stalls; retry next window, or read the log over USB storage as before).
+
+## Session 4 (fileio working; device dropped after)
+
+One multi-command session (`thstat`, then `ls`) answered both:
+
+- `thstat` → usage only: `Usage: uid|@name` (needs a `uid` or `@threadname`
+  argument; bare `thstat` is not a snapshot command in v4).
+- `ls ms0:/PSP/GAME/PSPALATRO/` → **full listing worked this time**
+  (session-3 `ls` stall did not reproduce). Notable entries:
+  `EBOOT.PBP` 24-12-2026 22:17 (release build, matches USB-storage read),
+  `debug_v9_2ba513e.log` … `_3.log` (Dec 24 sessions), older zero-byte
+  candidates under `_v0.16.0+15_81dfc4e_*` from the v3-skew window.
+  The current-launch log was not yet `cat`ed when the link dropped.
+
+Remaining for next window (in order): `ls` again to find the newest
+`debug_*.log`, `cat` its tail (R1 `audio_callback_len`, R6 `clock_readback`),
+`thstat @main_thread` + `thstat @user_main`, `clock`, `scrshot` + `ls` verify.
+R5/Slice B still needs the owner SELECT+SQUARE TGA trigger (no working pspsh
+screenshot path yet) or a successful `scrshot`+verify.
+
+## Session 5 (scrshot syntax found; device dropped before file fetch)
+
+One session (`thstat @main_thread`, `ls ms0:/PSP/GAME/PSPALATRO/`, `scrshot`):
+
+- `thstat @main_thread` → **no output at all** (the `@name` form parses but
+  returns nothing for this thread in v4; try `thstat @user_main` or a numeric
+  UID from `thlist` next window).
+- `ls` full listing banked host-side (session transcript, 108 lines).
+  Newest log in the dir: `debug_v0.16.0+15_81dfc4e_9.log`, 469,284 B,
+  29-12-2026 23:18 (the post-fix launches _3–_8 are still zero-byte;
+  _9 is the first non-empty post-fix log).
+- `scrshot` bare → **`Usage: file [pri]`** — it needs a filename argument.
+  Next window: `scrshot host0:/screen.tga` (or an ms0 path), then verify the
+  file exists host-side. This is the R5/Slice-B capture path if it works.
+- `cp ms0:…_9.log host0:/debug9.log` issued next: no output, file absent
+  host-side, device dropped. `cp` therefore also did not complete; the
+  R1/R6 log evidence for _9 is already partially in hand from the _2 log
+  read over USB storage (audio_callback_len 1024/1024, clock_readback
+  333/166/166 at boot). Re-fetch _9 next window via `cp` retry or USB storage.
+
+Exact next-window commands, in order: `thstat @user_main`; `thstat <uid from
+thlist>`; `scrshot host0:/screen.tga`; `ls host0:/`; `cp` _9 log retry;
+`cat` tail if cp works.
+
+## Session 6 (scrshot WORKS; ver confirms v4.0.1 on device)
+
+One batched session after a warmup `ver`:
+
+- `ver` → **PSPLink v4.0.1** (matched plugin confirmed on device).
+- `scrshot host0:/screen.tga` → `frame_addr 0x4088000, frame_width 512,
+  pixel_format 3 output host0:/screen.tga`; file landed host-side:
+  **391,734 bytes**, also visible in `ls host0:/`. Copied to the worktree's
+  gitignored `build/screen-session6.tga` for offline decode. Format decode
+  (pixel_format 3 = 8888) not yet validated locally — do not treat the file
+  as a verified TGA until decoded. This is the R5/Slice-B capture path.
+- `thstat @user_main` → works:
+  `THR1 042E5955 800040FF 00000004 088044B4 0AF80000 00040000 00000020
+  00000020 00000004 00C8A17D 00000000 024C23BE` + `NAME 757365725F6D61696E`
+  (hex "user_main"). Fields undecoded; raw banked.
+- `cp` of the _9 log: issued after capture, no output, device dropped
+  (no enumeration on the follow-up check). Log fetch still pending;
+  USB-storage read of _9 remains the fallback.
+
+Next window: decode `screen-session6.tga` host-side (R5 compare vs goldens,
+Slice-B sidebar eyeball input — owner eyes still gate), retry log fetch,
+`thstat` for `main_thread`/`update_thread`/`audiot0` by the `@user_main`
+form that works.
+
+## Session 7 (capture decoded; _9 log fetched — R1 PASS, R6 default readback)
+
+- `screen.tga` verified on host (`/root/screen.tga`, 391,734 B), fetched to
+  gitignored `build/screen-session7.tga`. **Pillow decode: the file is
+  actually a BMP** (format BMP, mode RGB, **480×272** — native PSP game
+  resolution, despite the `.tga` name and `frame_width 512` in the shell
+  banner). Dominant sampled colour is a red/pink menu wash; no sidebar
+  assessment is made from stats alone — owner eyeball of the decoded frame
+  (gitignored `build/screen-session7.png`) remains the Slice-B gate input.
+- `cp ms0:…_9.log host0:/debug9.log` **worked this time** (after warmup
+  `ver`): landed at 416,434 B host-side (note: smaller than the 469,284 B
+  directory listing — possibly the listing included a still-open file or
+  the cp raced the game appending; treat _9 tail as possibly truncated).
+  Fetched to gitignored `build/debug9.log`.
+- `scripts/bench-log-report.py build/debug9.log`: 4,720 events, 928 frames
+  (~15 s). **R1 PASS**: `audio_callback_len length 1024 vs expected 1024`,
+  1 line, no mismatch. **R6**: `clock_readback cpu 333 / bus 166 / mem 166`
+  (the script's "UNEXPECTED vs 222" is its default expectation for an
+  overclock-test config; 333/166/166 is the stock boot readback, consistent
+  with `devstat`). Boot: 11 init steps, 0 failures; 1 WARN, 0 ERROR; no
+  save faults; no `suspend_cb` (R2 needs the physical switch).
+
+Row updates: **R1 log-half PASS** (ear check still owner), **R6 default-half
+evidenced** (overclock variant + felt/thermals still owner). R5: frame
+capture path proven (`scrshot` BMP 480×272) — host golden compare against
+the menu frame is the next offline step, not yet run.
+
+## Session 8 (clock/devstat/ls; device SURVIVED the session)
+
+Batched `ver`, `clock`, `devstat`, `ls` in one session:
+
+- `ver` → PSPLink v4.0.1. Bare `clock` → no output (needs args; raw
+  `devstat` below is the usable clock evidence in this build).
+- `devstat` → `DEV1 00000002 0000014D 000000A6 00000001 00000001 00000001
+  00000064 00001070 00000018`. Vs session 3: only the voltage-like field
+  moved (`0x106C`→`0x1070`, 4204→4208 if mV). `0x14D`=333 and `0xA6`=166
+  unchanged — consistent with the _9 log's `clock_readback 333/166/166`.
+  `0x64`=100 (battery %). Still raw/undecoded by shell docs; do not over-claim.
+- `_9` log now **1,533,953 B** (was 469,284 B at session 5 listing, 416,434 B
+  when cp'd in session 7): the game was still appending during the cp, which
+  explains the session-7 size discrepancy. The fetched copy may be a prefix
+  of the final file; R1/R6 lines already in it are unaffected.
+- **Device still enumerated after the session finished** (post-check
+  `lsusb` present) — first session in this series to end without a drop.
+  `scrshot` skipped per brief (same menu screen).
+
+Host-side items from the brief were completed in session 7 and are not
+redone: PIL decode (480×272 BMP, `build/screen-session7.png` gitignored),
+`bench-log-report.py` on _9 (R1 PASS, R6 default 333/166/166).
+
+## Offline slice (no device; R5 compare attempt + _9 rerun)
+
+- **Device poll**: absent at poll time — `thstat` remainder skipped silently
+  per brief.
+- **R5 compare — blocked on fixtures, correctly**: `golden.json`'s `menu`
+  entry (`sha256 544f7dd7…`, tolerance per-pixel max-channel diff **8**,
+  max-diff-pixel-ratio **0.005**, frame index 120) records
+  `game_build: v1_1f2c2f4 (public snapshot; frames not published)`. No
+  golden frame files exist in this tree (fixture policy #2617), so
+  `tests/integration/golden/compare_frames.py` has nothing to compare
+  against here; the Mac capture clone holds frames locally and is the
+  place this compare can run. **Not fabricated.** What is established:
+  the captured screen is the **main menu** (shell `ui_screen: built 'menu'`
+  at capture; 480×272 geometry matches the comparator's frame;
+  capture mean RGB (125.2, 93.5, 98.5) over 130,560 px). Pixel-diff
+  verdict: **PENDING-FIXTURE** (run `compare_frames.py` where frames live).
+- **_9 rerun** (`bench-log-report.py` on the fetched 416,434 B prefix copy
+  in gitignored `build/debug9.log`; the full 1.53 MB file was not re-fetched
+  this slice): unchanged verdicts — R1 1024/1024 PASS; R6 stock
+  `clock_readback 333/166/166` (script's 222 expectation is the OC-test
+  config, not a failure of the stock readback); boot clean.
+
+Row updates: **R5 PENDING-FIXTURE** (capture path proven, compare needs the
+frame-holding clone); R1/R6 unchanged from session 7.
+
+## Failures
+
+| Row | Observed | Expected | Issue |
+|-----|----------|----------|-------|
+| — (session) | USB hostfs connect/waiting flapping; probes after `meminfo` unanswered | stable enumerate while game stays launched | relaunch per above; possibly PSP sleep timer |
+
+## What this pass did not cover
+
+Everything except the command surface and one `meminfo` capture. No gameplay was
+driven beyond pspsh commands; no perf traces (#2922–#2924) were captured — those need
+the owner play actions listed in the perf prep (transitions under logging, audio soak).

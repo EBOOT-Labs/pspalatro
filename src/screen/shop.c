@@ -1355,7 +1355,8 @@ void ui_build_shop(void) {
         // so it is passed literally rather than read off the node before it is set.
         nb->min_w = shop_action_w;
         nb->min_h = SHOP_ACTION_BTN_H;
-        nb->color = COLOR_GAME_GREEN; // #2748: forward, not the port's brick red
+        nb->color =
+            COLOR_BUTTON_DANGER; // owner ruling 2026-12-29: Next Round is red (supersedes #2748's green-forward)
         nb->no_fill = false;
         nb->halign = UI_ALIGN_CENTER;
         nb->valign = UI_ALIGN_CENTER;
@@ -1378,7 +1379,8 @@ void ui_build_shop(void) {
         // measured label, not a constant. Its 86px box held 35px of glyphs.
         rb->min_w = shop_action_w;
         rb->min_h = SHOP_ACTION_BTN_H;
-        rb->color = COLOR_BUTTON_DANGER; // #2748: the spend, in the danger red
+        rb->color = COLOR_SHOP_GREEN; // owner ruling 2026-12-29: Reroll is green when affordable (supersedes #2748's
+                                      // danger red; per-frame dim below unchanged)
         rb->no_fill = false;
         rb->halign = UI_ALIGN_CENTER;
         rb->valign = UI_ALIGN_CENTER;
