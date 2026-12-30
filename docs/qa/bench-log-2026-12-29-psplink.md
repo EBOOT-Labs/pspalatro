@@ -693,6 +693,33 @@ in USB mode); `screen.tga` still absent. Analysis therefore unchanged
 from sessions 19–20; no re-run needed. Clean unmount; device remained
 enumerated afterwards.
 
+## Session 22 (EBOOT install attempt: stick unreachable, block device never forms)
+
+Fresh current-main EBOOT built (main `59aec08f`; 11,048,036 B, sha256
+`e159b564…`, md5 `db838a439efe884fbba3ea2ec6c8936a`, staged in worktree
+`build/EBOOT-install.PBP` + host `/root/EBOOT-install.PBP`). Install
+sequence against the stick in USB storage mode:
+
+- Backup taken and verified: host `/root/psp-backup-20261230-140003/
+  EBOOT.PBP` md5 `07d16911096e7629599b0b66a1af064f` == stick's old EBOOT.
+- Replacement `cp` + `sync` issued, but the verify read found
+  **EBOOT.PBP missing on the stick** and the device dropped mid-window.
+- Owner replugged (new hub port **1-2.2**, Dev096); two mount-retry
+  loops (RO and RW, ~4 min total) **never mounted**: kernel binds
+  usb-storage then resets the device every ~20 s
+  (`reset high-speed USB device number 96`) before any `/dev/sd*`
+  block node appears in `lsblk`. Failure evidence banked in session
+  transcript; no writes landed this window.
+
+**Stick EBOOT state is UNKNOWN** (complete, truncated, or missing —
+the interrupted copy cannot be distinguished until a mount succeeds).
+Safe assets: old EBOOT backed up on host (hash-verified), new EBOOT
+staged on host + worktree (hash-verified), owner saves/data untouched
+by any successful write. Next attempt needs a link that stays up:
+direct rear port (not hub 1-2.2/1-2.4), known data cable, device
+enumerated with `/dev/sda` visible in `lsblk` for 10 s+ — then mount,
+inspect, restore-or-install, md5-verify, clean unmount.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
