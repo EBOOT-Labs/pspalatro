@@ -111,8 +111,8 @@ def main() -> int:
         check(r.returncode == 0 and len(produced) == 20,
               f"synthetic archive derives 20 files (rc {r.returncode}, {len(produced)} files)")
         from PIL import Image
-        check(Image.open(out / "textures/BlindChips.png").size == (693, 1024),
-              "BlindChips resampled to 693x1024")
+        check(Image.open(out / "textures/BlindChips.png").size == (346, 512),
+              "BlindChips resampled to 346x512")
         check(Image.open(out / "textures/localthunk-logo-512.png").size == (512, 206),
               "LocalThunk logo downscaled to 512x206")
 

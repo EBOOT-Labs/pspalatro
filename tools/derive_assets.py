@@ -75,12 +75,10 @@ ATLAS_SHEETS = ("Jokers.png", "Tarots.png", "boosters.png", "Vouchers.png")
 # `make check-assets-reproducible`). BlindChips is nearest-neighbour; the LocalThunk
 # logo is the CHG-1751 LANCZOS downscale (the 1390px source fails to decode at boot).
 TEXTURES = (
-    ("ShopSignAnimation.png", "textures/ShopSignAnimation.png", None, 512),
-    ("chips.png", "textures/chips.png", None, 512),
-    # BlindChips is drawn upscaled 2x from the old 512 cap (owner bug #8: blurry
-    # chip); cap raised to 1024 for this texture only (714x1054 -> 693x1024).
-    ("BlindChips.png", "textures/BlindChips.png", "nearest", 1024),
-    ("localthunk-logo.png", "textures/localthunk-logo-512.png", "lanczos", 512),
+    ("ShopSignAnimation.png", "textures/ShopSignAnimation.png", None),
+    ("chips.png", "textures/chips.png", None),
+    ("BlindChips.png", "textures/BlindChips.png", "nearest"),
+    ("localthunk-logo.png", "textures/localthunk-logo-512.png", "lanczos"),
 )
 
 MAX_DIM = 512
@@ -135,12 +133,12 @@ def read_entries(archive: Path) -> dict[str, bytes]:
     return wanted
 
 
-def fit_512(size: tuple[int, int], max_dim: int = MAX_DIM) -> tuple[int, int]:
-    """Scale so the longer side is max_dim, preserving aspect (floor, as committed)."""
+def fit_512(size: tuple[int, int]) -> tuple[int, int]:
+    """Scale so the longer side is 512, preserving aspect (floor, as committed)."""
     w, h = size
-    if max(w, h) <= max_dim:
+    if max(w, h) <= MAX_DIM:
         return w, h
-    scale = max_dim / max(w, h)
+    scale = MAX_DIM / max(w, h)
     return max(1, int(w * scale)), max(1, int(h * scale))
 
 
@@ -160,10 +158,10 @@ def render(entries: dict[str, bytes], staged: Path) -> list[str]:
         )
     rels = [f"atlases/{n}" for n in written]
 
-    for name, rel, filt, max_dim in TEXTURES:
+    for name, rel, filt in TEXTURES:
         rels.append(rel)
         im = Image.open(io.BytesIO(entries[name])).convert("RGBA")
-        target = fit_512(im.size, max_dim)
+        target = fit_512(im.size)
         if target != im.size:
             resample = {
                 "nearest": Image.Resampling.NEAREST,

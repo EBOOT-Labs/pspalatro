@@ -174,7 +174,8 @@ const SHAPE_META = {
   seal:'Card seal', edition:'Card edition', pack:'Booster pack', tag:'Tag · one-shot', blind:'Blind',
 };
 
-const BLIND_Y = [0,33,66,99,132,165,198,231,264,297,330,363,396,429,462,495,528,561,594,627,660,693,726,759,792,825,858,891,924,957,990];
+const BLIND_Y = [0,16,33,49,66,82,99,115,132,148,165,181,198,214,231,247,264,280,297,313,330,346,
+  362,379,395,412,428,445,461,478,494];
 
 function artFor(cat, name, index) {
   if (cat === 'tags') {
@@ -186,7 +187,7 @@ function artFor(cat, name, index) {
     const i = Math.max(0, ITEMS.blinds.indexOf(name));
     let row = i < 2 ? i : 2;
     if (i >= 3 && i <= 25) row = i - 1; // bosses 0..22 occupy rows 2..24
-    return {src:'../../../tools/prototype/assets/BlindChips.png', sheetW:693, sheetH:1024, cellW:33, cellH:33,
+    return {src:'../../../tools/prototype/assets/BlindChips.png', sheetW:346, sheetH:512, cellW:16, cellH:16,
             x:0, y:BLIND_Y[row]};
   }
   const uv = (ART[cat] || {})[name];

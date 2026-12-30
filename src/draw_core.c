@@ -192,12 +192,11 @@ struct TexCoords g_seal_tex_coords[CARD_SEAL_COUNT] = {
     {298, 395}, // CARD_SEAL_PURPLE— purple seal, bottom-right
 };
 
-int g_blind_chip_frame_size = 33; // default, updated at runtime after BlindChips.png is loaded
-// #2817: the atlas's row pitch after the 693/714 resample (owner bug #8: raised
-// from 346 for a legible chip; see tools/derive_assets.py per-texture cap). Cells
-// are 33 px and rows are 33.0 apart, so pitch and frame coincide today — keep
-// the pitch a separate value so a future resample drifts rows correctly again.
-float g_blind_chip_row_step = 33.0f;
+int g_blind_chip_frame_size = 16; // default, updated at runtime after BlindChips.png is loaded
+// #2817: the atlas's row pitch after the 346/714 resample. The cells are 16 px
+// once rounded, but the rows are 16.48 apart, so stepping by the frame size drifts
+// by a row over the atlas; the pitch is what a row index must be multiplied by.
+float g_blind_chip_row_step = 34.0f;
 
 void graphics_draw_rounded_solid_quad(float x, float y, float w, float h, float r, uint32_t color) {
     if (r <= 0.0f) {
@@ -425,11 +424,10 @@ bool game_init_draw() {
     // Note: no g_tex_handles[TEX_TAROTS/VOUCHERS/JOKERS/BOOSTERS] — these enum
     // entries were removed. Use game_item_tile() for all item art lookups.
 
-    // ponytail: load pre-scaled BlindChips.png (693x1024 since owner bug #8) from
-    // filesystem as 16-bit. The 714x1054 archive original would need ~4.5MB peak
-    // at init; at 693 wide the transient is comparable (see the derivation plan).
+    // ponytail: load pre-scaled BlindChips.png (346x512) from filesystem as 16-bit.
+    // Avoids scaling the 714x1054 archive original, which needs ~4.5MB peak at init.
     {
-        static const int FS_W = 693; // pre-scaled file width
+        static const int FS_W = 346; // pre-scaled file width
         int bw = FS_W;
         // GH #1331: one call - graphics_load_image owns the root fallback.
         struct Image fs_img = graphics_load_image("BlindChips.png");
