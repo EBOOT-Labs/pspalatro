@@ -485,7 +485,7 @@ static void test_straight(void) {
     H(CARD_RANK_9, 3);
     check(!game_util_played_hand_contains_straight(), "Four Fingers still requires four consecutive ranks");
 
-    /* Shortcut: one gap of a single rank is allowed. */
+    /* Shortcut: each adjacent rank may skip one rank, independently. */
     hand_reset();
     g_shortcut = true;
     H(CARD_RANK_5, 0);
@@ -493,7 +493,7 @@ static void test_straight(void) {
     H(CARD_RANK_7, 2);
     H(CARD_RANK_9, 3);
     H(CARD_RANK_10, 0);
-    check(game_util_played_hand_contains_straight(), "Shortcut allows one gap of one rank");
+    check(game_util_played_hand_contains_straight(), "Shortcut allows a gap of one rank");
 
     hand_reset();
     g_shortcut = true;
@@ -502,7 +502,43 @@ static void test_straight(void) {
     H(CARD_RANK_8, 2);
     H(CARD_RANK_10, 3);
     H(CARD_RANK_JACK, 0);
-    check(!game_util_played_hand_contains_straight(), "Shortcut allows only ONE gap");
+    check(game_util_played_hand_contains_straight(), "Shortcut allows multiple one-rank gaps");
+
+    hand_reset();
+    g_shortcut = true;
+    H(CARD_RANK_2, 0);
+    H(CARD_RANK_4, 1);
+    H(CARD_RANK_6, 2);
+    H(CARD_RANK_8, 3);
+    H(CARD_RANK_10, 0);
+    check(game_util_played_hand_contains_straight(), "Shortcut allows alternating gaps (2-4-6-8-10)");
+
+    hand_reset();
+    g_shortcut = true;
+    H(CARD_RANK_2, 0);
+    H(CARD_RANK_4, 1);
+    H(CARD_RANK_7, 2);
+    H(CARD_RANK_8, 3);
+    H(CARD_RANK_10, 0);
+    check(!game_util_played_hand_contains_straight(), "Shortcut rejects a two-rank gap");
+
+    hand_reset();
+    g_shortcut = true;
+    H(CARD_RANK_ACE, 0);
+    H(CARD_RANK_2, 1);
+    H(CARD_RANK_4, 2);
+    H(CARD_RANK_5, 3);
+    H(CARD_RANK_7, 0);
+    check(game_util_played_hand_contains_straight(), "Shortcut allows an ace-low straight with gaps");
+
+    hand_reset();
+    g_shortcut = true;
+    H(CARD_RANK_ACE, 0);
+    H(CARD_RANK_3, 1);
+    H(CARD_RANK_5, 2);
+    H(CARD_RANK_7, 3);
+    H(CARD_RANK_9, 0);
+    check(game_util_played_hand_contains_straight(), "Shortcut allows A-3-5-7-9 low");
 }
 
 /* ═══ flush ═══════════════════════════════════════════════════════════════ */

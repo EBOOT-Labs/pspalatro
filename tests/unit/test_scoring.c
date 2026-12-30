@@ -200,9 +200,9 @@ int main(void)
     assert(hand == GAME_POKER_HAND_FLUSH_FIVE);
     printf("OK: Flush Five\n");
 
-    /* ── Shortcut joker: straight with one gap ────────────────── */
-    /* Shortcut allows exactly one gap of 1 rank (diff of 2).
-     * 3-4-5-6-8 has a gap between 6(5) and 8(7): diff=2, counts as 1 gap. */
+    /* ── Shortcut joker: straight with one-rank gaps ──────────── */
+    /* Each adjacent rank may skip one rank, independently:
+     * 3-4-5-6-8 has one gap; 5-6-8-10-J has two. */
     g_game_state.jokers.joker_count = 1;
     g_game_state.jokers.jokers[0].type = JOKER_TYPE_SHORTCUT;
     g_game_state.jokers.jokers[0].param1 = 1;
@@ -216,6 +216,36 @@ int main(void)
     hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
     assert(hand == GAME_POKER_HAND_STRAIGHT);
     printf("OK: Shortcut Straight\n");
+
+    cards[0] = C(CARD_RANK_5, CARD_SUIT_HEARTS);
+    cards[1] = C(CARD_RANK_6, CARD_SUIT_CLUBS);
+    cards[2] = C(CARD_RANK_8, CARD_SUIT_DIAMONDS);
+    cards[3] = C(CARD_RANK_10, CARD_SUIT_SPADES);
+    cards[4] = C(CARD_RANK_JACK, CARD_SUIT_HEARTS);
+    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
+    assert(hand == GAME_POKER_HAND_STRAIGHT);
+    printf("OK: Shortcut straight with multiple gaps\n");
+
+    cards[0] = C(CARD_RANK_2, CARD_SUIT_HEARTS);
+    cards[1] = C(CARD_RANK_4, CARD_SUIT_HEARTS);
+    cards[2] = C(CARD_RANK_6, CARD_SUIT_HEARTS);
+    cards[3] = C(CARD_RANK_8, CARD_SUIT_HEARTS);
+    cards[4] = C(CARD_RANK_10, CARD_SUIT_HEARTS);
+    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
+    assert(hand == GAME_POKER_HAND_STRAIGHT_FLUSH);
+    printf("OK: Shortcut Straight Flush\n");
+
+    cards[0] = C(CARD_RANK_ACE, CARD_SUIT_CLUBS);
+    cards[1] = C(CARD_RANK_2, CARD_SUIT_CLUBS);
+    cards[2] = C(CARD_RANK_4, CARD_SUIT_CLUBS);
+    cards[3] = C(CARD_RANK_5, CARD_SUIT_CLUBS);
+    cards[4] = C(CARD_RANK_7, CARD_SUIT_CLUBS);
+    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
+    assert(hand == GAME_POKER_HAND_STRAIGHT_FLUSH);
+    printf("OK: Shortcut ace-low gapped Straight Flush\n");
 
     /* Reset jokers */
     g_game_state.jokers.joker_count = 0;

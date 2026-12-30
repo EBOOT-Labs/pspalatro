@@ -114,6 +114,7 @@ bool game_util_are_cards_same_suit(struct Card *cards[], int card_count);
 bool game_util_are_2_cards_same_rank(struct Card *card1, struct Card *card2);
 bool game_util_are_cards_rank_consecutive(struct Card *card1, struct Card *card2);
 bool game_util_are_cards_rank_consecutive_shortcut(struct Card *card1, struct Card *card2);
+bool game_util_ranks_form_straight(struct Card *cards[], int card_count, bool shortcut);
 int game_util_get_random_poker_hand();
 void game_util_reset_round_card_targets();
 int game_util_get_hand_size();

@@ -43,21 +43,6 @@ static void keep_four_skipping(const struct CardIndex selected_cards[], int skip
             out[n++] = selected_cards[i].card;
 }
 
-static bool four_consecutive(struct Card *c[4], bool shortcut) {
-    int gaps = 0;
-    for (int i = 1; i < 4; i++) {
-        if (shortcut) {
-            if (!game_util_are_cards_rank_consecutive_shortcut(c[i - 1], c[i]))
-                return false;
-            if (abs(c[i]->rank - c[i - 1]->rank) == 2 && ++gaps > 1)
-                return false;
-        } else if (!game_util_are_cards_rank_consecutive(c[i - 1], c[i])) {
-            return false;
-        }
-    }
-    return true;
-}
-
 static void score_four_skipping(const struct CardIndex selected_cards[], int skip, int scoring_cards[],
                                 int *scoring_cards_count) {
     int n = 0;
@@ -96,34 +81,13 @@ static int detect_straight_flush(struct CardIndex selected_cards[], int card_cou
     bool has_four_fingers = game_util_has_joker_type(JOKER_TYPE_FOUR_FINGERS);
     bool has_shortcut = game_util_has_joker_type(JOKER_TYPE_SHORTCUT);
 
+    struct Card *ptrs[5];
+    for (int j = 0; j < card_count; j++) ptrs[j] = selected_cards[j].card;
+
     // Four Fingers: 4-card straight flush
     if (has_four_fingers && card_count == 4)
     {
-        bool skip = false;
-        int gaps = 0;
-        for (int i = 1; i < 4; i++)
-        {
-            if (has_shortcut)
-            {
-                if (!game_util_are_cards_rank_consecutive_shortcut(selected_cards[i].card, selected_cards[i-1].card))
-                { skip = true; break; }
-                if (abs(selected_cards[i].card->rank - selected_cards[i-1].card->rank) == 2)
-                { gaps++; if (gaps > 1) { skip = true; break; } }
-            }
-            else
-            {
-                if (!game_util_are_cards_rank_consecutive(selected_cards[i].card, selected_cards[i-1].card))
-                { skip = true; break; }
-            }
-        }
-        if (!skip && game_util_are_cards_same_suit(cards, 4)) {
-            score_all_four(selected_cards, scoring_cards, scoring_cards_count);
-            return GAME_POKER_HAND_STRAIGHT_FLUSH;
-        }
-        // Ace-low 4-card straight flush fallback
-        struct Card *ptrs[4];
-        for (int j = 0; j < 4; j++) ptrs[j] = selected_cards[j].card;
-        if (game_util_is_ace_low_straight_four(ptrs) && game_util_are_cards_same_suit(cards, 4)) {
+        if (game_util_ranks_form_straight(ptrs, 4, has_shortcut) && game_util_are_cards_same_suit(cards, 4)) {
             score_all_four(selected_cards, scoring_cards, scoring_cards_count);
             return GAME_POKER_HAND_STRAIGHT_FLUSH;
         }
@@ -131,29 +95,7 @@ static int detect_straight_flush(struct CardIndex selected_cards[], int card_cou
     }
 
     if (card_count != 5) return GAME_POKER_HAND_NONE;
-    bool skip = false;
-    int gaps = 0;
-    for (int i = 1; i < 5; i++)
-    {
-        if (has_shortcut)
-        {
-            if (!game_util_are_cards_rank_consecutive_shortcut(selected_cards[i].card, selected_cards[i-1].card))
-            { skip = true; break; }
-            if (abs(selected_cards[i].card->rank - selected_cards[i-1].card->rank) == 2)
-            { gaps++; if (gaps > 1) { skip = true; break; } }
-        }
-        else
-        {
-            if (!game_util_are_cards_rank_consecutive(selected_cards[i].card, selected_cards[i-1].card))
-            { skip = true; break; }
-        }
-    }
-    if (!skip && game_util_are_cards_same_suit(cards, 5))
-        return GAME_POKER_HAND_STRAIGHT_FLUSH;
-    // Ace-low straight flush fallback
-    struct Card *ptrs[5];
-    for (int j = 0; j < 5; j++) ptrs[j] = selected_cards[j].card;
-    if (game_util_is_ace_low_straight(ptrs, 5) && game_util_are_cards_same_suit(cards, 5))
+    if (game_util_ranks_form_straight(ptrs, 5, has_shortcut) && game_util_are_cards_same_suit(cards, 5))
         return GAME_POKER_HAND_STRAIGHT_FLUSH;
 
     // Four Fingers: four of the five can make the straight flush (#2712).
@@ -161,7 +103,7 @@ static int detect_straight_flush(struct CardIndex selected_cards[], int card_cou
         for (int drop = 0; drop < 5; drop++) {
             struct Card *c[4];
             keep_four_skipping(selected_cards, drop, c);
-            if (!four_consecutive(c, has_shortcut) && !game_util_is_ace_low_straight_four(c))
+            if (!game_util_ranks_form_straight(c, 4, has_shortcut))
                 continue;
             if (!game_util_are_cards_same_suit(c, 4))
                 continue;
@@ -257,34 +199,13 @@ static int detect_straight(struct CardIndex selected_cards[], int card_count, in
     bool has_four_fingers = game_util_has_joker_type(JOKER_TYPE_FOUR_FINGERS);
     bool has_shortcut = game_util_has_joker_type(JOKER_TYPE_SHORTCUT);
 
+    struct Card *ptrs[5];
+    for (int j = 0; j < card_count; j++) ptrs[j] = selected_cards[j].card;
+
     // Four Fingers: 4-card straight
     if (has_four_fingers && card_count == 4)
     {
-        bool skip = false;
-        int gaps = 0;
-        for (int i = 1; i < 4; i++)
-        {
-            if (has_shortcut)
-            {
-                if (!game_util_are_cards_rank_consecutive_shortcut(selected_cards[i].card, selected_cards[i-1].card))
-                { skip = true; break; }
-                if (abs(selected_cards[i].card->rank - selected_cards[i-1].card->rank) == 2)
-                { gaps++; if (gaps > 1) { skip = true; break; } }
-            }
-            else
-            {
-                if (!game_util_are_cards_rank_consecutive(selected_cards[i].card, selected_cards[i-1].card))
-                { skip = true; break; }
-            }
-        }
-        if (!skip) {
-            score_all_four(selected_cards, scoring_cards, scoring_cards_count);
-            return GAME_POKER_HAND_STRAIGHT;
-        }
-        // Ace-low 4-card straight fallback
-        struct Card *ptrs[4];
-        for (int j = 0; j < 4; j++) ptrs[j] = selected_cards[j].card;
-        if (game_util_is_ace_low_straight_four(ptrs)) {
+        if (game_util_ranks_form_straight(ptrs, 4, has_shortcut)) {
             score_all_four(selected_cards, scoring_cards, scoring_cards_count);
             return GAME_POKER_HAND_STRAIGHT;
         }
@@ -292,28 +213,7 @@ static int detect_straight(struct CardIndex selected_cards[], int card_count, in
     }
 
     if (card_count != 5) return GAME_POKER_HAND_NONE;
-    bool skip = false;
-    int gaps = 0;
-    for (int i = 1; i < 5; i++)
-    {
-        if (has_shortcut)
-        {
-            if (!game_util_are_cards_rank_consecutive_shortcut(selected_cards[i].card, selected_cards[i-1].card))
-            { skip = true; break; }
-            if (abs(selected_cards[i].card->rank - selected_cards[i-1].card->rank) == 2)
-            { gaps++; if (gaps > 1) { skip = true; break; } }
-        }
-        else
-        {
-            if (!game_util_are_cards_rank_consecutive(selected_cards[i].card, selected_cards[i-1].card))
-            { skip = true; break; }
-        }
-    }
-    if (!skip) return GAME_POKER_HAND_STRAIGHT;
-    // Ace-low straight fallback
-    struct Card *ptrs[5];
-    for (int j = 0; j < 5; j++) ptrs[j] = selected_cards[j].card;
-    if (game_util_is_ace_low_straight(ptrs, 5))
+    if (game_util_ranks_form_straight(ptrs, 5, has_shortcut))
         return GAME_POKER_HAND_STRAIGHT;
 
     // Four Fingers: four of the five make the straight; only those four score (#2712).
@@ -321,7 +221,7 @@ static int detect_straight(struct CardIndex selected_cards[], int card_count, in
         for (int drop = 0; drop < 5; drop++) {
             struct Card *c[4];
             keep_four_skipping(selected_cards, drop, c);
-            if (!four_consecutive(c, has_shortcut) && !game_util_is_ace_low_straight_four(c))
+            if (!game_util_ranks_form_straight(c, 4, has_shortcut))
                 continue;
             score_four_skipping(selected_cards, drop, scoring_cards, scoring_cards_count);
             return GAME_POKER_HAND_STRAIGHT;

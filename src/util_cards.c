@@ -229,19 +229,73 @@ bool game_util_are_cards_rank_consecutive_shortcut(struct Card *card1, struct Ca
     return diff == 1 || diff == 2;
 }
 
-static bool four_card_straight(struct Card *c[4], bool shortcut) {
-    int gaps = 0;
-    for (int i = 1; i < 4; i++) {
-        if (shortcut) {
-            if (!game_util_are_cards_rank_consecutive_shortcut(c[i - 1], c[i]))
-                return false;
-            if (abs(c[i]->rank - c[i - 1]->rank) == 2 && ++gaps > 1)
-                return false;
-        } else if (!game_util_are_cards_rank_consecutive(c[i - 1], c[i])) {
+// Sorted ranks walk. With ace_low, Ace sorts last but is re-read below 2 as a
+// virtual rank -1. Reference get_straight (functions/misc_functions.lua:573):
+// Shortcut allows any number of one-rank gaps, never two missing ranks in a
+// row. Example: 2-4-6-8-10 is a straight with Shortcut; 2-4-7-8-10 is not.
+static bool straight_ranks_walk(struct Card *cards[], int card_count, bool shortcut, bool ace_low) {
+    bool seen_ace = false;
+    bool have_prev = false;
+    int prev = 0;
+    for (int i = 0; i < card_count; i++) {
+        struct Card *card = cards[i];
+        if (card == NULL || card_is_stone(card))
             return false;
+        if (card->rank == CARD_RANK_ACE) {
+            if (!ace_low)
+                return false;
+            if (seen_ace)
+                return false; // duplicate Ace
+            seen_ace = true;
+            continue;
         }
+        int diff;
+        if (ace_low && !have_prev)
+            diff = card->rank - (-1); // virtual Ace-low
+        else if (have_prev)
+            diff = card->rank - prev;
+        else {
+            prev = card->rank;
+            have_prev = true;
+            continue;
+        }
+        if (diff < 1)
+            return false;
+        if (shortcut ? diff > 2 : diff != 1)
+            return false;
+        prev = card->rank;
+        have_prev = true;
     }
-    return true;
+    return ace_low ? seen_ace : true;
+}
+
+// True when the cards (in any order) form a straight: n=5 normally, n=4 with
+// Four Fingers. Shortcut permits a one-rank gap between any adjacent cards;
+// each gap is independent (the old code capped the total at one gap).
+bool game_util_ranks_form_straight(struct Card *cards[], int card_count, bool shortcut) {
+    if (card_count < 4 || card_count > 5)
+        return false;
+    struct Card *sorted[5];
+    for (int i = 0; i < card_count; i++) {
+        if (cards[i] == NULL || card_is_stone(cards[i]))
+            return false;
+        sorted[i] = cards[i];
+    }
+    qsort(sorted, (size_t)card_count, sizeof(struct Card *), game_util_sort_by_rank_func);
+    if (!shortcut) {
+        // Preserve the strict path (and its ace-low wrapper) exactly.
+        bool ok = true;
+        for (int i = 1; i < card_count; i++)
+            if (!game_util_are_cards_rank_consecutive(sorted[i - 1], sorted[i]))
+                ok = false;
+        if (ok)
+            return true;
+        return card_count == 5 ? game_util_is_ace_low_straight(sorted, 5)
+                               : game_util_is_ace_low_straight_four(sorted);
+    }
+    if (straight_ranks_walk(sorted, card_count, true, false))
+        return true;
+    return straight_ranks_walk(sorted, card_count, true, true);
 }
 
 bool game_util_played_hand_contains_straight(void) {
@@ -263,20 +317,7 @@ bool game_util_played_hand_contains_straight(void) {
             selected_cards[i] = g_game_state.played_hand.cards[i];
         }
         qsort((void*)selected_cards, 4, sizeof(struct Card *), game_util_sort_by_rank_func);
-        // A-2-3-4 is the one four-card straight the consecutive check cannot see:
-        // the Ace sorts last (#2697).
-        if (game_util_is_ace_low_straight_four(selected_cards))
-            return true;
-        for(int i = 1; i < 4; i++)
-        {
-            bool cons = shortcut ? game_util_are_cards_rank_consecutive_shortcut(selected_cards[i], selected_cards[i-1])
-                                 : game_util_are_cards_rank_consecutive(selected_cards[i], selected_cards[i-1]);
-            if (!cons)
-            {
-                return false;
-            }
-        }
-        return true;
+        return game_util_ranks_form_straight(selected_cards, 4, shortcut);
     }
 
     if (card_count != 5)
@@ -291,28 +332,8 @@ bool game_util_played_hand_contains_straight(void) {
 
     qsort((void*)selected_cards, 5, sizeof(struct Card *), game_util_sort_by_rank_func);
 
-    // The scorer detects A-2-3-4-5; the predicate must agree (#2697).
-    if (game_util_is_ace_low_straight(selected_cards, 5))
-        return true;
-
-    bool natural = true;
-    int gaps = 0;
-    for (int i = 1; i < 5; i++) {
-        if (shortcut) {
-            if (!game_util_are_cards_rank_consecutive_shortcut(selected_cards[i], selected_cards[i - 1])) {
-                natural = false;
-                break;
-            }
-            if (abs(selected_cards[i]->rank - selected_cards[i - 1]->rank) == 2 && ++gaps > 1) {
-                natural = false;
-                break;
-            }
-        } else if (!game_util_are_cards_rank_consecutive(selected_cards[i], selected_cards[i - 1])) {
-            natural = false;
-            break;
-        }
-    }
-    if (natural)
+    // The scorer and predicate share one rule (#2697).
+    if (game_util_ranks_form_straight(selected_cards, 5, shortcut))
         return true;
 
     // Four Fingers: four of the five make the straight (#2712).
@@ -323,7 +344,7 @@ bool game_util_played_hand_contains_straight(void) {
             for (int i = 0; i < 5; i++)
                 if (i != drop)
                     c[n++] = selected_cards[i];
-            if (four_card_straight(c, shortcut) || game_util_is_ace_low_straight_four(c))
+            if (game_util_ranks_form_straight(c, 4, shortcut))
                 return true;
         }
     }
