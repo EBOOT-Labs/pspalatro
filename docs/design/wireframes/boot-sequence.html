@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROPOSAL — Boot sequence: Balatro Joker in ASCII</title>
+<title>PROPOSAL — Boot sequence: giant ASCII Joker card</title>
 <style>
   :root{
     --gold:#ffd36b; --gold-bright:#ffe7a6; --cream:#fff4dc;
-    --red:#fe5f55; --red-dark:#b83a36; --orange:#ff9a2e; --blue:#3f9dff; --cyan:#8fd4ff;
+    --red:#fe5f55; --orange:#ff9a2e; --blue:#4aa3ff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0b0f10;color:#c8d2d0;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:22px 26px 48px}
@@ -23,58 +23,52 @@
          box-shadow:0 14px 40px #000b,0 0 0 5px #090c0d,0 0 0 6px #232c2c}
   .stage{position:absolute;left:0;top:0;width:480px;height:272px;transform:scale(2);transform-origin:top left;
          overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;
-         background:radial-gradient(62% 90% at 50% 42%, #1d4134 0%, #0e241c 46%, #060e0b 100%)}
+         background:radial-gradient(70% 95% at 38% 46%, #1d4134 0%, #0e241c 48%, #060e0b 100%)}
   .stage::before{content:"";position:absolute;inset:-25%;z-index:0;
     background:
-      conic-gradient(from 215deg at 52% 48%, rgba(255,255,255,.03), rgba(0,0,0,.16), rgba(255,255,255,.025), rgba(0,0,0,.14), rgba(255,255,255,.03)),
-      radial-gradient(38% 46% at 50% 38%, rgba(255,211,107,.12) 0%, rgba(255,211,107,0) 72%);
+      conic-gradient(from 215deg at 44% 50%, rgba(255,255,255,.03), rgba(0,0,0,.16), rgba(255,255,255,.025), rgba(0,0,0,.14), rgba(255,255,255,.03)),
+      radial-gradient(42% 52% at 36% 44%, rgba(255,211,107,.12) 0%, rgba(255,211,107,0) 72%);
     animation:bgdrift 14s linear infinite}
   @keyframes bgdrift{to{transform:rotate(360deg)}}
   .stage::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
-    background:radial-gradient(115% 105% at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%),
+    background:radial-gradient(115% 105% at 46% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%),
                repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, rgba(0,0,0,0) 1px 3px)}
 
-  /* Coloured ASCII Joker: 72 cols × 25 rows, revealed by a vertical scan cursor */
-  .ascii-wrap{position:absolute;left:0;top:8px;width:480px;height:172px;z-index:2;
-              display:flex;justify-content:center}
-  .ascii{font-size:7.7px;line-height:6.72px;font-weight:900;letter-spacing:1.1px;white-space:pre;
-         color:var(--cream);text-shadow:0 0 4px rgba(0,0,0,.8)}
-  .ascii .ch{opacity:0;transition:opacity .1s linear}
+  /* Giant ASCII Joker card: 64 cols × 42 rows, left two-thirds of the stage */
+  .ascii-wrap{position:absolute;left:16px;top:14px;width:268px;height:242px;z-index:2;overflow:visible}
+  .ascii{font-size:6.25px;line-height:5.65px;font-weight:900;letter-spacing:.15px;white-space:pre;
+         color:var(--cream);text-shadow:0 0 3px rgba(0,0,0,.9)}
+  .ascii .ch{opacity:0;transition:opacity .08s linear}
   .ascii .ch.on{opacity:1}
-  .c-cream{color:#fff6e8}
-  .c-gold{color:#ffd36b}
-  .c-gold-bright{color:#fff0b8;text-shadow:0 0 6px rgba(255,211,107,.55)}
+  .c-paper{color:#9b8256;opacity:.72}
+  .c-cream{color:#fff4dc}
+  .c-dim{color:#c5a86d}
   .c-red{color:#fe5f55}
-  .c-red-dark{color:#b03632}
-  .c-red-bright{color:#ff7a5e;text-shadow:0 0 6px rgba(255,90,60,.5)}
-  .c-orange{color:#ff9a2e}
-  .c-blue{color:#3f9dff}
-  .c-cyan{color:#8fd4ff}
-  .c-mouth{color:#7f1d2c}
-  .c-blush{color:#ff9c8a}
-  .ascii.done .c-gold-bright,.ascii.done .c-red-bright{animation:pulse 3.2s ease-in-out infinite alternate}
-  @keyframes pulse{from{text-shadow:0 0 4px rgba(255,211,107,.35)}to{text-shadow:0 0 9px rgba(255,211,107,.8)}}
+  .c-orange{color:#ffa43a}
+  .c-blue{color:#58adff}
+  .ascii.done .c-red,.ascii.done .c-orange,.ascii.done .c-blue{animation:glowpulse 3.2s ease-in-out infinite alternate}
+  @keyframes glowpulse{from{filter:brightness(.92)}to{filter:brightness(1.15)}}
 
-  .scan{position:absolute;z-index:3;top:8px;height:172px;width:2px;left:40px;
-        background:linear-gradient(180deg,rgba(255,211,107,0),rgba(255,224,122,.95) 20%,#fff4dc 50%,rgba(255,211,107,.95) 80%,rgba(255,211,107,0));
+  .scan{position:absolute;z-index:3;top:12px;height:246px;width:2px;left:20px;
+        background:linear-gradient(180deg,rgba(255,211,107,0),rgba(255,224,122,.95) 18%,#fff4dc 50%,rgba(255,211,107,.95) 82%,rgba(255,211,107,0));
         box-shadow:0 0 8px rgba(255,211,107,.8);opacity:0;pointer-events:none}
-  .scan::after{content:"";position:absolute;inset:-4px -10px;background:linear-gradient(90deg,rgba(255,211,107,0),rgba(255,211,107,.16),rgba(255,211,107,0));filter:blur(2px)}
+  .scan::after{content:"";position:absolute;inset:-4px -9px;background:linear-gradient(90deg,rgba(255,211,107,0),rgba(255,211,107,.16),rgba(255,211,107,0));filter:blur(2px)}
 
-  .brand{position:absolute;left:0;top:186px;width:480px;z-index:4;text-align:center;opacity:0;transform:translateY(7px)}
-  .brand .rule{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:4px}
+  .brand{position:absolute;left:296px;top:91px;width:168px;z-index:4;text-align:left;opacity:0;transform:translateX(8px)}
+  .brand .rule{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .brand .rule b{display:block;width:84px;height:1px;background:linear-gradient(90deg,rgba(255,211,107,.95),rgba(255,211,107,0))}
   .brand .rule i{display:block;width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
-  .brand .rule b{display:block;width:96px;height:1px;background:linear-gradient(90deg,rgba(255,211,107,0),rgba(255,211,107,.8))}
-  .brand .rule b:last-child{transform:scaleX(-1)}
-  .brand .port{font-size:7px;letter-spacing:.28em;color:#c9aa6b;text-transform:uppercase;margin-bottom:1px}
-  .brand .labs{font-size:19px;font-weight:900;letter-spacing:.1em;color:#ffd86a;
-               text-shadow:0 2px 0 rgba(75,45,5,.9),0 0 12px rgba(255,211,107,.25);line-height:1.02}
-  .brand .labs span{color:#fff4dc}
-  .brand .sub{margin-top:3px;font-size:5.5px;letter-spacing:.2em;color:#a7b7b1;text-transform:uppercase}
+  .brand .kicker{font-size:5.5px;letter-spacing:.22em;color:#c9aa6b;text-transform:uppercase;margin-bottom:9px}
+  .brand .port{font-size:7px;letter-spacing:.24em;color:#e7e2cf;text-transform:uppercase;margin-bottom:1px}
+  .brand .labs{font-size:19px;font-weight:900;letter-spacing:.06em;color:#ffd86a;line-height:1.02;
+               text-shadow:0 2px 0 rgba(75,45,5,.9),0 0 12px rgba(255,211,107,.25)}
+  .brand .labs span{display:block;color:#fff4dc;font-size:17px;letter-spacing:.14em}
+  .brand .sub{margin-top:9px;font-size:5.3px;letter-spacing:.17em;color:#a7b7b1;text-transform:uppercase}
 
-  .progress{position:absolute;z-index:5;left:44px;bottom:14px;width:392px;height:2px;background:rgba(255,255,255,.10);overflow:hidden}
+  .progress{position:absolute;z-index:5;left:16px;bottom:7px;width:448px;height:2px;background:rgba(255,255,255,.10);overflow:hidden}
   .progress i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);
     background:linear-gradient(90deg,#b98120,var(--gold),#fff0b8)}
-  .corner{position:absolute;z-index:5;right:18px;bottom:11px;font-size:5.5px;letter-spacing:.18em;color:#8fa39d;text-transform:uppercase;opacity:0}
+  .corner{position:absolute;z-index:5;right:16px;bottom:11px;font-size:5px;letter-spacing:.16em;color:#8fa39d;text-transform:uppercase;opacity:0}
 
   .notes{background:#111819;border:1px solid #263234;border-radius:6px;padding:14px 16px;font-size:11px;color:#a7b7b3;position:sticky;top:20px}
   .notes h2{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
@@ -87,32 +81,33 @@
 </style>
 </head>
 <body>
-<h1>Proposal — Boot sequence (Balatro Joker, ASCII colour art)</h1>
+<h1>Proposal — Boot sequence (giant ASCII Joker card)</h1>
 <div class="lead">
-  A second pass after the thin line-art version. This one follows the <b>Balatro Joker card</b>: white card face, three-horned
-  jester hat (red / orange / blue) with gold bells, a white oval face on the card with cut-out eyes and a red nose, and the blue
-  zigzag ruff underneath. It is still pure ASCII characters — <b>72 columns × 25 rows</b> — rendered in Balatro's own palette,
-  scanned in left → right, then <b>Port by EBOOT Labs</b> resolves below.
+  Third pass, after the Reddit Wheel of Fortune reference: a <b>dense 64 × 42 ASCII rendering of the actual Balatro Joker card</b> —
+  luminance-mapped through the <code>.:-=+*#%@</code> density ramp, with the source palette carried as colour classes
+  (red / orange / blue jester hat, white card field, blue ruff). It fills the left two-thirds of the stage while a gold scan
+  cursor prints it column by column; when the scan lands, <b>Port by EBOOT Labs</b> resolves on the right.
 </div>
 <div class="toolbar">
   <button id="replay" type="button">Replay</button>
-  <span>480×272 PSP stage at 2×. Animation runs once and holds the final frame.</span>
+  <span>480×272 PSP stage at 2×. Scan once, hold the final frame.</span>
 </div>
 
 <div class="wrap">
   <div>
     <div class="frame">
       <div class="stage" id="stage">
-        <div class="ascii-wrap"><pre class="ascii" id="ascii" aria-label="Coloured ASCII art of the Balatro Joker"></pre></div>
+        <div class="ascii-wrap"><pre class="ascii" id="ascii" aria-label="Dense ASCII art of the Balatro Joker card"></pre></div>
         <div class="scan" id="scan"></div>
         <div class="brand" id="brand">
-          <div class="rule"><b></b><i></i><b></b></div>
+          <div class="rule"><b></b><i></i></div>
+          <div class="kicker">PSPalatro</div>
           <div class="port">Port by</div>
-          <div class="labs">EBOOT <span>LABS</span></div>
-          <div class="sub">PSPalatro · on PSP</div>
+          <div class="labs">EBOOT<span>LABS</span></div>
+          <div class="sub">A Balatro PSP port</div>
         </div>
         <div class="progress"><i id="bar"></i></div>
-        <div class="corner" id="corner">built for the PSP</div>
+        <div class="corner" id="corner">for the PSP</div>
       </div>
     </div>
   </div>
@@ -120,97 +115,46 @@
   <aside class="notes">
     <h2>Reference notes</h2>
     <ul>
-      <li><b>Balatro Joker anatomy:</b> a white playing-card field; a jester hat with a red left horn, orange/gold central horn and blue right horn, each tipped with a gold bell; a gold hat band; a white oval face with dark eyes, red nose and a wide curved smile; a broad blue/cyan ruff collar under the chin.</li>
-      <li><b>Colour-coded characters:</b> hat horns use <code># %</code> red, <code>* +</code> orange/gold, <code>~ :</code> blue/cyan; gold <code>=</code> band and <code>@</code> bells; cream <code>O</code> face; red <code>X</code> nose; dark red <code>_ / \</code> smile; blue/cyan <code>/ \ ^ v</code> ruff with gold <code>*</code> tips.</li>
-      <li><b>Scan render:</b> a gold vertical cursor sweeps across the 72 columns; characters print behind it, then the face glints pulse gently on the held frame.</li>
-      <li><b>Brand resolve:</b> after the scan, the diamond rule and <code>Port by / EBOOT LABS</code> fade up beneath the art.</li>
-      <li><b>PSP build:</b> every cell is one bitmap-font glyph with a palette colour — no textures, no sprite sheet; the scan is a column-reveal loop on the boot framebuffer.</li>
+      <li><b>Real card source:</b> the Joker card art from <code>Jokers.png</code> supplies the density map and hue classes; it is re-expressed as ASCII cells, not drawn as an image.</li>
+      <li><b>Density ramp:</b> <code>.:-=+*#%@</code> maps darker / more saturated pixels to heavier glyphs; the white card field becomes a light paper stipple so the jester pops.</li>
+      <li><b>Colour classes:</b> red, orange and blue hue regions keep their Balatro colours (hat, bells, ruff), with neutral cream for the face and outlines.</li>
+      <li><b>Scan render:</b> a vertical gold cursor sweeps across the card columns; characters reveal in its wake.</li>
+      <li><b>Brand lockup:</b> the right third resolves <code>Port by / EBOOT LABS</code> as the scan completes.</li>
     </ul>
     <div class="timeline">
       <b>Timeline</b><br>
-      <span>0.0–2.3 s</span> coloured ASCII Joker scans in<br>
-      <span>2.3–3.0 s</span> “Port by EBOOT Labs” resolves<br>
-      <span>0.0–3.4 s</span> progress rail fills; final frame holds
+      <span>0.0–2.4 s</span> ASCII card scans in, left to right<br>
+      <span>2.4–3.0 s</span> right-side EBOOT Labs lockup resolves<br>
+      <span>0.0–3.3 s</span> progress rail fills; final frame holds
     </div>
   </aside>
 </div>
 
 <script>
-const ART = String.raw`
-          @                        @@@                        @
-         @@@                       *+*                       @@@
-         #%#                       +**                       ~:~
-          ###                      ***                      ~:~
-           #%##                   ***+*                   ~~:~
-            ###%#                 **+**                 ~~~:~
-             #%###%               *+***               :~~~:~
-             %###%###            *+***+*            ~:~~~:~~
-              ##%###%##          +***+**          ~~:~~~:~~
-               %###%###%#       +***+***+       ~~~:~~~:~~
-              ======================o======================
-              =====================<o>=====================
-                            OOOOOOOOOOOOOOOOO
-                         OOOOOOOOOOOOOOOOOOOOOOO
-                       OOOOOOOOOOOOOOOOOOOOOOOOOOO
-                      OOOOO o OOOOOOOOOOOOOO o OOOO
-                      OOOOO   OOOOOOOOOOOOOO   OOOO
-                      OOOOOOOOOOOOOXXXOOOOOOOOOOOOO
-                      OO,OOOOOOOOOOOXOOOOOOOOOOO,OO
-                        OOOOOOOOOOOOOOOOOOOOOOOOO
-                          OOO\_____________/OOO
-                               OOOOOOOOOOO
-              //\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\/
-              ^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^
-                *   *   *   *   *   *   *   *   *   *   *
-`.replace(/^\n/, '');
-
+const ROWS = ["   -:------------------------------------------------------:-   ", " -:    ..    .    ..    .    ..    .    ..    .    ..    .   :- ", " -   .   .  .   .   .  .   .   .  .   .   .  .   .   .  .   . - ", " - .   -+**=  .   .   .  .   .   .  .   .   .  .   .   .  .   - ", " -  ..   #*    ..    .    ..    .    ..    .    ..    .    .. - ", " -  .=*- #* .  .  .    .  .  .    .  .  .    .  .  .    .  .  - ", " -...:=+=+:  ...        ...     :-----        ...        ...  - ", " -.   -+=+-. .      . . .     -+**####*-  . . .      . . .    - ", " -   =%:  #+                -+*##****+**=:                    - ", " - . =#= -#=. .      . . . -*#*******   == . . .      . . .   - ", " -    :+=+:        ...    -**********+---...        ...       - ", " -   -+*- *+-   .::=====-=************+-=====::  .  .  .    . - ", " -.   +#+#=  .  =**#####****************#####**=   ..    .    - ", " -   .+#--#=.  =********************************=.   .  .   . - ", " - . -++=:++- =#****+******##########******+****#= .   .  .   - ", " -  .-+*--+=  +***+: =#***#**+====+**#***#=.:+***+    .    .. - ", " -  . +#=-- .==.-:*  =#***+- .    . -+***#=  *:-.==.    .  .  - ", " -... +#: =- :=--=- -#*****+=+-  -+=+*****#- -=--=:      ...  - ", " -.  -++==+- . :-   -*#+-==++==. ==++==:=#*-. .-:    . . .    - ", " -   -+*--+-         =+--  :: :  : ::   :+=         ==  ==-   - ", " - .  +#--+=. .     -* :+*+=---==---=+*+  +- . .    -#+-#+.   - ", " -    +#-+#-       ..-=--=##*++==++*##+:-=-.        =+--#+    - ", " -   -==. ==    .  .  .==:=*#+====+#*=.-=.  .    .  -+--*+- . - ", " -.    ..    .    .::-+++-::==****==  :+++=-: .    .-+==++-   - ", " -   .   .  .  :-++%###%*=::   .  . :-=++###*+=-:.  -= :#+  . - ", " - .   .   . :+#%%%*++==-=+*##+==-+#**=-===++#*#*+:. --=#+.   - ", " -  ..    . :*%%#++=====*#%%*++++=-+#%#*+++=--++#%*:=+--*+-.. - ", " -  .  .    =%%%%%#+===#%%#+*#%%%#*+=*%%#+=++*%%#*#-=+:=++-.  - ", " -...       -*%%%%%#=*#%%*#%%%%%%%%%#+*%%#*=#%%%%*-:=#--#+..  - ", " -.      . .-***#+-:-#%%%#%%%#=--=#%%%*%%%#-:-+###-  =#+#+    - ", " -          -+**=   -#%%%%%%#-    -#%%%%%%%-   =**--+* -*+-   - ", " - .      . . ::    :+#%%%*-    . . -*%%%#+: . .     :+=+:.   - ", " -      ...        .-####=    ...     =**##-        =#- =#=   - ", " -   .  .  .    .  . -++-  .  .  .    .-==- .    .  +# .:%= . - ", " -.    ..    .    ..    .    ..    .    ..    .    ..-+=+-    - ", " -   .   .  .   .   .  .   .   .  .   .   .  .   .   :+=+=: . - ", " - .   .   .  .   .   .  .   .   .  .   .   .  .   . *#.-*=   - ", " -  ..    .    ..    .    ..    .    ..    .    ..   *#    .. - ", " -  .  .    .  .  .    .  .  .    .  .  .    .  .  .=**+-  .  - ", " -...        ...        ...        ...        ...        ...  - ", " -:      . . .      . . .      . . .      . . .      . . .   :- ", "   -:------------------------------------------------------:-   "];
+const COLS = ["pppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddppp", "pddppppppppppppppppppppppppppppppppppppppppppppppppppppppppppddp", "pdppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppdp", "pdpppppddwwdppppppppppppppppppppppppppppppppppppppppppppppppppdp", "pdpppppppwwpppppppppppppppppppppppppppppppppppppppppppppppppppdp", "pdpppdwdpwwpppppppppppppppppppppppppppppppppppppppppppppppppppdp", "pdpppddddddpppppppppppppppppppppddddddppppppppppppppppppppppppdp", "pdppppdddddpppppppppppppppppppdoorrrrrodppppppppppppppppppppppdp", "pdpppdwdppwdppppppppppppppppddrrrrrrroowddppppppppppppppppppppdp", "pdpppdwdpdwdpppppppppppppppdorrrrrrrwpppddppppppppppppppppppppdp", "pdppppdddddpppppppppppppppdorrrrrrrroddddpppppppppppppppppppppdp", "pdpppddwdpwddppppddddddddborrrrrrrrrrobddddddddpppppppppppppppdp", "pdppppdwdwdpppppdooooooooorrrrrrrrrrrrooooooooodppppppppppppppdp", "pdppppdwddwdpppdooooooooorrrrrrrrrrrrrrooooooooodpppppppppppppdp", "pdpppddddddddpbooooooooorrrrrrrrrrrrrrrrooooooooobppppppppppppdp", "pdpppddwddddppbooobdpboorrrrrroooorrrrrroobpdbooobppppppppppppdp", "pdppppdwdddppddpodwppdrrrrooppppppppoorrrrdppwdopddpppppppppppdp", "pdppppdwdpddpddddddpdorrrooooooppoooooorrrodpddddddpppppppppppdp", "pdpppdddddddpppddpppdwrodooooooppoooooodorwdpppddpppppppppppppdp", "pdpppddwddddpppppppppdoddppddpdppdpddpppdodpppppppppddppdddpppdp", "pdppppdwddddppppppppdwpdrroodoooooodooroppddppppppppdwddwdppppdp", "pdppppdwddwdpppppppppddddorrroooooorrroddddpppppppppddddwdppppdp", "pdpppdddppddpppppppppppdddorroooooorropddpppppppppppddddwddpppdp", "pdpppppppppppppppppdddbbbdddoorrrrooppdbbbbddpppppppdddddddpppdp", "pdpppppppppppppddbbbbbbbbbddppppppppddbbbbbbbbbddpppddpdwdppppdp", "pdpppppppppppdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdppdddwdppppdp", "pdppppppppppdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddwddpppdp", "pdppppppppppdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbddddddddpppdp", "pdppppppppppdbbbbbbbdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddwddwdppppdp", "pdppppppppppdorbbbdddbbbbbbbbbddddbbbbbbbbbdddbbbwdppdwdwdppppdp", "pdppppppppppddoodpppdbbbbbbbbdppppdbbbbbbbbdpppdwwdddwpdwddpppdp", "pdppppppppppppddppppdbbbbbbdppppppppdbbbbbddpppppppppdddddppppdp", "pdppppppppppppppppppdwwbbdppppppppppppdwrrodppppppppdwdpdwdpppdp", "pdpppppppppppppppppppddddppppppppppppppddddpppppppppdwppdwdpppdp", "pdpppppppppppppppppppppppppppppppppppppppppppppppppppdddddppppdp", "pdpppppppppppppppppppppppppppppppppppppppppppppppppppddddddpppdp", "pdpppppppppppppppppppppppppppppppppppppppppppppppppppwwpdwdpppdp", "pdpppppppppppppppppppppppppppppppppppppppppppppppppppwwpppppppdp", "pdppppppppppppppppppppppppppppppppppppppppppppppppppdwwddpppppdp", "pdppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppdp", "pddppppppppppppppppppppppppppppppppppppppppppppppppppppppppppddp", "pppddddddddddddddddddddddddddddddddddddddddddddddddddddddddddppp"];
 const ascii = document.getElementById('ascii');
 const scan = document.getElementById('scan');
 const brand = document.getElementById('brand');
 const bar = document.getElementById('bar');
 const corner = document.getElementById('corner');
 const stage = document.getElementById('stage');
-
-const lines = ART.split('\n');
+const lines = ROWS;
 const cols = Math.max(...lines.map(l => l.length));
 const chars = [];
 
-function classFor(ch, y) {
-  if (y === 24 && ch === '*') return 'c-gold';
-  if (y === 20 && (ch === '\\' || ch === '/' || ch === '_')) return 'c-mouth';
-  if (y >= 22 && y <= 23) {
-    if (ch === '/' || ch === '\\') return 'c-blue';
-    if (ch === '^' || ch === 'v') return 'c-cyan';
-  }
-  switch (ch) {
-    case '@': return 'c-gold-bright';
-    case '#': return 'c-red';
-    case '%': return 'c-red-dark';
-    case '*': return 'c-orange';
-    case '+': return 'c-gold';
-    case '~': return 'c-blue';
-    case ':': return 'c-cyan';
-    case '=': return 'c-gold';
-    case '<': case '>': return 'c-gold';
-    case 'O': return 'c-cream';
-    case 'o': return 'c-gold-bright';
-    case 'X': return 'c-red-bright';
-    case ',': return 'c-blush';
-    default: return 'c-cream';
-  }
-}
-
-function esc(ch) {
-  return ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch;
-}
+const CODE_CLASS = { p: 'c-paper', r: 'c-red', o: 'c-orange', b: 'c-blue', w: 'c-cream', d: 'c-dim' };
+function esc(ch) { return ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch; }
 
 let html = '';
 for (let y = 0; y < lines.length; y++) {
   const line = lines[y];
+  const codes = COLS[y] || '';
   for (let x = 0; x < cols; x++) {
     const ch = line[x] || ' ';
     if (ch === ' ') { html += ' '; continue; }
-    const cls = classFor(ch, y);
+    const code = codes[x] || 'w';
+    const cls = CODE_CLASS[code] || 'c-cream';
     const idx = chars.length;
     html += `<span class="ch ${cls}" data-x="${x}" data-i="${idx}">${esc(ch)}</span>`;
     chars.push({ x, el: null, on: false });
@@ -222,18 +166,17 @@ const spans = ascii.querySelectorAll('.ch');
 spans.forEach((el, i) => { chars[i].el = el; });
 
 let raf = 0, start = 0, running = false;
-const SCAN_SECS = 2.3, BRAND_AT = 2.3, BRAND_SECS = 0.7, TOTAL_SECS = 3.4;
+const SCAN_SECS = 2.4, BRAND_AT = 2.35, BRAND_SECS = 0.7, TOTAL_SECS = 3.3;
 
 function reset() {
   chars.forEach(c => { c.on = false; c.el.classList.remove('on'); });
   ascii.classList.remove('done');
   brand.style.opacity = '0';
-  brand.style.transform = 'translateY(7px)';
+  brand.style.transform = 'translateX(8px)';
   bar.style.transform = 'scaleX(0)';
   corner.style.opacity = '0';
   scan.style.opacity = '0';
 }
-
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
@@ -244,12 +187,8 @@ function frame(now) {
   const ep = easeInOut(p);
   const revealCols = Math.floor(ep * (cols + 1));
   for (const c of chars) {
-    if (!c.on && c.x < revealCols) {
-      c.on = true;
-      c.el.classList.add('on');
-    }
+    if (!c.on && c.x < revealCols) { c.on = true; c.el.classList.add('on'); }
   }
-
   const box = ascii.getBoundingClientRect();
   const stageBox = stage.getBoundingClientRect();
   const scale = stageBox.width / 480;
@@ -265,19 +204,14 @@ function frame(now) {
     const bp = Math.min(1, (t - BRAND_AT) / BRAND_SECS);
     const eb = easeOutCubic(bp);
     brand.style.opacity = String(eb);
-    brand.style.transform = `translateY(${(7 * (1 - eb)).toFixed(2)}px)`;
+    brand.style.transform = `translateX(${(8 * (1 - eb)).toFixed(2)}px)`;
     if (bp >= 1) ascii.classList.add('done');
   }
-  if (t >= 3.0) corner.style.opacity = '1';
+  if (t >= 2.9) corner.style.opacity = '1';
 
-  if (t < TOTAL_SECS + 0.2) {
-    raf = requestAnimationFrame(frame);
-  } else {
-    running = false;
-    scan.style.opacity = '0';
-  }
+  if (t < TOTAL_SECS + 0.2) raf = requestAnimationFrame(frame);
+  else { running = false; scan.style.opacity = '0'; }
 }
-
 function play() {
   cancelAnimationFrame(raf);
   reset();
@@ -285,7 +219,6 @@ function play() {
   start = performance.now();
   raf = requestAnimationFrame(frame);
 }
-
 document.getElementById('replay').addEventListener('click', play);
 play();
 </script>
