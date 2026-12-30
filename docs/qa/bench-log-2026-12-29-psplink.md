@@ -536,6 +536,21 @@ current screen for the s14 scrshot (391,734 B, gitignored
 
 Human rows unchanged: R2/R3/R4/R7 PENDING-OWNER.
 
+## Session 15 (flapping link — partial, both attempts died)
+
+Device Dev061 enumerated but the bridge cycled Connected/waiting
+(marginal cable contact per the close-out diagnosis). Two attempts,
+both dead:
+
+- Attempt 1 (`clock`, `devstat`, `ls`, `scrshot`): commands echoed,
+  **no outputs at all**; no `screen-s15.tga` host-side. Device still
+  enumerated at session end.
+- Attempt 2 (`devstat`, `scrshot`): same — echoes only, no output, no
+  capture file. Link too marginal for even a two-command batch.
+
+Nothing captured this window; _9 discrepancy (session 14) unresolved.
+No further retries per window instructions. Human rows unchanged.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
