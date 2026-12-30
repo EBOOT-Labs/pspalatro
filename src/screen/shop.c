@@ -258,7 +258,7 @@ static void (*const g_shop_hint_dispatch[ITEM_TYPE_COUNT])(void *) = {
 void game_draw_shop_selected_single() {
     if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_SINGLES) {
         int idx = g_game_state.ui_anim.highlighted_item;
-        if (idx < 0 || idx >= g_game_state.shop.total_items)
+        if (idx < 0 || idx >= g_game_state.shop.total_items || idx >= MAX_ITEM_TYPES)
             return;
 
         // Unified: hint and buy button draw at the item's DrawObject position
@@ -281,7 +281,7 @@ void game_draw_shop_selected_single() {
 void game_draw_shop_selected_booster() {
     if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_BOOSTERS) {
         int idx = g_game_state.ui_anim.highlighted_item;
-        if (idx < 0 || idx >= g_game_state.shop.booster_count)
+        if (idx < 0 || idx >= g_game_state.shop.booster_count || idx >= MAX_BOOSTERS)
             return;
         if (!g_game_state.shop.boosters[idx].available)
             return;

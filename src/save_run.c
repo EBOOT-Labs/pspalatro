@@ -65,7 +65,7 @@ static void save_shop_item_pack(const struct Item *it, struct SaveShopItem *out)
     }
 }
 
-static bool save_shop_item_unpack(const struct SaveShopItem *in, struct Item *it) {
+static bool save_shop_item_unpack_inner(const struct SaveShopItem *in, struct Item *it) {
     memset(it, 0, sizeof(*it));
     it->available = in->available != 0;
     if (in->type >= ITEM_TYPE_COUNT)
@@ -126,6 +126,18 @@ static bool save_shop_item_unpack(const struct SaveShopItem *in, struct Item *it
     }
 }
 
+/* Sweep 4 batch 2: callers ignore the return value, and the inner
+ * unpack sets available/type before validating the subtype — a forged
+ * invalid item previously entered the shop available. Any failure
+ * zeroes the whole item so it can never be bought. */
+static bool save_shop_item_unpack(const struct SaveShopItem *in, struct Item *it) {
+    if (!save_shop_item_unpack_inner(in, it)) {
+        memset(it, 0, sizeof(*it));
+        return false;
+    }
+    return true;
+}
+
 bool game_save_run() {
     struct SaveData save;
     memset(&save, 0, sizeof(save));
@@ -165,9 +177,14 @@ bool game_save_run() {
     save.modifiers_eternal = g_game_state.modifiers.enable_eternals;
     save.modifiers_perishable = g_game_state.modifiers.enable_perishables;
     save.modifiers_rental = g_game_state.modifiers.enable_rentals;
-    save.joker_count = g_game_state.jokers.joker_count;
-    save.consumable_count = g_game_state.consumables.item_count;
-    save.card_count = g_game_state.all_cards.card_count;
+    /* Sweep 4 batch 2: clamp on WRITE mirroring the read side's MAX
+     * clamps. These counts size the payload and bound the copy loops
+     * below; an invariant breach (count > array) read out of bounds
+     * into the blob, and a negative count wrapped the size_t payload
+     * size. */
+    save.joker_count = CLAMP(g_game_state.jokers.joker_count, 0, MAX_JOKERS);
+    save.consumable_count = CLAMP(g_game_state.consumables.item_count, 0, MAX_CONSUMABLES);
+    save.card_count = CLAMP(g_game_state.all_cards.card_count, 0, MAX_CARDS);
     // v6: stats and rare hand unlocks
     save.cards_played = g_game_state.stats.cards_played;
     save.cards_discarded = g_game_state.stats.cards_discarded;

@@ -465,6 +465,70 @@ static void test_reroll_fields_clamped_on_load(void) {
     printf("  PASS: forged negative reroll fields clamp on load\n");
 }
 
+/* Sweep 4 batch 2 (write side): counts above MAX must clamp before the
+ * payload is sized/copied, mirroring the read side. Observable via the
+ * written file size: an unclamped count inflates the tail. */
+static long test_save_file_size(void) {
+    FILE *f = fopen("save.dat", "rb");
+    assert(f);
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fclose(f);
+    return sz;
+}
+
+static void test_save_write_counts_clamped(void) {
+    test_remove_save_files();
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    g_game_state.jokers.joker_count = MAX_JOKERS;
+    assert(game_save_run() == true);
+    long clamped_size = test_save_file_size();
+
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    g_game_state.jokers.joker_count = MAX_JOKERS + 5; /* live invariant breach */
+    assert(game_save_run() == true);
+    assert(test_save_file_size() == clamped_size);
+
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == true);
+    assert(g_game_state.jokers.joker_count == MAX_JOKERS);
+    test_remove_save_files();
+    printf("  PASS: save-write clamps joker_count to MAX_JOKERS before sizing payload\n");
+}
+
+/* Sweep 4 batch 2: a forged shop item failing unpack validation must
+ * not enter the shop as available (unpack set available/type before
+ * validating subtype). */
+static void test_forged_shop_item_not_available(void) {
+    test_remove_save_files();
+    struct SaveData s;
+    memset(&s, 0, sizeof(s));
+    s.magic = SAVE_MAGIC;
+    s.version = 22;
+    s.ante = 2;
+    s.run.ante = 2;
+    s.stage = GAME_STAGE_SHOP;
+    s.sub_stage = GAME_SUBSTAGE_SHOP_MAIN;
+    s.shop.items[0].available = 1;
+    s.shop.items[0].type = ITEM_TYPE_JOKER;
+    s.shop.items[0].subtype = JOKER_TYPE_COUNT + 3; /* invalid */
+    size_t full_size = save_struct_size(22);
+    uint8_t *buf = (uint8_t *)malloc(full_size + 1);
+    assert(buf);
+    memcpy(buf, &s, full_size);
+    buf[full_size] = test_xorsum(buf, full_size);
+    FILE *f = fopen("save.dat", "wb");
+    assert(f);
+    assert(fwrite(buf, 1, full_size + 1, f) == full_size + 1);
+    fclose(f);
+    free(buf);
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == true);
+    assert(g_game_state.shop.items[0].available == false);
+    test_remove_save_files();
+    printf("  PASS: forged invalid shop item loads unavailable\n");
+}
+
 static void test_run_checkpoint_round_trip(void) {
     test_remove_save_files();
     memset(&g_game_state, 0, sizeof(g_game_state));
@@ -1843,6 +1907,8 @@ int main(void)
     test_v19_save_ecto_minus_default();
     test_v20_save_boss_fields_migrate();
     test_reroll_fields_clamped_on_load();
+    test_save_write_counts_clamped();
+    test_forged_shop_item_not_available();
     test_run_checkpoint_round_trip();
     test_v12_save_migration();
     test_v2_profile_migration();

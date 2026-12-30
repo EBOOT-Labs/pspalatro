@@ -896,6 +896,14 @@ void game_input_update_deck_info_card(bool no_input) {
     if (no_input)
         return;
 
+    /* Sweep 4 batch 2: an empty focused row would wrap x to -1 and
+     * copy cards[y][-1]. Unreachable in normal flow today (zone entry
+     * requires a non-empty row — game_util get_first_deck_info_card +
+     * input_game entry guard — and counts are static during the view),
+     * but the deref must not depend on that proof. */
+    if (g_game_state.deck_info.card_count[g_game_state.deck_info.current_card_y] <= 0)
+        return;
+
     if (input_was_button_pressed(INPUT_BUTTON_LEFT)) {
         if (g_game_state.deck_info.current_card_x > 0) {
             g_game_state.deck_info.current_card_x--;

@@ -563,6 +563,21 @@ static void test_shop_pricing(void)
     g_game_state.shop.reroll_cost = 5;
     g_game_state.shop.rerolls = 0;
 
+    /* Sweep 4 batch 2: buy-entry bounds must clamp to the shelf ARRAY
+     * bounds, not only the live count — a corrupt live total_items
+     * beyond MAX_ITEM_TYPES let hi index past items[]. */
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    g_game_state.economy.wealth = 100;
+    g_game_state.shop.total_items = MAX_ITEM_TYPES + 10;
+    g_game_state.shop.booster_count = MAX_BOOSTERS + 10;
+    g_game_state.ui_anim.highlighted_item = MAX_ITEM_TYPES; /* == items[] length */
+    assert(game_shop_buy_highlighted_item(false) == false);
+    assert(g_game_state.economy.wealth == 100);
+    g_game_state.ui_anim.highlighted_item = MAX_BOOSTERS; /* == boosters[] length */
+    assert(game_buy_booster() == false);
+    assert(g_game_state.economy.wealth == 100);
+    printf("PASS: buy entries reject highlight beyond shelf array bounds\n");
+
     printf("PASS\n");
 }
 

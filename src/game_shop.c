@@ -7,7 +7,11 @@ bool game_buy_booster() {
     // ponytail: #642 — sold-out shop can leave highlight at -1; no-op instead of OOB read
     // #2886: the LIVE count, not the shelf's capacity — a shop's capacity outlives
     // the packs it was stocked with.
-    if (hi < 0 || hi >= g_game_state.shop.booster_count || !g_game_state.shop.boosters[hi].available)
+    /* Sweep 4 batch 2: clamp to the shelf ARRAY bound as well as the
+     * live count — a corrupt live booster_count must not index past
+     * boosters[]. */
+    if (hi < 0 || hi >= g_game_state.shop.booster_count || hi >= MAX_BOOSTERS ||
+        !g_game_state.shop.boosters[hi].available)
         return false;
     struct BoosterPack *booster = &(g_game_state.shop.boosters[hi].booster);
     int price = booster->couponed ? 0 : game_util_get_booster_price(booster);
@@ -26,7 +30,9 @@ bool game_shop_buy_highlighted_item(bool use_item) {
     int hi = g_game_state.ui_anim.highlighted_item;
     // ponytail: #642 — sold-out shop can leave highlight at -1; no-op (and don't
     // burn the Coupon tag on a buy that can't happen)
-    if (hi < 0 || hi >= g_game_state.shop.total_items || !g_game_state.shop.items[hi].available)
+    /* Sweep 4 batch 2: same array-bound clamp as game_buy_booster. */
+    if (hi < 0 || hi >= g_game_state.shop.total_items || hi >= MAX_ITEM_TYPES ||
+        !g_game_state.shop.items[hi].available)
         return false;
 
     struct Item *item = &g_game_state.shop.items[hi];
