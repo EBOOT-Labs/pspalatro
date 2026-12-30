@@ -161,3 +161,106 @@ flag relaxation is evidenced.
 - The #2667 hardware bisect table re-run with the relaxed flags (all rows survive, clean exit).
 - Minimal repro (slice 3) attached to the upstream report / issue before any flag is relaxed.
 - `make edit-gate` on the fix commit; landing/release gates judged on the final tree.
+
+## Slice 4 execution prep (2026-12-30, Worker B doc-only pass)
+
+Scope note: PR #16 (merged, slices 1–3) recorded above is the baseline; no additional
+site is convicted by this prep. An unrelated blank-legendary report was triaged
+elsewhere as correct code/UVs with the texture absent from the owner build (missing
+carray) — a build-asset gap, not a compiler miscompile; it neither implicates nor
+exonerates any candidate below and must not be used as a slice-4 pass/fail signal.
+
+### Environment prerequisites (cite, do not re-derive)
+
+- Console: PSP-3000-class, 6.61/ARK-4 as in the original bisect (`Makefile:406-417`).
+- PSPLink: matched **v4.0.1** host (`pspsh`/`usbhostfs_pc`) **and** stick plugin
+  `ms0:/seplugins/psplink/psplink.prx` — see
+  `docs/qa/bench-log-2026-12-29-psplink.md` Sessions 2–3 (v3.2.1 stick plugin vs
+  v4.0.1 host wedged the link and zeroed debug logs; matched v4.0.1 ran
+  `help`+`meminfo`+`modlist` in one session). Do not start a bisect on a skewed pair.
+- Toolchain: psp-gcc 15.2.0 (`pspdev/` tarball v20261203, `scripts/check-toolchain-env.sh` → ok);
+  `export PSPDEV=$PWD/pspdev` for scripts that need it.
+- Shipped flags to bisect *from*: `-march=allegrex -G0 -O3 -fno-tree-vectorize
+  -fno-tree-slp-vectorize` (`Makefile:425`). Test builds change **one** variable
+  from a known-dying baseline (`-Ofast`+no-vectorize for fast-math; `-O2` SLP-on
+  for SLP) — never bisect from the shipped flags alone, and never ship a relaxation
+  from a single surviving run.
+
+### Harness steps (exact)
+
+The `crash/2667-qa` harness is **not in this tree**: it is a probe worktree
+(scripted WARP BLINDS → CROSS with durable markers), per
+`docs/changes/CHG-2667-optimization-flags-poweroff.md` ("live in the
+`crash/2667-qa` worktree"). In-tree nearest equivalents (PPSSPP/host only, do
+not substitute for hardware): `tests/integration/qa_case.sh`,
+`tests/integration/qa_script.example.txt`,
+`tests/integration/save_states/qa_scripts/`. Slice-4 run procedure:
+
+1. Rebuild the candidate EBOOT with exactly one change (per-function attribute
+   or single global flag), record `make version`, flags, and SHA in the run log.
+2. Deploy to the stick; launch via the matched-PSPLink session; confirm
+   `help`+`meminfo`+`modlist` answer in one session (skew check, bench log Session 3).
+3. Drive the scripted WARP BLINDS → CROSS run; the durable markers / per-build
+   debug log (`ms0:/PSP/GAME/PSPalatro/debug_*.log`, fetched via PSPLink `fileio`
+   or USB storage) are the frame-progress evidence. `-Ofast` death was
+   ~frame 1063 at menu→blinds; `-O2` SLP death was ~frame 139, first INGAME update.
+4. Run ≥ the known death frame of the baseline (recommend 2× margin), then a
+   clean exit. A run that dies before baseline death frame = candidate still dying.
+5. Capture a golden frame at the transition (SELECT+SQUARE TGA →
+   `ms0:/PSP/GAME/PSPalatro/screen.tga`, retrieved via fileio) to prove the
+   dealing/INGAME frame actually rendered, not merely that the process lagged.
+6. If it dies: record last log line/frame, whether markers advanced past the
+   candidate's first execution, and any PSPLink exception/EPC text if the
+   session surfaces it (user mode usually gives none — power-off is the signal;
+   absence of EPC is expected, not a failed capture).
+
+### Per-function bisect order
+
+Fast-math arm (baseline `-Ofast -fno-tree-vectorize -fno-tree-slp-vectorize`, dies
+~f1063 menu→blinds; add `optimize("no-fast-math")` to one function at a time):
+
+| Rank | Function / site | Rationale |
+|---|---|---|
+| F1 | Dealing ceremony, `src/screen/menu.c:273-306` (loop body; `ease_out_cubic` at `:281`, def `src/ease.h:22`) | First executed at the death transition; constant divisions, `cosf`, float→int sinks are exactly what `-ffast-math` rewrites (reciprocal, flush/cmp folding). |
+| F2 | `graphics_draw_rotated_quad`, `src/graphics.c:1299-1362` (exact `angle == 0.0f` at `:1303`; `roundf` ×4 at `:1338-1341`) | Called 8×/frame during dealing; equality-on-float and `roundf` lowering are fast-math-sensitive (finite-math-only assumes no NaN, may fold the compare). |
+| F3 | `anim_update`, `src/anim_track.c:67` (called every frame `src/draw_core.c:1031`; `EASE_OUT_CUBIC` at `anim_track.c:88`); tracks armed at `src/game_state.c:932,994,1029,1067` | Runs always, but the stage-switch-armed tracks first execute meaningful easing at the transition. |
+| F4 | Logo/title ease sites `src/screen/menu.c:156,164` and `src/screen/blinds.c:33` | Same `ease_out_cubic`/`CLAMP` shape as F1; only if F1–F3 all pass individually (then culprit is shared inlined helper, test `ease_out_cubic` itself). |
+
+SLP arm (baseline `-O2` SLP-on, dies ~f139 first INGAME; add
+`optimize("no-tree-slp-vectorize")` to one function at a time; note
+`audio_update` SLP-off already saved `-O2` once, before being dropped because it
+did not save `-Ofast` — that is evidence for SLP, not for fast-math):
+
+| Rank | Function / site | Rationale |
+|---|---|---|
+| S1 | `audio_update` resample/mix, `src/audio.c:326-330,382-399` (`sample_t{short l,r}` `:200-202`) | Strongest prior evidence; paired short ops → `ins`+merged `sw`. Alignment-legal per slices 1–2, so a conviction = compiler bug (upstream-report trigger). |
+| S2 | `ui_create` bool-pair stores, `src/ui/ui.c:91` (`expand_w/expand_h`, offsets 88/89 `src/ui.h:50ff`) | Top unity SLP-report count; runs at UI build (menu), earlier than INGAME — if S2-off alone saves `-O2`, death frame will move, which localises it. |
+| S3 | `game_update_ingame_hand` paired writes, `src/screen/ingame.c:441-450` (`final_x/y`, `x/y`, `spring_vx/vy` into `DrawObject` `src/types.h:197-219`; springs `:432-433`) | Adjacent float pairs on pool `Card`s; first INGAME update is the `-O2` death point. |
+| S4 | Remaining unity top SLP sites: `src/dbg_mem.c:51`, `src/ui/ui_screen.c:104,111`, `src/game_state.c:624` | Lower counts / less plausible shapes; bisect only if S1–S3 exonerated one-by-one. |
+
+Method per candidate: cumulative-off is *not* the first pass — one function off
+per build, baseline otherwise. If every single-function build still dies, switch
+to cumulative-off (add functions in rank order) to find the smallest saving set,
+then remove members one at a time. If cumulative-all-off still dies, the trigger
+is not in the ranked set (or is in inlined code attributed to callers) — record
+that and stop; do not relax flags.
+
+### Capture / pass–fail per candidate
+
+Capture for every build (pass or fail): build id (`make version` + flags diff),
+last debug-log lines + last frame/marker, golden TGA at transition (pass only),
+PSPLink session transcript, and any exception/EPC text if present.
+
+- **PASS (candidate implicated / exonerated-as-sole-trigger):** baseline dies at
+  its known frame; this one-change build passes that frame by 2×, reaches clean
+  exit, and the golden frame shows the transition rendered. → Candidate is the
+  trigger (for fast-math: convict; then slice 3 minimal repro from this site).
+- **FAIL (candidate exonerated as sole trigger):** build still dies at/before
+  baseline death frame with markers not advancing past candidate's first run.
+  Record and move to next rank; do not retry same candidate with same attribute.
+- **INCONCLUSIVE:** link skew (bench-log Session 2 symptoms), zero-byte log,
+  device suspend, or death frame varies >±10% between repeats — fix environment
+  (matched v4.0.1, awake device) and rerun; never count as pass or fail.
+- Two consecutive PASS builds required before any flag relaxation is proposed,
+  and slice 5 (recovery + frame-time measurement) still applies.
+
