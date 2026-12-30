@@ -122,7 +122,7 @@
   <code>ease_background_colour_blind(G.STATES.&lt;PACK&gt;)</code> (<code>functions/common_events.lua:311</code>), which
   sets a pack-specific <code>colour_1 / colour_2 / colour_3</code> and <code>contrast</code> on the swirl shader
   (<code>resources/shaders/background.fs</code>), then <code>game.lua</code> adds a pack-specific particle layer:
-  Standard black+red, Arcana purple/gold sparkles, Spectral slow gold sparkles, Celestial stars + meteors, Buffoon quiet.
+  Standard black+red, Arcana purple/gold sparkles, Spectral slow gold sparkles, Celestial stars + meteors, Buffoon umber/amber with light gold dust.
   The canvases below run that shader maths live at 480×272-equivalent, under the real 53% pack dim.
 </div>
 <div class="toolbar">
@@ -140,14 +140,14 @@
     <li><b>Arcana</b> uses <code>PURPLE (#8867A5)</code> with a dark base, <code>contrast = 1.5</code>, plus purple/gold sparkles (<code>game.lua:3337</code>).</li>
     <li><b>Spectral</b> uses <code>Spectral (#4584FA)</code> with <code>contrast = 2</code>, plus slow white/gold sparkles at scale 0.1 (<code>game.lua:3388</code>).</li>
     <li><b>Celestial</b> uses <code>BLACK (#374244)</code>, <code>contrast = 3</code>, with long-lived stars (white / <code>#A7D6E0</code> / <code>#FDDCA0</code>) and rare white meteors (<code>game.lua:3524</code>).</li>
-    <li><b>Buffoon</b> uses <code>FILTER (#FF9A00)</code> against <code>BLACK</code>, <code>contrast = 2</code>, and has no particles (<code>game.lua:3494</code>).</li>
+    <li><b>Buffoon</b> uses <code>FILTER (#FF9A00)</code> against <code>BLACK</code>, <code>contrast = 2</code>, and has no particles (<code>game.lua:3494</code>). Run literally, the shader’s <code>L = FILTER × 1.3</code> clamps red to 255 everywhere and goes flat orange; the prototype therefore deepens the dark stops to umber/caramel, raises contrast to 4.5, and adds light gold dust so the swirl reads under the dim.</li>
   </ul>
   <table>
     <tr><th>pack</th><th>Lua state</th><th>background call</th><th>particles</th></tr>
     <tr><td>Standard</td><td><code>STANDARD_PACK</code></td><td><code>new=darken(BLACK,.2), special=RED, contrast=3</code></td><td>black + red, timer .015, scale .3, life 3, speed .2</td></tr>
     <tr><td>Arcana</td><td><code>TAROT_PACK</code></td><td><code>new=PURPLE, special=darken(BLACK,.2), contrast=1.5</code></td><td>white/purple/gold, timer .015, scale .2, life 1, speed 1.1</td></tr>
     <tr><td>Celestial</td><td><code>PLANET_PACK</code></td><td><code>new=BLACK, contrast=3</code></td><td>stars timer .07, scale .1, life 15, speed .1 + meteors timer 2, speed 4</td></tr>
-    <tr><td>Buffoon</td><td><code>BUFFOON_PACK</code></td><td><code>new=FILTER, special=BLACK, contrast=2</code></td><td>none</td></tr>
+    <tr><td>Buffoon</td><td><code>BUFFOON_PACK</code></td><td><code>new=FILTER, special=BLACK, contrast=2</code>; prototype: warm umber/caramel palette, contrast 4.5</td><td>source: none; prototype: sparse gold dust</td></tr>
     <tr><td>Spectral</td><td><code>SPECTRAL_PACK</code></td><td><code>new=Spectral, special=darken(BLACK,.2), contrast=2</code></td><td>white/gold, timer .015, scale .1, life 3, speed .2</td></tr>
   </table>
   <ul>
@@ -219,11 +219,18 @@ const PACKS = [
     ]
   },
   {
-    id:'buffoon', name:'Buffoon Pack', tag:'BUFFOON_PACK — amber/gold swirl, no particles',
+    id:'buffoon', name:'Buffoon Pack', tag:'BUFFOON_PACK — umber/bronze swirl with bright amber ribbons + light gold dust',
     prompt:'Buffoon Pack — Choose 1',
-    palette: backgroundPalette(C_FILTER, C_BLACK, 2),
+    /* Source Lua uses new=FILTER(#FF9A00), special=BLACK, contrast=2, no particles.
+       That washes to flat orange once the shader clamps L=FILTER*1.3. Prototype
+       deepens C/D to warm umber/caramel, raises contrast to 3 so the ribbons
+       survive the 53% pack dim, and adds sparse gold dust for the joker-pack beat. */
+    palette: { C: HEX('1A0F06'), L: HEX('FFC24A'), D: HEX('4A2206'), contrast: 4.5 },
     cardKind:'joker',
-    systems:[]
+    systems:[
+      { timer:0.05, scale:0.12, lifespan:4, speed:0.25, padding:-1, fill:true,
+        colours:[C_WHITE, lighten(C_GOLD, 0.25), HEX('FFD36B')], count:55 }
+    ]
   },
   {
     id:'spectral', name:'Spectral Pack', tag:'SPECTRAL_PACK — blue swirl + white/gold sparkles',
