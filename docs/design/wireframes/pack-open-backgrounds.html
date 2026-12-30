@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE — Pack opening backgrounds</title>
+<style>
+  :root{
+    --red:#d74f43; --gold:#ffd36b; --sidebar:#2c3536; --card-ink:#171b1b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0c1011;color:#cbd4d2;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:22px 26px 48px}
+  h1{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#93a3a0;font-weight:600;margin-bottom:4px}
+  .lead{max-width:1180px;color:#9fb0ac;margin-bottom:18px;font-size:11.5px}
+  .lead b{color:#e6efec;font-weight:600}
+  .lead code{color:#ffd36b}
+  .grid{display:grid;grid-template-columns:720px 720px;gap:26px;justify-content:start}
+  @media (max-width:1510px){.grid{grid-template-columns:720px}}
+  figure{margin:0 0 6px}
+  figcaption{color:#93a3a0;font-size:11px;margin-bottom:6px;min-height:34px}
+  figcaption b{color:#e8f0ed;font-weight:600;display:block;font-size:11.5px}
+  figcaption span{color:#839491}
+  .frame{position:relative;width:720px;height:408px;border-radius:6px;overflow:hidden;
+         box-shadow:0 10px 34px #000a,0 0 0 5px #090c0d,0 0 0 6px #222b2b}
+  .stage{position:absolute;left:0;top:0;width:480px;height:272px;transform:scale(1.5);transform-origin:top left;
+         font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;overflow:hidden}
+  .stage>*{position:absolute}
+
+  /* ── Raw background candidates (before the 0x88 pack-open dim) ───────── */
+  .bg{inset:0;overflow:hidden}
+  .bg::before,.bg::after{content:"";position:absolute;inset:-25%}
+  .confetti{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .confetti i{position:absolute;display:block;border-radius:1px;opacity:.55}
+
+  .bg-vortex{
+    background:
+      radial-gradient(34% 46% at 53% 47%, rgba(255,196,120,.88) 0%, rgba(255,96,60,.55) 27%, rgba(148,20,28,.20) 55%, rgba(0,0,0,0) 76%),
+      conic-gradient(from 22deg at 53% 47%, #0a0204 0deg, #59111a 42deg, #160407 86deg, #7b1d20 132deg, #090204 184deg,
+                     #4d0d15 226deg, #0b0204 272deg, #65131c 318deg, #0a0204 360deg);
+  }
+  .bg-vortex::before{
+    inset:-30%;border-radius:50%;
+    background:conic-gradient(from 110deg at 50% 50%, rgba(255,124,68,.30) 0deg, transparent 55deg, rgba(255,60,50,.24) 140deg,
+               transparent 225deg, rgba(255,205,130,.20) 310deg, transparent 360deg);
+    filter:blur(16px);transform:rotate(-12deg);
+  }
+  .bg-vortex::after{
+    inset:0;
+    background:
+      radial-gradient(60% 75% at 50% 45%, transparent 42%, rgba(0,0,0,.55) 100%),
+      repeating-radial-gradient(ellipse at 53% 47%, rgba(255,220,170,.05) 0 2px, transparent 2px 9px);
+  }
+
+  .bg-burgundy{
+    background:
+      radial-gradient(58% 78% at 52% 48%, rgba(210,106,112,.50) 0%, rgba(128,42,58,.30) 34%, rgba(38,12,20,0) 72%),
+      conic-gradient(from 200deg at 52% 48%, #571a27 0deg, #38101a 72deg, #240912 130deg, #4a1522 200deg, #2a0b14 270deg, #521623 330deg, #571a27 360deg);
+  }
+  .bg-burgundy::before{
+    inset:-20%;
+    background:
+      repeating-linear-gradient(118deg, rgba(255,214,190,.045) 0 2px, rgba(0,0,0,0) 2px 6px),
+      repeating-linear-gradient(28deg, rgba(0,0,0,.10) 0 3px, rgba(0,0,0,0) 3px 9px);
+    transform:rotate(4deg);
+  }
+  .bg-burgundy::after{
+    inset:0;
+    background:radial-gradient(55% 72% at 50% 47%, transparent 45%, rgba(8,2,4,.66) 100%);
+  }
+
+  .bg-violet{
+    background:
+      radial-gradient(55% 74% at 52% 48%, rgba(206,120,255,.50) 0%, rgba(104,74,210,.38) 34%, rgba(14,10,40,0) 72%),
+      conic-gradient(from 300deg at 52% 48%, #2c2168 0deg, #1d154b 66deg, #130c32 120deg, #33246e 185deg, #150d36 250deg, #452b82 315deg, #2c2168 360deg);
+  }
+  .bg-violet::before{
+    inset:-28%;border-radius:50%;
+    background:conic-gradient(from 40deg at 50% 50%, rgba(255,150,240,.18) 0deg, transparent 70deg, rgba(90,180,255,.18) 155deg,
+               transparent 235deg, rgba(255,210,130,.15) 310deg, transparent 360deg);
+    filter:blur(14px);
+  }
+  .bg-violet::after{
+    inset:0;
+    background:
+      radial-gradient(55% 74% at 50% 46%, transparent 42%, rgba(4,2,18,.68) 100%),
+      repeating-linear-gradient(62deg, rgba(255,232,255,.035) 0 2px, rgba(0,0,0,0) 2px 7px);
+  }
+
+  .bg-emerald{
+    background:
+      radial-gradient(52% 74% at 52% 46%, rgba(236,190,94,.42) 0%, rgba(86,166,126,.42) 30%, rgba(19,76,57,.24) 56%, rgba(4,20,15,0) 76%),
+      conic-gradient(from 150deg at 52% 48%, #255f4b 0deg, #143d31 74deg, #09241c 135deg, #2a6d56 200deg, #10362b 265deg, #1f5644 330deg, #255f4b 360deg);
+  }
+  .bg-emerald::before{
+    inset:-20%;
+    background:
+      repeating-linear-gradient(112deg, rgba(232,255,230,.045) 0 2px, rgba(0,0,0,0) 2px 6px),
+      repeating-linear-gradient(24deg, rgba(0,0,0,.10) 0 3px, rgba(0,0,0,0) 3px 9px);
+  }
+  .bg-emerald::after{
+    inset:0;
+    background:
+      radial-gradient(56% 74% at 50% 46%, transparent 42%, rgba(2,11,8,.70) 100%),
+      radial-gradient(18% 26% at 62% 30%, rgba(255,218,140,.16), transparent 100%);
+  }
+
+  /* 0x88 dim quad from ui_overlay_builder(), then sidebar + owned + content above it. */
+  .dim{inset:0;background:rgba(0,0,0,.5333);z-index:2}
+
+  .pack-ui{inset:0;z-index:3}
+  .sidebar{position:absolute;left:4px;top:0;width:100px;height:272px;background:linear-gradient(180deg,#30393a,#252d2e);
+           border-left:2px solid var(--red);border-right:2px solid var(--red);padding:5px 4px;display:flex;flex-direction:column;gap:3px}
+  .sb-title{height:40px;border:2px solid var(--red);border-radius:3px;background:#14191a;color:#ffbb55;display:flex;flex-direction:column;
+            align-items:center;justify-content:center;font-size:7px;letter-spacing:.1em;line-height:1.1}
+  .sb-title small{font-size:4.5px;color:#b6a071;letter-spacing:.04em}
+  .sb-stats{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .stat{background:#1a2123;border-radius:2px;padding:2px 3px;display:flex;flex-direction:column;line-height:1.05}
+  .stat span{color:#9aa6a4;font-size:4.5px;letter-spacing:.06em}
+  .stat b{color:#fff;font-size:8px;font-weight:800}
+  .stat.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;color:#ffbb55}
+  .stat.wide b{color:#ffbb55;font-size:9px}
+  .sb-btns{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .sb-btn{border-radius:2px;font-size:5px;text-align:center;padding:4px 0;color:#fff;line-height:1.15}
+
+  .owned{position:absolute;left:108px;top:4px;width:368px;height:70px;background:linear-gradient(180deg,#3e5356,#35474a);
+         border-radius:3px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(0,0,0,.35);
+         display:flex;gap:4px;padding:4px 5px}
+  .tray{border-radius:3px;background:rgba(0,0,0,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.045);
+        display:flex;align-items:center;gap:3px;padding:3px 4px;position:relative}
+  .tray.jokers{flex:5}.tray.cons{flex:2}
+  .tray .zone{position:absolute;left:4px;top:-2px;font-size:4px;letter-spacing:.08em;color:#8ca4a0}
+  .ocard{width:28px;height:52px;border-radius:3px;border:1px solid #1a1f21;display:flex;align-items:center;justify-content:center;
+         font-size:5px;text-align:center;line-height:1.1;color:#fff;position:relative;overflow:hidden;
+         box-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .ocard.j{background:linear-gradient(160deg,#8d6bc4 0%,#4c3d86 58%,#2f2857 100%)}
+  .ocard.j:nth-child(3){background:linear-gradient(160deg,#d37f4a 0%,#8f4828 60%,#512818 100%)}
+  .ocard.j:nth-child(4){background:linear-gradient(160deg,#4c9b7c 0%,#28644d 60%,#173a2f 100%)}
+  .ocard.j:nth-child(5){background:linear-gradient(160deg,#4f7fc4 0%,#294b82 60%,#172c52 100%)}
+  .ocard.c{width:26px;height:48px;background:linear-gradient(160deg,#c8b25c 0%,#806d2b 62%,#4a3f17 100%)}
+  .ocard.c + .ocard.c{background:linear-gradient(160deg,#5b9ac4 0%,#2a5b86 62%,#163a5b 100%)}
+
+  .prompt{position:absolute;left:44px;top:88px;width:436px;text-align:center;font-size:12px;font-weight:800;
+          letter-spacing:.04em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85);z-index:4}
+  .packrow{position:absolute;left:180px;top:112px;display:flex;gap:8px;z-index:4}
+  .pcard{width:49px;height:66px;border-radius:4px;position:relative;
+         background:linear-gradient(155deg,#fffdf2 0%,#f2e8cf 70%,#d9cdb1 100%);
+         border:1px solid #171b1b;box-shadow:0 3px 6px rgba(0,0,0,.55);color:#171b1b;overflow:hidden}
+  .pcard.focus{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,255,255,.16),0 4px 8px rgba(0,0,0,.65)}
+  .pcard .corner{position:absolute;left:4px;top:3px;font-size:11px;font-weight:900;line-height:1;text-align:center}
+  .pcard .corner small{display:block;font-size:9px;line-height:1}
+  .pcard.red{color:#c43131}
+  .pcard .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;padding-top:8px}
+  .pcard .pip.red{color:#c43131}
+  .pcard .label{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:4px;letter-spacing:.05em;color:#6c6352}
+  .pcard .pip.red{color:#c43131}
+  .skip{position:absolute;left:222px;top:204px;width:80px;height:20px;border-radius:3px;z-index:4;
+        background:rgba(31,37,39,.88);border:1px solid rgba(255,255,255,.18);color:#d8e2df;
+        display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:.04em}
+  .back{position:absolute;right:8px;bottom:6px;font-size:6px;color:#b6c2bf;text-shadow:0 1px 1px #000;z-index:4}
+  .select-pill{position:absolute;left:158px;top:183px;z-index:5;background:#d74f43;border-radius:3px;padding:2px 6px;
+               font-size:6px;font-weight:800;color:#fff;box-shadow:0 1px 3px #000a;letter-spacing:.04em}
+
+  .palette{display:flex;align-items:center;gap:6px;margin-top:7px;color:#7f918e;font-size:10px}
+  .palette span{letter-spacing:.08em;text-transform:uppercase;font-size:9px;color:#8ea09c;min-width:92px}
+  .palette i{display:block;width:32px;height:12px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .palette em{margin-left:auto;font-style:normal;color:#9fb0ac;font-size:10.5px}
+
+  .section-h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#ffd36b;margin:26px 0 12px}
+  .tints{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1466px}
+  .tint{border-radius:5px;overflow:hidden;background:#111819;border:1px solid #263234}
+  .tint .thumb{height:96px;position:relative;overflow:hidden}
+  .tint .thumb .swirl{position:absolute;inset:-30%;filter:blur(2px)}
+  .tint .meta{padding:7px 9px 8px;font-size:10.5px;color:#b9c8c4;display:flex;justify-content:space-between;gap:6px}
+  .tint .meta b{color:#eef5f2;font-weight:600}
+  .tint .meta span{color:#7f918e;font-size:9.5px}
+  .p-std{background:radial-gradient(56% 75% at 52% 46%, rgba(224,110,108,.55), rgba(110,26,40,.3) 42%, transparent 76%), conic-gradient(from 200deg at 52% 48%,#5e1826,#2f0b15,#4b1422,#210811,#5e1826)}
+  .p-arc{background:radial-gradient(56% 75% at 52% 46%, rgba(214,128,255,.50), rgba(95,65,190,.34) 42%, transparent 76%), conic-gradient(from 300deg at 52% 48%,#38256f,#1c123f,#472c86,#150d32,#38256f)}
+  .p-cel{background:radial-gradient(56% 75% at 52% 46%, rgba(116,206,255,.52), rgba(34,96,178,.34) 42%, transparent 76%), conic-gradient(from 80deg at 52% 48%,#1e517f,#0d2848,#225b95,#0b203d,#1e517f)}
+  .p-buf{background:radial-gradient(56% 75% at 52% 46%, rgba(255,206,112,.52), rgba(150,82,34,.34) 42%, transparent 76%), conic-gradient(from 120deg at 52% 48%,#784a20,#3b2111,#8a5424,#2e180b,#784a20)}
+  .p-spe{background:radial-gradient(56% 75% at 52% 46%, rgba(112,228,206,.46), rgba(44,86,136,.36) 42%, transparent 76%), conic-gradient(from 250deg at 52% 48%,#243e72,#12203e,#2e4f88,#0d1730,#243e72)}
+
+  .notes{max-width:1180px;margin-top:20px;padding:14px 16px;border:1px solid #263234;border-radius:6px;background:#101718;color:#a7b7b3;font-size:11px;line-height:1.65}
+  .notes b{color:#dfe9e6}
+  .notes code{color:#ffd36b}
+  .notes h2{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffd36b;margin-bottom:8px}
+  .notes ul{margin:8px 0 0 16px;display:grid;gap:5px}
+</style>
+</head>
+<body>
+<h1>Prototype — Pack opening backgrounds</h1>
+<div class="lead">
+  Shown in context with the real pack-open stack: full-screen background, the <code>0x88</code> dim quad, then sidebar, owned
+  row, “Standard Pack — Choose 1”, 3-card row and Skip drawn above it. The raw palette is repeated under each frame so the
+  colour survives the dim. <b>Prototype only — no code or assets changed yet.</b>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<h2 class="section-h">Optional extension — same felt system tinted per pack type</h2>
+<div class="tints">
+  <div class="tint"><div class="thumb"><div class="swirl p-std"></div></div><div class="meta"><b>Standard</b><span>crimson</span></div></div>
+  <div class="tint"><div class="thumb"><div class="swirl p-arc"></div></div><div class="meta"><b>Arcana</b><span>violet</span></div></div>
+  <div class="tint"><div class="thumb"><div class="swirl p-cel"></div></div><div class="meta"><b>Celestial</b><span>azure</span></div></div>
+  <div class="tint"><div class="thumb"><div class="swirl p-buf"></div></div><div class="meta"><b>Buffoon</b><span>amber</span></div></div>
+  <div class="tint"><div class="thumb"><div class="swirl p-spe"></div></div><div class="meta"><b>Spectral</b><span>indigo / teal</span></div></div>
+</div>
+
+<div class="notes">
+  <h2>Implementation read</h2>
+  <ul>
+    <li><b>Option A — Crimson Vortex.</b> Closest to the original screen spec (“red/black swirl + confetti”): needs a red/black animated field plus a confetti particle layer. Costs a new tune/draw branch on PSP.</li>
+    <li><b>Options B–D — Felt flow.</b> Same renderer as the in-game green felt and boss navy felt: one baked tile via <code>tools/gen_felt_texture.py --c1/--c2/--c3</code> + <code>draw_felt_flow()</code>. No new draw path; B is the current pack felt warmed up, C and D change the palette.</li>
+    <li><b>Per-pack tints.</b> If a felt option is chosen, each pack type can own a palette; the same generated tile path gives five textures with no changes to input or layout.</li>
+    <li><b>Dim reminder.</b> Every frame has the real 53% <code>0x88000000</code> backdrop on top of the raw background; anything too dark disappears behind it.</li>
+  </ul>
+</div>
+
+<script>
+const OPTIONS = [
+  {
+    cls:'bg-vortex', name:'Option A — Crimson Vortex',
+    desc:'Original-inspired red/black swirl with a hot ember core and drifting confetti. Most celebratory; separate from the felt family.',
+    palette:['#0b0204','#59111a','#a42126','#ffc078','#ff6a3c'], dim:'vortex (animated) + confetti',
+    confetti:['#ffd36b','#ff7a4d','#fff1dc','#ffb052']
+  },
+  {
+    cls:'bg-burgundy', name:'Option B — Warm Burgundy Felt',
+    desc:'Current pack felt warmed up: wine/burgundy flow with a rose centre and light gold dust. Stays in the proven felt renderer.',
+    palette:['#240912','#571a27','#8a2f3c','#d26a70','#ffd36b'], dim:'felt tile (generated) + light motes',
+    confetti:['#ffd36b','#ffcf8a','#ffe9c7']
+  },
+  {
+    cls:'bg-violet', name:'Option C — Arcane Violet',
+    desc:'Deep violet/indigo flow with a magenta-blue glow and gold stars. Reads as a booster opening, not another shop screen.',
+    palette:['#120c30','#2c2168','#5c44b0','#ce78ff','#ffe3a1'], dim:'felt tile (generated) + light motes',
+    confetti:['#ffe08a','#e2b6ff','#9bd7ff','#fff2cf']
+  },
+  {
+    cls:'bg-emerald', name:'Option D — Emerald & Gold',
+    desc:'Same family as the in-game green felt and boss navy, lifted with a gold spotlight and warm confetti. Most familiar; lowest visual risk.',
+    palette:['#09241c','#1b503f','#2f8065','#d0aa56','#ffe2a0'], dim:'felt tile (generated) + light motes',
+    confetti:['#ffd36b','#ffe8b5','#b7f0d4','#fff5df']
+  }
+];
+
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+}
+
+function confettiHTML(colors, seed, count) {
+  const rnd = seeded(seed);
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const x = (4 + rnd() * 92).toFixed(1), y = (4 + rnd() * 92).toFixed(1);
+    const size = (1.2 + rnd() * 2.4).toFixed(1);
+    const rot = Math.floor(rnd() * 180);
+    const round = rnd() > 0.55;
+    const col = colors[Math.floor(rnd() * colors.length)];
+    const op = (0.25 + rnd() * 0.45).toFixed(2);
+    out += `<i style="left:${x}%;top:${y}%;width:${size}px;height:${round ? size : (size * 2.2).toFixed(1)}px;background:${col};transform:rotate(${rot}deg);opacity:${op};border-radius:${round ? '50%' : '1px'}"></i>`;
+  }
+  return out;
+}
+
+const PACK_UI = `
+  <div class="dim"></div>
+  <div class="pack-ui">
+    <div class="sidebar">
+      <div class="sb-title">SHOP<small>Improve your run!</small></div>
+      <div class="sb-stats">
+        <div class="stat"><span>HANDS</span><b>4</b></div>
+        <div class="stat"><span>DISCARDS</span><b>4</b></div>
+        <div class="stat wide"><span>MONEY</span><b>$7</b></div>
+        <div class="stat"><span>ANTE</span><b>1/8</b></div>
+        <div class="stat"><span>ROUND</span><b>2</b></div>
+        <div class="stat"><span>JOKERS</span><b>3/5</b></div>
+        <div class="stat"><span>VOUCHERS</span><b>0/2</b></div>
+      </div>
+      <div class="sb-btns">
+        <div class="sb-btn" style="background:#d74f43">Run<br>Info</div>
+        <div class="sb-btn" style="background:#d99a2b">Options</div>
+      </div>
+    </div>
+    <div class="owned">
+      <div class="tray jokers">
+        <span class="zone">OWNED · JOKERS</span>
+        <div class="ocard j">JOKER</div>
+        <div class="ocard j">JOKER</div>
+        <div class="ocard j">JOKER</div>
+      </div>
+      <div class="tray cons">
+        <span class="zone">CONSUMABLES</span>
+        <div class="ocard c">TAROT</div>
+        <div class="ocard c">PLANET</div>
+      </div>
+    </div>
+    <div class="prompt">Standard Pack — Choose 1</div>
+    <div class="packrow">
+      <div class="pcard focus"><div class="corner">K<small>♠</small></div><div class="pip">♠</div><div class="label">STANDARD</div></div>
+      <div class="pcard red"><div class="corner">10<small>♥</small></div><div class="pip red">♥</div><div class="label">STANDARD</div></div>
+      <div class="pcard"><div class="corner">A<small>♣</small></div><div class="pip">♣</div><div class="label">STANDARD</div></div>
+    </div>
+    <div class="select-pill">Select</div>
+    <div class="skip">Skip</div>
+    <div class="back">Triangle: Back</div>
+  </div>`;
+
+const grid = document.getElementById('grid');
+grid.innerHTML = OPTIONS.map((o, idx) => `
+  <figure>
+    <figcaption><b>${o.name}</b><span>${o.desc}</span></figcaption>
+    <div class="frame">
+      <div class="stage">
+        <div class="bg ${o.cls}"><div class="confetti">${confettiHTML(o.confetti, 17 + idx * 31, 42)}</div></div>
+        ${PACK_UI}
+      </div>
+    </div>
+    <div class="palette">
+      <span>Raw palette</span>
+      ${o.palette.map(c => `<i style="background:${c}"></i>`).join('')}
+      <em>${o.dim}</em>
+    </div>
+  </figure>
+`).join('');
+</script>
+</body>
+</html>

@@ -2,15 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROPOSAL — Round rewards panel</title>
+<title>PROPOSAL v2 — Round rewards panel</title>
 <style>
   :root{
-    /* Palette read from src/colors.h / the shipped felt + panel surfaces. */
     --felt-1:#3f6350; --felt-2:#2b463a; --felt-3:#17261f;
     --frame:#304050; --overlay-1:#182728; --overlay-2:#0d1819;
-    --red:#d74f43; --gold:#ffd36b; --gold-bright:#ffe39a; --gold-deep:#d99a2b;
-    --ink:#2a1c05; --cream:#fff4dc; --muted:#a4b1ad; --sidebar:#2c3536;
-    --tray:#3a4e51; --card:#424e54;
+    --red:#d74f43; --gold:#ffd36b; --gold-deep:#d99a2b;
+    --cream:#fff6e2; --tray:#3a4e51; --sidebar:#2c3536;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0c1011;color:#cbd4d2;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:22px 26px 48px}
@@ -19,8 +17,8 @@
   .lead b{color:#e6efec;font-weight:600}
   .lead code{color:#ffd36b}
   .status{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid #806533;border-radius:3px;color:#ffd36b;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-  .grid{display:grid;grid-template-columns:960px 280px;gap:24px;align-items:start;max-width:1280px}
-  @media (max-width:1320px){.grid{grid-template-columns:960px}}
+  .grid{display:grid;grid-template-columns:960px 300px;gap:24px;align-items:start;max-width:1320px}
+  @media (max-width:1360px){.grid{grid-template-columns:960px}}
   figure{margin:0 0 24px}
   figcaption{color:#93a3a0;font-size:11px;margin-bottom:6px}
   figcaption b{color:#e4ece9;font-weight:600;display:block;font-size:11.5px}
@@ -29,19 +27,18 @@
          box-shadow:0 14px 40px #000b,0 0 0 5px #090c0d,0 0 0 6px #222b2b}
   .stage{position:absolute;left:0;top:0;width:480px;height:272px;transform:scale(2);transform-origin:top left;
          font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;overflow:hidden}
-  /* Felt backdrop: green field with the slow, off-centre swirl of the in-run screens. */
-  .stage::before{content:"";position:absolute;inset:-20%;
+  /* Felt backdrop, matching the green flow in play. */
+  .stage::before{content:"";position:absolute;inset:-20%;z-index:0;
     background:
       radial-gradient(58% 74% at 44% 46%, rgba(122,186,150,.42) 0%, rgba(72,122,98,.20) 42%, rgba(0,0,0,0) 70%),
       conic-gradient(from 210deg at 42% 55%, rgba(255,255,255,.045), rgba(0,0,0,.12), rgba(255,255,255,.04), rgba(0,0,0,.10), rgba(255,255,255,.045)),
-      linear-gradient(140deg, var(--felt-1) 0%, var(--felt-2) 48%, var(--felt-3) 100%);
-    filter:saturate(1.05);z-index:0}
+      linear-gradient(140deg, var(--felt-1) 0%, var(--felt-2) 48%, var(--felt-3) 100%)}
   .stage::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
     background:radial-gradient(120% 105% at 50% 45%, rgba(0,0,0,0) 54%, rgba(0,0,0,.42) 100%),
                repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, rgba(0,0,0,0) 1px 3px)}
   .stage>*{z-index:1}
 
-  /* Permanent regions (sidebar 4,0 100×272; owned 108,4 368×70; deck 420,82 56×190). */
+  /* Permanent regions: sidebar 4,0 100x272; owned 108,4 368x70; deck 420,82 56x190. */
   .sidebar{position:absolute;left:4px;top:0;width:100px;height:272px;background:linear-gradient(180deg,#30393a,#252d2e);
            border-left:2px solid var(--red);border-right:2px solid var(--red);padding:5px 4px;display:flex;flex-direction:column;gap:3px}
   .sb-title{height:40px;border:2px solid var(--red);border-radius:3px;background:#14191a;color:#ffbb55;display:flex;flex-direction:column;
@@ -67,9 +64,9 @@
          font-size:5px;text-align:center;line-height:1.1;color:#fff;position:relative;overflow:hidden;
          box-shadow:0 2px 3px rgba(0,0,0,.35)}
   .ocard.j{background:linear-gradient(160deg,#8d6bc4 0%,#4c3d86 58%,#2f2857 100%)}
-  .ocard.j:nth-child(2){background:linear-gradient(160deg,#d37f4a 0%,#8f4828 60%,#512818 100%)}
-  .ocard.j:nth-child(3){background:linear-gradient(160deg,#4c9b7c 0%,#28644d 60%,#173a2f 100%)}
-  .ocard.j:nth-child(4){background:linear-gradient(160deg,#4f7fc4 0%,#294b82 60%,#172c52 100%)}
+  .ocard.j:nth-child(3){background:linear-gradient(160deg,#d37f4a 0%,#8f4828 60%,#512818 100%)}
+  .ocard.j:nth-child(4){background:linear-gradient(160deg,#4c9b7c 0%,#28644d 60%,#173a2f 100%)}
+  .ocard.j:nth-child(5){background:linear-gradient(160deg,#4f7fc4 0%,#294b82 60%,#172c52 100%)}
   .ocard.c{width:26px;height:48px;background:linear-gradient(160deg,#c8b25c 0%,#806d2b 62%,#4a3f17 100%)}
   .ocard.c + .ocard.c{background:linear-gradient(160deg,#5b9ac4 0%,#2a5b86 62%,#163a5b 100%)}
 
@@ -79,60 +76,72 @@
         linear-gradient(155deg,#405b5f,#243639);box-shadow:2px 2px 0 #182629,4px 4px 0 #101c1e;color:#9db4b1;
         display:flex;align-items:center;justify-content:center;font-size:5px;letter-spacing:.1em}
 
-  /* Panel frame 32: 112,82 300×190, red ring, dark frame. Overlay 59 sits inset 2 px. */
+  /* Panel frame 32: 112,82 300x190, red ring. Overlay 59 inset 2 px. */
   .panel-frame{position:absolute;left:112px;top:82px;width:300px;height:190px;background:var(--frame);
                border:2px solid var(--red);border-bottom:none;border-radius:4px 4px 0 0;
                box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)}
   .rewards{position:absolute;left:114px;top:84px;width:296px;height:186px;border-radius:3px 3px 2px 2px;
            background:
-             radial-gradient(120% 80% at 50% 0%, rgba(255,211,107,.075) 0%, rgba(255,211,107,0) 48%),
+             radial-gradient(120% 80% at 50% 0%, rgba(255,211,107,.08) 0%, rgba(255,211,107,0) 48%),
              linear-gradient(180deg,var(--overlay-1) 0%,var(--overlay-2) 100%);
            box-shadow:inset 0 0 0 1px rgba(255,255,255,.055),inset 0 0 26px rgba(0,0,0,.42);
-           padding:5px 8px 5px;display:flex;flex-direction:column}
+           padding:6px 8px 6px;display:flex;flex-direction:column}
 
-  .rew-head{display:flex;align-items:center;justify-content:space-between;height:16px;flex:0 0 16px}
-  .rew-title{font-size:6.5px;font-weight:700;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;
-             display:flex;align-items:center;gap:4px}
+  .rew-head{display:flex;align-items:center;justify-content:space-between;height:14px;flex:0 0 14px}
+  .rew-title{font-size:8px;font-weight:800;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;
+             display:flex;align-items:center;gap:5px;line-height:1}
   .rew-title::before{content:"";width:4px;height:4px;background:var(--gold);transform:rotate(45deg);
-                     box-shadow:0 0 4px rgba(255,211,107,.6)}
-  .rew-chip{font-size:5px;letter-spacing:.1em;color:#a9b7b3;border:1px solid rgba(169,183,179,.32);
-            border-radius:8px;padding:1.5px 5px 1.5px 5.5px;background:rgba(255,255,255,.025)}
-  .rew-rule{flex:0 0 1px;height:1px;margin:1px 0 0;background:linear-gradient(90deg,rgba(255,211,107,.8),rgba(255,211,107,.22) 62%,rgba(255,211,107,0))}
+                     box-shadow:0 0 4px rgba(255,211,107,.55)}
+  .rew-chip{font-size:6px;letter-spacing:.08em;color:#b7c4c0;border:1px solid rgba(183,196,192,.32);
+            border-radius:9px;padding:1.5px 5px;background:rgba(255,255,255,.03);line-height:1.1}
+  .rew-rule{flex:0 0 1px;height:1px;margin:2px 0 0;background:linear-gradient(90deg,rgba(255,211,107,.85),rgba(255,211,107,.25) 66%,rgba(255,211,107,0))}
 
-  .rew-rows{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:3px;min-height:0}
-  .rrow{display:flex;align-items:center;height:12px;font-size:6.5px;line-height:1;letter-spacing:.02em}
-  .rrow .bullet{width:3px;height:3px;transform:rotate(45deg);margin:0 5px 0 1px;flex:0 0 3px;border-radius:.5px}
+  .rew-body{flex:1;display:flex;min-height:0;padding-top:2px}
+  .rew-list{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding-right:2px}
+  .rrow{display:flex;align-items:center;height:14px;font-size:8px;line-height:1;letter-spacing:.01em}
+  .rrow .bullet{width:4px;height:4px;transform:rotate(45deg);margin:0 6px 0 1px;flex:0 0 4px;border-radius:.5px}
   .rrow .label{color:var(--cream);white-space:nowrap}
-  .rrow .leader{flex:1;margin:0 4px;border-bottom:1px dotted rgba(255,232,180,.22);transform:translateY(2px)}
-  .rrow .value{color:var(--gold);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .rrow .hint{color:#7f908c;font-size:5px;margin-left:4px;letter-spacing:.02em}
+  .rrow .leader{flex:1;margin:0 5px;border-bottom:1px dotted rgba(255,232,180,.22);transform:translateY(2px)}
+  .rrow .value{color:var(--gold);font-weight:800;font-size:8.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .rrow.blind .bullet{background:#ff6b5e}
   .rrow.hands .bullet{background:#7fe0a8}
   .rrow.discards .bullet{background:#7fd4ff}
   .rrow.interest .bullet{background:#ffd36b}
   .rrow.jokers .bullet{background:#d8a0ff}
-  .jrow{display:flex;align-items:center;height:8px;padding-left:10px;font-size:5.5px;line-height:1;color:#ffb96a}
-  .jrow .branch{width:5px;height:6px;border-left:1px solid rgba(255,185,106,.45);border-bottom:1px solid rgba(255,185,106,.45);
-                margin:0 4px 2px 2px;border-bottom-left-radius:2px}
+  .jrow{display:flex;align-items:center;height:9px;padding-left:12px;font-size:7px;line-height:1;color:#ffc47a}
+  .jrow .branch{width:5px;height:7px;border-left:1px solid rgba(255,196,122,.48);border-bottom:1px solid rgba(255,196,122,.48);
+                margin:0 4px 2px 1px;border-bottom-left-radius:2px}
   .jrow .label{white-space:nowrap}
-  .jrow .leader{flex:1;margin:0 4px;border-bottom:1px dotted rgba(255,185,106,.18);transform:translateY(2px)}
-  .jrow .value{color:#ffcf7a;font-weight:700;font-variant-numeric:tabular-nums}
+  .jrow .leader{flex:1;margin:0 5px;border-bottom:1px dotted rgba(255,196,122,.18);transform:translateY(2px)}
+  .jrow .value{color:#ffd08a;font-weight:700;font-variant-numeric:tabular-nums}
 
-  .rew-total{flex:0 0 24px;height:24px;margin-top:2px;border:1px solid rgba(255,204,85,.52);border-radius:2px;
-             background:linear-gradient(90deg,rgba(255,204,85,.15) 0%,rgba(255,204,85,.055) 58%,rgba(255,204,85,.11) 100%);
-             box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.25);
-             display:flex;align-items:center;justify-content:space-between;padding:0 8px}
-  .rew-total .tl{font-size:6px;font-weight:700;letter-spacing:.2em;color:#d9b56a}
-  .rew-total .tv{font-size:12px;font-weight:800;letter-spacing:.02em;color:#ffd45c;text-shadow:0 1px 0 #5a3c0d}
-  .rew-foot{flex:0 0 21px;height:21px;margin-top:3px;display:flex;align-items:center;justify-content:center}
-  .continue{width:124px;height:21px;border-radius:3px;border:1px solid #ffe7a6;
+  /* Coin medallion: the round's earnings read like the money counter's gold coin. */
+  .rew-medal{flex:0 0 94px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+             border-left:1px solid rgba(255,211,107,.16);margin-left:2px;padding-left:4px}
+  .coin{position:relative;width:48px;height:48px;border-radius:50%;flex:0 0 48px;
+        background:radial-gradient(circle at 34% 27%, #fff3a8 0%, #ffdc63 24%, #f0b334 54%, #b87717 82%, #7c4c0d 100%);
+        border:2px solid #ffe98a;
+        box-shadow:inset 0 0 0 3px #d7941d,inset 0 0 0 4px rgba(255,244,180,.55),
+                   inset 0 -3px 5px rgba(92,52,7,.45),0 2px 4px rgba(0,0,0,.48)}
+  .coin::before{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed rgba(116,68,10,.55)}
+  .coin::after{content:"";position:absolute;left:8px;top:5px;width:16px;height:9px;border-radius:50%;
+               background:rgba(255,255,255,.42);transform:rotate(-26deg)}
+  .coin span{position:relative;z-index:1;font-size:26px;line-height:1;font-weight:900;color:#87520c;
+             text-shadow:0 1px 0 rgba(255,246,188,.8),0 -1px 0 rgba(76,42,4,.55)}
+  .coin-amount{margin-top:3px;font-size:15px;line-height:1;font-weight:900;color:#ffe07a;
+               text-shadow:0 1px 0 #5c3909,0 0 6px rgba(255,211,107,.28);font-variant-numeric:tabular-nums}
+  .coin-caption{margin-top:2px;font-size:5.5px;line-height:1.15;letter-spacing:.1em;color:#c9aa6b;
+                text-transform:uppercase;text-align:center;white-space:nowrap}
+
+  .rew-foot{flex:0 0 24px;height:24px;margin-top:2px;display:flex;align-items:center;justify-content:center}
+  .continue{width:156px;height:24px;border-radius:3px;border:1px solid #ffe7a6;
             background:linear-gradient(180deg,#f7d06b 0%,#eab548 48%,#cf9227 100%);
             box-shadow:0 1px 0 rgba(255,255,255,.42) inset,0 0 0 1px rgba(48,29,3,.55),0 2px 4px rgba(0,0,0,.38);
-            color:#291b04;font-size:7px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;
+            color:#291b04;font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
             display:flex;align-items:center;justify-content:center;gap:5px}
-  .continue::after{content:"";width:0;height:0;border-top:2.5px solid transparent;border-bottom:2.5px solid transparent;border-left:3.5px solid #4a3109}
+  .continue::after{content:"";width:0;height:0;border-top:3px solid transparent;border-bottom:3px solid transparent;border-left:4px solid #4a3109}
 
-  /* Side notes (outside the 480×272 frame). */
+  /* Side notes (outside the 480x272 frame). */
   .notes{background:#111819;border:1px solid #263234;border-radius:6px;padding:14px 16px;font-size:11px;color:#a7b7b3;position:sticky;top:20px}
   .notes h2{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#ffd36b;margin-bottom:8px}
   .notes ul{list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -145,20 +154,19 @@
 </style>
 </head>
 <body>
-<h1>Proposal — Round rewards panel</h1>
+<h1>Proposal v2 — Round rewards panel</h1>
 <div class="lead">
-  A single <b>gold-accented payout card</b> inside the unchanged 300×190 panel overlay (x112, y82), with the sidebar, owned
-  cards and deck left live around it. Every line reads left → right: coloured diamond, source, dotted leader, <b>gold amount</b>.
-  Joker income opens into indented tree rows in amber, the total sits in its own framed gold band, and <b>Continue</b> is the
-  only solid button. No new art or fonts — boxes, rules, diamonds and the existing typography only.
-  <span class="status">Draft for approval</span>
+  <b>Bigger type, one clear payoff.</b> The ledger now uses the body face at 8px instead of the 6px tiny face, and the round's
+  earnings move to a <b>gold coin medallion</b> on the right — coin, big <code>$16</code>, and an “Earned this round” caption —
+  so the number reads at a glance. Fewer decorations, no inline hints, no bottom total bar: the coin is the total.
+  <span class="status">Quick prototype</span>
 </div>
 
 <div class="grid">
   <div>
     <figure>
-      <figcaption><b>Typical round — blind $3, two hands ($2), $10 held (interest $1), joker earnings $8</b>
-        <span>480×272 stage shown at 2×. Panel overlay: x114 y84, 296×186 surface.</span></figcaption>
+      <figcaption><b>Typical round — blind $3, two hands ($2), $10 held (interest $1), jokers $8</b>
+        <span>480×272 stage at 2×. Panel overlay: x114 y84, 296×186 surface; all payload text ≥ 7px at PSP scale.</span></figcaption>
       <div class="frame">
         <div class="stage" id="stage-typical"></div>
       </div>
@@ -166,7 +174,7 @@
 
     <figure>
       <figcaption><b>Max rows — Green Deck (discards shown, interest $0), four joker payouts</b>
-        <span>Proves the stack still fits when every conditional row and sub-row is visible: total $24.</span></figcaption>
+        <span>All conditional rows + 4 sub-rows still fit; coin medallion unchanged.</span></figcaption>
       <div class="frame">
         <div class="stage" id="stage-max"></div>
       </div>
@@ -183,20 +191,18 @@
   </div>
 
   <aside class="notes">
-    <h2>What to look at</h2>
+    <h2>What changed</h2>
     <ul>
-      <li><b>Header</b> "Round Rewards" with a gold diamond + blind chip. A thin gold rule separates it from the ledger.</li>
-      <li><b>Rows</b> keep their original labels and values; each gets a colour-coded diamond and a faint dotted leader to the right-aligned gold value.</li>
-      <li><b>Joker sub-rows</b> hang off a small amber tree bracket, indented 10 px, lighter and 1 px shorter than main rows.</li>
-      <li><b>Total band</b> is an inset framed strip, label left, amount right in the large gold role.</li>
-      <li><b>Continue</b> is the single filled button, centred under the total, with a small chevron and a visible focus highlight.</li>
-      <li><b>Motion</b> (already wired): the total counts up on entry, and the whole overlay keeps the existing 20-frame slide-up.</li>
+      <li><b>Larger main text.</b> Rows go from 6.5px to 8px (body face), values 8.5px, joker sub-rows 7px. Labels are short — Blind, Hands, Discards, Interest, Jokers.</li>
+      <li><b>Coin = total.</b> Right column is a 48px gold coin with an embossed <code>$</code>, then the payout in 15px gold, then “Earned this round”.</li>
+      <li><b>Less clutter.</b> No header rule under every row, no inline “2 × $1” hints, no separate TOTAL band. Dotted leaders carry the eye to each value.</li>
+      <li><b>Continue</b> is a wider, taller 156×24 button with 8px uppercase text.</li>
+      <li><b>Same footprint.</b> Still draws inside the existing 114,84 296×186 overlay; sidebar, owned cards, deck and slide-up stay untouched.</li>
     </ul>
     <div class="spec">
-      <b>Fit check.</b> Content width 280 px. Header 16 + rule 1 + total 24 + button 21 + gaps 7 = 69 px; the remaining 104 px
-      holds up to 5 main rows (12 px) + 4 joker rows (8 px) = 92 px, with 12 px to spare.<br><br>
-      <b>Build cost.</b> Extend <code>src/ui/ui_cashout.c</code> definitions only; no asset work, no new textures, no change to
-      sidebar, owned row, deck, input or sidebar money tween.
+      <b>Fit check.</b> Inner height 174 px: header 14 + rule 3 + footer 26 = 43, leaving 131 px for the body.
+      Max list = 5 × 14 + 4 × 9 = 106 px; medallion = 48 + 3 + 15 + 2 + 7 = 75 px. Both centre vertically with room to spare.<br><br>
+      <b>Suggested PSP type:</b> header value-like 8px body, rows <code>FONT_ROLE_BODY</code> 1.0, values same bold/gold, coin amount <code>FONT_ROLE_LARGE</code>, caption <code>FONT_ROLE_TINY</code> letter-spaced.
     </div>
   </aside>
 </div>
@@ -241,9 +247,7 @@ function rowsHTML(rows) {
     if (r.type === 'joker') {
       return `<div class="jrow"><span class="branch"></span><span class="label">${r.label}</span><span class="leader"></span><span class="value">${r.value}</span></div>`;
     }
-    return `<div class="rrow ${r.kind}"><span class="bullet"></span><span class="label">${r.label}</span>` +
-           (r.hint ? `<span class="hint">${r.hint}</span>` : '') +
-           `<span class="leader"></span><span class="value">${r.value}</span></div>`;
+    return `<div class="rrow ${r.kind}"><span class="bullet"></span><span class="label">${r.label}</span><span class="leader"></span><span class="value">${r.value}</span></div>`;
   }).join('');
 }
 
@@ -255,10 +259,13 @@ function panelHTML({blind, rows, total}) {
       <div class="rew-chip">${blind}</div>
     </div>
     <div class="rew-rule"></div>
-    <div class="rew-rows">${rowsHTML(rows)}</div>
-    <div class="rew-total">
-      <span class="tl">TOTAL</span>
-      <span class="tv">${total}</span>
+    <div class="rew-body">
+      <div class="rew-list">${rowsHTML(rows)}</div>
+      <div class="rew-medal">
+        <div class="coin"><span>$</span></div>
+        <div class="coin-amount">${total}</div>
+        <div class="coin-caption">Earned this round</div>
+      </div>
     </div>
     <div class="rew-foot"><div class="continue">Continue</div></div>
   </div>`;
@@ -267,13 +274,13 @@ function panelHTML({blind, rows, total}) {
 document.getElementById('stage-typical').innerHTML = CARDS + panelHTML({
   blind: 'SMALL BLIND',
   rows: [
-    {kind:'blind',    label:'Blind reward',  value:'$3'},
-    {kind:'hands',    label:'Hands', hint:'2 × $1', value:'$2'},
-    {kind:'interest', label:'Interest', hint:'$10 held', value:'$1'},
-    {kind:'jokers',   label:'Jokers',        value:'$8'},
-    {type:'joker',    label:'Rocket',        value:'$2'},
-    {type:'joker',    label:'Golden Joker',  value:'$4'},
-    {type:'joker',    label:'To the Moon',   value:'$2'},
+    {kind:'blind',    label:'Blind',    value:'$3'},
+    {kind:'hands',    label:'Hands',    value:'$2'},
+    {kind:'interest', label:'Interest', value:'$1'},
+    {kind:'jokers',   label:'Jokers',   value:'$8'},
+    {type:'joker',    label:'Rocket',       value:'$2'},
+    {type:'joker',    label:'Golden Joker', value:'$4'},
+    {type:'joker',    label:'To the Moon',  value:'$2'},
   ],
   total: '$16'
 });
@@ -281,15 +288,15 @@ document.getElementById('stage-typical').innerHTML = CARDS + panelHTML({
 document.getElementById('stage-max').innerHTML = CARDS + panelHTML({
   blind: 'GREEN DECK',
   rows: [
-    {kind:'blind',    label:'Blind reward',  value:'$5'},
-    {kind:'hands',    label:'Hands', hint:'4 × $1', value:'$4'},
-    {kind:'discards', label:'Discards', hint:'3 × $1', value:'$3'},
-    {kind:'interest', label:'Interest', hint:'$0', value:'$0'},
-    {kind:'jokers',   label:'Jokers',        value:'$12'},
-    {type:'joker',    label:'Rocket',        value:'$1'},
-    {type:'joker',    label:'Golden Joker',  value:'$4'},
-    {type:'joker',    label:'To the Moon',   value:'$2'},
-    {type:'joker',    label:'Satellite',     value:'$5'},
+    {kind:'blind',    label:'Blind',    value:'$5'},
+    {kind:'hands',    label:'Hands',    value:'$4'},
+    {kind:'discards', label:'Discards', value:'$3'},
+    {kind:'interest', label:'Interest', value:'$0'},
+    {kind:'jokers',   label:'Jokers',   value:'$12'},
+    {type:'joker',    label:'Rocket',       value:'$1'},
+    {type:'joker',    label:'Golden Joker', value:'$4'},
+    {type:'joker',    label:'To the Moon',  value:'$2'},
+    {type:'joker',    label:'Satellite',    value:'$5'},
   ],
   total: '$24'
 });
