@@ -214,6 +214,33 @@ Slice-B sidebar eyeball input — owner eyes still gate), retry log fetch,
 `thstat` for `main_thread`/`update_thread`/`audiot0` by the `@user_main`
 form that works.
 
+## Session 7 (capture decoded; _9 log fetched — R1 PASS, R6 default readback)
+
+- `screen.tga` verified on host (`/root/screen.tga`, 391,734 B), fetched to
+  gitignored `build/screen-session7.tga`. **Pillow decode: the file is
+  actually a BMP** (format BMP, mode RGB, **480×272** — native PSP game
+  resolution, despite the `.tga` name and `frame_width 512` in the shell
+  banner). Dominant sampled colour is a red/pink menu wash; no sidebar
+  assessment is made from stats alone — owner eyeball of the decoded frame
+  (gitignored `build/screen-session7.png`) remains the Slice-B gate input.
+- `cp ms0:…_9.log host0:/debug9.log` **worked this time** (after warmup
+  `ver`): landed at 416,434 B host-side (note: smaller than the 469,284 B
+  directory listing — possibly the listing included a still-open file or
+  the cp raced the game appending; treat _9 tail as possibly truncated).
+  Fetched to gitignored `build/debug9.log`.
+- `scripts/bench-log-report.py build/debug9.log`: 4,720 events, 928 frames
+  (~15 s). **R1 PASS**: `audio_callback_len length 1024 vs expected 1024`,
+  1 line, no mismatch. **R6**: `clock_readback cpu 333 / bus 166 / mem 166`
+  (the script's "UNEXPECTED vs 222" is its default expectation for an
+  overclock-test config; 333/166/166 is the stock boot readback, consistent
+  with `devstat`). Boot: 11 init steps, 0 failures; 1 WARN, 0 ERROR; no
+  save faults; no `suspend_cb` (R2 needs the physical switch).
+
+Row updates: **R1 log-half PASS** (ear check still owner), **R6 default-half
+evidenced** (overclock variant + felt/thermals still owner). R5: frame
+capture path proven (`scrshot` BMP 480×272) — host golden compare against
+the menu frame is the next offline step, not yet run.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
