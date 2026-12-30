@@ -760,11 +760,26 @@ void audio_load_all_sfx(void) {
         g_sfx_samples[i].loaded = false;
     }
 
+#ifndef HOST_TEST
+    // Weight boot progress by each SFX's stored size so the boot animation
+    // advances at a steady pace across both short and long effect files.
+    double sfx_prefix[SFX_COUNT + 1];
+    sfx_prefix[0] = 0.0;
+    for (int s = 0; s < SFX_COUNT; s++) {
+        const char *sp = audio_sfx_path(s);
+        double w = sp ? (double)archive_get_file_entry_size(sp) : 0.0;
+        if (w <= 0.0)
+            w = 1.0;
+        sfx_prefix[s + 1] = sfx_prefix[s] + w;
+    }
+    const double sfx_total_weight = sfx_prefix[SFX_COUNT];
+#endif
+
     // Load each SFX from the archive
     for (int i = 0; i < SFX_COUNT; i++) {
 #ifndef HOST_TEST
         // Keep the boot splash animating during the slowest preload phase.
-        game_boot_audio_progress((float)i / (float)SFX_COUNT);
+        game_boot_audio_progress(sfx_total_weight > 0.0 ? (float)(sfx_prefix[i] / sfx_total_weight) : 1.0f);
 #endif
         const char *path = audio_sfx_path(i);
         if (path == NULL) {
@@ -853,8 +868,11 @@ void audio_load_all_sfx(void) {
             }
 #ifndef HOST_TEST
             {
-                float frac = total_pcm_bytes > 0.0 ? (float)((double)total_read / total_pcm_bytes) : 0.0f;
-                game_boot_audio_progress(((float)i + frac) / (float)SFX_COUNT);
+                double within = total_pcm_bytes > 0.0 ? (double)total_read / total_pcm_bytes : 0.0;
+                if (within > 1.0)
+                    within = 1.0;
+                double done = sfx_prefix[i] + within * (sfx_prefix[i + 1] - sfx_prefix[i]);
+                game_boot_audio_progress(sfx_total_weight > 0.0 ? (float)(done / sfx_total_weight) : 1.0f);
             }
 #endif
         }

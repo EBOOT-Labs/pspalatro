@@ -598,6 +598,9 @@ struct Image graphics_load_image_from_archive(const char *filename) {
     image.data = stbi_load_from_memory(buffer, file_size, &image.w, &image.h, &image.channels, 4);
     DEBUG_PRINTF("Loaded image %s with size %dx%d\n", filename, image.w, image.h);
     free(buffer);
+#ifndef HOST_TEST
+    game_boot_tick();
+#endif
     // GH #1329: the decoded buffer is transient - it is handed to a loader and
     // freed again. It never becomes texture residency, so it is not charged here
     // (the old += file_size / -= file_size pair left half of it behind anyway).
@@ -617,6 +620,9 @@ struct Image graphics_load_image(const char *filename) {
     if (!image.data && asset_root_candidate(filename, alt_path, sizeof(alt_path))) {
         image.data = stbi_load(alt_path, &image.w, &image.h, &image.channels, 4);
     }
+#ifndef HOST_TEST
+    game_boot_tick();
+#endif
     if (image.data == NULL) {
         asset_miss_report("image", filename, alt_path);
         return image;

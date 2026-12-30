@@ -120,9 +120,16 @@ uint8_t *archive_load_file_entry(const char *filename, size_t *file_size)
     // to the end rather than trusting a single call.
     size_t total = 0;
     while (total < *file_size) {
-        zip_int64_t got = zip_fread(f, buffer + total, *file_size - total);
+        size_t want = *file_size - total;
+        if (want > 16384)
+            want = 16384;
+        zip_int64_t got = zip_fread(f, buffer + total, want);
         if (got <= 0) break;
         total += (size_t)got;
+#ifndef HOST_TEST
+        // Let the boot splash keep animating while a large entry decompresses.
+        game_boot_tick();
+#endif
     }
     zip_fclose(f);
     if (total != *file_size) {
