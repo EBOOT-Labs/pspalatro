@@ -212,8 +212,8 @@ static bool events_score_phase_setup(void) {
             if (matadors > 0) {
                 g_game_state.economy.wealth += 8 * matadors;
                 audio_play_sfx(SFX_COIN, 0.4f);
-                debug_log_event(DBG_CAT_BOSS, DBG_LVL_INFO, "matador_rejected_hand", "copies_i", matadors,
-                                "dollars_i", 8 * matadors, NULL);
+                debug_log_event(DBG_CAT_BOSS, DBG_LVL_INFO, "matador_rejected_hand", "copies_i", matadors, "dollars_i",
+                                8 * matadors, NULL);
             }
             g_game_state.scoring.current_base_chips = 0;
             g_game_state.scoring.current_base_mult = 0;

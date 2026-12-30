@@ -98,18 +98,19 @@ bool shop_booster_avail(int i, void *ctx) {
 }
 
 /* Mirror src/util_shop.c: walk until an available item (or exhaust the row). */
-int shop_find_next_available(int cur, int total, bool (*is_avail)(int, void *))
-{
-    if (total <= 0) return -1;
+int shop_find_next_available(int cur, int total, bool (*is_avail)(int, void *)) {
+    if (total <= 0)
+        return -1;
     for (int i = cur + 1; i < total; i++)
-        if (is_avail(i, NULL)) return i;
+        if (is_avail(i, NULL))
+            return i;
     return -1;
 }
-int shop_find_prev_available(int cur, int total, bool (*is_avail)(int, void *))
-{
+int shop_find_prev_available(int cur, int total, bool (*is_avail)(int, void *)) {
     (void)total;
     for (int i = cur - 1; i >= 0; i--)
-        if (is_avail(i, NULL)) return i;
+        if (is_avail(i, NULL))
+            return i;
     return -1;
 }
 
@@ -131,16 +132,20 @@ bool game_util_focus_top_row(void) {
  * Returning 0 unconditionally let navigation walk into absent goods. */
 int game_util_get_first_shop_single_index(void) {
     int limit = g_game_state.shop.total_items;
-    if (limit > MAX_ITEM_TYPES) limit = MAX_ITEM_TYPES;
+    if (limit > MAX_ITEM_TYPES)
+        limit = MAX_ITEM_TYPES;
     for (int i = 0; i < limit; i++)
-        if (g_game_state.shop.items[i].available) return i;
+        if (g_game_state.shop.items[i].available)
+            return i;
     return -1;
 }
 int game_util_get_first_shop_booster_index(void) {
     int limit = g_game_state.shop.booster_count;
-    if (limit > MAX_BOOSTERS) limit = MAX_BOOSTERS;
+    if (limit > MAX_BOOSTERS)
+        limit = MAX_BOOSTERS;
     for (int i = 0; i < limit; i++)
-        if (g_game_state.shop.boosters[i].available) return i;
+        if (g_game_state.shop.boosters[i].available)
+            return i;
     return -1;
 }
 int game_util_get_first_shop_item_index(void) { return 0; }
@@ -941,8 +946,7 @@ static void test_shop_down_never_dead_ends(void)
 /* Navigation must not strand focus on an empty row or a sold-out slot. The
  * shop has four goods zones besides the action column; every direction must
  * reach the next thing that is actually on offer, never an absent item. */
-static void test_shop_goods_zones_have_no_dead_ends(void)
-{
+static void test_shop_goods_zones_have_no_dead_ends(void) {
     printf("── test_shop_goods_zones_have_no_dead_ends ──\n");
 
     /* LEFT from highlighted single 1 when single 0 is sold out: old code kept
@@ -1048,8 +1052,7 @@ static void test_shop_goods_zones_have_no_dead_ends(void)
 /* The deck column must be reachable from an open pack: RIGHT past the last pack
  * card focuses DECK, CROSS opens deck info from that zone, and LEFT returns
  * to the pack row. Both pack substages share the same handler. */
-static void test_pack_deck_is_reachable_and_opens_deck_info(void)
-{
+static void test_pack_deck_is_reachable_and_opens_deck_info(void) {
     printf("── test_pack_deck_is_reachable_and_opens_deck_info ──\n");
     const enum GameSubstage packs[2] = {
         GAME_SUBSTAGE_SHOP_BOOSTER_HAND,

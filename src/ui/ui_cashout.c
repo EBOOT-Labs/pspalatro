@@ -56,7 +56,9 @@ struct CashoutRow {
     bool sub;
 };
 
-static int cashout_nonneg(int v) { return v > 0 ? v : 0; }
+static int cashout_nonneg(int v) {
+    return v > 0 ? v : 0;
+}
 
 static int cashout_collect_rows(struct CashoutRow *rows, int max) {
     int n = 0;
@@ -145,8 +147,7 @@ static void draw_cashout_surface(struct UINode *n) {
     graphics_set_no_texture();
     graphics_draw_rounded_solid_quad_true(x + 2.0f, y + 2.0f, n->w - 4.0f, n->h - 4.0f, 3.0f,
                                           COLOR_CASHOUT_SURFACE_EDGE);
-    graphics_draw_rounded_solid_quad_true(x + 3.0f, y + 3.0f, n->w - 6.0f, n->h - 6.0f, 2.5f,
-                                          COLOR_CASHOUT_SURFACE);
+    graphics_draw_rounded_solid_quad_true(x + 3.0f, y + 3.0f, n->w - 6.0f, n->h - 6.0f, 2.5f, COLOR_CASHOUT_SURFACE);
 }
 
 // Header: gold diamond + "ROUND REWARDS" on the left, blind chip on the right,
@@ -187,8 +188,7 @@ static void draw_cashout_main_row(float x, float w, float y, const struct Cashou
     snprintf(val, sizeof(val), "$%d", r->amount);
 
     // 4 px diamond bullet at the row's left.
-    graphics_draw_rotated_solid_quad(x + 2.0f, cy - 2.0f, 4.0f, 4.0f, 0.7853982f,
-                                     cashout_row_bullet_color(r->kind));
+    graphics_draw_rotated_solid_quad(x + 2.0f, cy - 2.0f, 4.0f, 4.0f, 0.7853982f, cashout_row_bullet_color(r->kind));
 
     const float label_size = 0.95f;
     const float value_size = 1.0f;
@@ -222,8 +222,7 @@ static void draw_cashout_sub_row(float x, float w, float y, const struct Cashout
 
     graphics_draw_text(f, r->label, label_x, cy - 4.4f * label_size, label_size, COLOR_CASHOUT_AMBER);
     graphics_draw_text(f, val, value_x, cy - 4.4f * value_size, value_size, COLOR_CASHOUT_AMBER_VALUE);
-    cashout_dotted_leader(label_x + label_w + 5.0f, value_x - 5.0f, floorf(cy + 1.5f),
-                          COLOR_CASHOUT_AMBER_LEADER);
+    cashout_dotted_leader(label_x + label_w + 5.0f, value_x - 5.0f, floorf(cy + 1.5f), COLOR_CASHOUT_AMBER_LEADER);
 }
 
 // Left ledger: main rows 14 px, joker sub-rows 9 px, vertically centred in the
@@ -319,11 +318,7 @@ static void pb_cashout_button(struct UINode *n) {
 //   button x72 y158 156x24 (centred in the 280 px content, 2 px below body).
 // The ZSTACK panel itself spans the full overlay so 32's frame stays untouched.
 static const ScreenDef cashout_def[] = {
-    {.type = UI_ZSTACK,
-     .expand_w = true,
-     .expand_h = true,
-     .no_fill = true,
-     .id_str = "panel"},
+    {.type = UI_ZSTACK, .expand_w = true, .expand_h = true, .no_fill = true, .id_str = "panel"},
 
     {.parent = "panel",
      .type = UI_OBJECT,

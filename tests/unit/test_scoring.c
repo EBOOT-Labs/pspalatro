@@ -222,7 +222,8 @@ int main(void)
     cards[2] = C(CARD_RANK_8, CARD_SUIT_DIAMONDS);
     cards[3] = C(CARD_RANK_10, CARD_SUIT_SPADES);
     cards[4] = C(CARD_RANK_JACK, CARD_SUIT_HEARTS);
-    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    for (int i = 0; i < 5; i++)
+        ptrs[i] = &cards[i];
     hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
     assert(hand == GAME_POKER_HAND_STRAIGHT);
     printf("OK: Shortcut straight with multiple gaps\n");
@@ -232,7 +233,8 @@ int main(void)
     cards[2] = C(CARD_RANK_6, CARD_SUIT_HEARTS);
     cards[3] = C(CARD_RANK_8, CARD_SUIT_HEARTS);
     cards[4] = C(CARD_RANK_10, CARD_SUIT_HEARTS);
-    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    for (int i = 0; i < 5; i++)
+        ptrs[i] = &cards[i];
     hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
     assert(hand == GAME_POKER_HAND_STRAIGHT_FLUSH);
     printf("OK: Shortcut Straight Flush\n");
@@ -242,7 +244,8 @@ int main(void)
     cards[2] = C(CARD_RANK_4, CARD_SUIT_CLUBS);
     cards[3] = C(CARD_RANK_5, CARD_SUIT_CLUBS);
     cards[4] = C(CARD_RANK_7, CARD_SUIT_CLUBS);
-    for (int i = 0; i < 5; i++) ptrs[i] = &cards[i];
+    for (int i = 0; i < 5; i++)
+        ptrs[i] = &cards[i];
     hand = game_get_selected_poker_hand(ptrs, 5, scoring_cards, &sc_count);
     assert(hand == GAME_POKER_HAND_STRAIGHT_FLUSH);
     printf("OK: Shortcut ace-low gapped Straight Flush\n");

@@ -50,7 +50,7 @@ def make_sheet(path: pathlib.Path, size, colour):
     im = Image.new("RGBA", size, colour)
     d = ImageDraw.Draw(im)
     w, h = size
-    # Cell-scale marks, so a wrongly cropped tile is not a uniform rectangle.
+#Cell - scale marks, so a wrongly cropped tile is not a uniform rectangle.
     for x in range(0, w, 71):
         for y in range(0, h, 95):
             d.rectangle([x, y, x + 34, y + 46], fill=((x * 3) % 256, (y * 5) % 256, 200, 255))
@@ -85,132 +85,210 @@ def build_archive(dest: pathlib.Path) -> pathlib.Path:
 
 def main() -> int:
     try:
-        import PIL  # noqa: F401
-    except ImportError:
-        print("  SKIP: Pillow is not installed — the derivation cannot be exercised here")
-        return 0
+        import PIL
+#noqa : F401 except ImportError : print(
+    "  SKIP: Pillow is not installed — the derivation cannot be exercised here") return 0
 
-    pin = REPO / "assets" / "originals" / "expected.sha256"
-    pinned = [line.split("  ", 1)[1] for line in pin.read_text().splitlines()
-              if line and not line.startswith("#")]
-    check(len(pinned) == 20, f"expected.sha256 pins 20 files (found {len(pinned)})")
+    pin =
+        REPO / "assets" / "originals" / "expected.sha256" pinned =
+            [line.split("  ", 1)[1] for line in pin.read_text().splitlines() if line and
+                                 not line.startswith("#")] check(len(pinned) == 20, f
+                                                                 "expected.sha256 pins 20 files (found {len(pinned)})")
 
-    listed = run([sys.executable, str(TOOL), "--list"])
-    listed_paths = [f"assets/originals/{p}" for p in listed.stdout.split()]
-    check(listed.returncode == 0 and listed_paths == sorted(pinned),
-          "--list names exactly the pinned set (no archive needed)")
+                                     listed = run([ sys.executable, str(TOOL), "--list" ]) listed_paths =
+                 [f "assets/originals/{p}" for p
+                      in listed
+                          .stdout
+                          .split()] check(listed.returncode == 0 and listed_paths == sorted(pinned),
+                                          "--list names exactly the pinned set (no archive needed)")
 
-    with tempfile.TemporaryDirectory(prefix="pspalatro-2616-") as tmp:
-        tmpdir = pathlib.Path(tmp)
-        archive = build_archive(tmpdir)
-        out = tmpdir / "derived"
-        expected = tmpdir / "expected.sha256"
+                      with
+                          tempfile
+                              .TemporaryDirectory(prefix = "pspalatro-2616-")
+                                  as tmp : tmpdir = pathlib.Path(tmp) archive = build_archive(tmpdir) out =
+                      tmpdir /
+                      "derived" expected =
+                          tmpdir /
+                          "expected.sha256"
 
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out)])
-        produced = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.png"))
-        check(r.returncode == 0 and len(produced) == 20,
-              f"synthetic archive derives 20 files (rc {r.returncode}, {len(produced)} files)")
-        from PIL import Image
-        check(Image.open(out / "textures/BlindChips.png").size == (346, 512),
-              "BlindChips resampled to 346x512")
-        check(Image.open(out / "textures/localthunk-logo-512.png").size == (512, 206),
-              "LocalThunk logo downscaled to 512x206")
+                          r = run(
+                              [ sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out) ]) produced =
+                              sorted(
+                                  p.relative_to(out)
+                                      .as_posix() for p in out.rglob("*.png"))
+                                      check(
+                                          r.returncode ==
+                                                  0 and
+                                              len(produced) ==
+                                                  20,
+                                          f
+                                          "synthetic archive derives 20 files (rc {r.returncode}, {len(produced)} files)")
+                                          from PIL import Image
+                                          check(Image.open(out / "textures/BlindChips.png").size == (346, 512),
+                                                "BlindChips resampled to 346x512")
+                                              check(Image.open(out / "textures/localthunk-logo-512.png").size ==
+                                                        (512, 206),
+                                                    "LocalThunk logo downscaled to 512x206")
 
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out)])
-        check(r.returncode == 0 and "20 unchanged" in r.stdout,
-              "a second run is a no-op (deterministic bytes, clean tree)")
+                                                  r = run(
+                                      [ sys.executable, str(TOOL), "--archive", str(archive), "--out",
+                                        str(out) ]) check(r.returncode == 0 and "20 unchanged" in r.stdout,
+                                                          "a second run is a no-op (deterministic bytes, clean tree)")
 
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
-                 "--write-expected", "--expected", str(expected)])
-        check(r.returncode == 0 and len(expected.read_text().splitlines()) == 24,
-              "write-expected emits 4 comments + 20 hashes")
+                                      r = run([
+                                          sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
+                                          "--write-expected", "--expected", str(expected)
+                                      ]) check(r.returncode == 0 and len(expected.read_text().splitlines()) == 24,
+                                               "write-expected emits 4 comments + 20 hashes")
 
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
-                 "--check-expected", "--expected", str(expected)])
-        check(r.returncode == 0 and "20/20 sha256 match" in r.stdout
-              and "20/20 byte-identical" in r.stdout,
-              "check-expected passes on the derivation and its committed copy")
+                                          r = run([
+                                              sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
+                                              "--check-expected", "--expected", str(expected)
+                                          ]) check(r.returncode == 0 and "20/20 sha256 match" in r.stdout and
+                                                       "20/20 byte-identical" in r.stdout,
+                                                   "check-expected passes on the derivation and its committed copy")
 
-        good = expected.read_text()
-        lines = good.splitlines()
-        i = next(k for k, line in enumerate(lines) if not line.startswith("#"))
-        digest, rest = lines[i].split("  ", 1)
-        lines[i] = ("0" * 64) + "  " + rest
-        expected.write_text("\n".join(lines) + "\n")
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
-                 "--check-expected", "--expected", str(expected)])
-        check(r.returncode == 1 and "MISMATCH" in r.stdout,
-              "a tampered expected.sha256 is a mismatch (rc 1, not a pass)")
-        expected.write_text(good)
+                                              good = expected.read_text() lines = good.splitlines() i = next(
+                                                  k for k, line in enumerate(lines) if not line.startswith("#")) digest,
+                                                  rest = lines
+                                                  [i].split("  ", 1)
+                                                       lines
+                                                   [i] =
+                                                        ("0" * 64) +
+                                                        "  " +
+                                                        rest expected
+                                                            .write_text("\n".join(lines) + "\n") r =
+                                                            run([
+                                                                sys.executable,
+                                                                str(TOOL),
+                                                                "--archive",
+                                                                str(archive), "--out",
+                                                                str(out), "--check-expected", "--expected",
+                                                                str(expected)
+                                                            ])
+                                                                check(
+                                                                    r.returncode == 1 and
+                                                                        "MISMATCH" in r
+                                                                            .stdout,
+                                                                    "a tampered expected.sha256 is a mismatch (rc 1, not a pass)")
+                                                                    expected.write_text(good)
 
-        from PIL import Image as _Image
-        (_Image.new("RGBA", (8, 8), (255, 0, 255, 255))
-         .save(out / "textures/chips.png"))
-        r = run([sys.executable, str(TOOL), "--archive", str(archive), "--out", str(out),
-                 "--check-expected", "--expected", str(expected)])
-        check(r.returncode == 1 and "DRIFT" in r.stdout,
-              "committed art that differs from the derivation is DRIFT (rc 1)")
+                                                                        from PIL import Image as _Image(
+                                                                            _Image
+                                                                                .new("RGBA", (8, 8), (255, 0, 255, 255))
+                                                                                .save(out / "textures/chips.png"))
+                                                                            r = run([
+                                                                sys.executable, str(TOOL), "--archive", str(archive),
+                                                                "--out", str(out), "--check-expected", "--expected",
+                                                                str(expected)
+                                                            ]) check(r.returncode == 1 and "DRIFT" in r.stdout,
+                                                                     "committed art that differs from the derivation is DRIFT (rc 1)")
 
-        # 2. no archive -> a pointer, not a mystery.
-        r = run([sys.executable, str(TOOL), "--archive", str(tmpdir / "absent.love"),
-                 "--out", str(tmpdir / "absent-out")])
-        check(r.returncode == 2 and "make assets-from-game" in r.stderr,
-              "no archive: exit 2 and names make assets-from-game")
+# 2. no archive->a pointer, not a mystery.
+                                                                r = run([
+                                                                    sys.executable, str(TOOL), "--archive",
+                                                                    str(tmpdir / "absent.love"), "--out",
+                                                                    str(tmpdir / "absent-out")
+                                                                ]) check(r.returncode == 2 and
+                                                                             "make assets-from-game" in r.stderr,
+                                                                         "no archive: exit 2 and names make assets-from-game")
 
-        # 3. the guard script, on a fake root.
-        root = tmpdir / "fakeroot"
-        (root / "assets" / "originals").mkdir(parents=True)
-        (root / "assets" / "originals" / "present.png").write_bytes(b"x")
-        (root / "assets" / "originals" / "expected.sha256").write_text(
-            "0" * 64 + "  assets/originals/present.png\n"
-            + "0" * 64 + "  assets/originals/absent.png\n")
-        r = run(["bash", str(REPO / "scripts" / "check-derived-assets.sh"), "--root", str(root)])
-        check(r.returncode == 1 and "make assets-from-game" in r.stderr
-              and "1 of 2 derived file(s) absent" in r.stderr,
-              "check-derived-assets: reports the absent file and the step (rc 1)")
+# 3. the guard script, on a fake root.
+                                                                    root =
+                                                                        tmpdir /
+                                                                        "fakeroot"(root / "assets" / "originals")
+                                                                            .mkdir(parents = True)(root / "assets" /
+                                                                                                   "originals" /
+                                                                                                   "present.png")
+                                                                            .write_bytes(b "x")(root / "assets" /
+                                                                                                "originals" /
+                                                                                                "expected.sha256")
+                                                                            .write_text(
+                                                                                "0" * 64 +
+                                                                                "  assets/originals/present.png\n" +
+                                                                                "0" * 64 +
+                                                                                "  assets/originals/absent.png\n") r =
+                                                                            run([
+                                                                                "bash",
+                                                                                str(REPO / "scripts" /
+                                                                                    "check-derived-assets.sh"),
+                                                                                "--root", str(root)
+                                                                            ])
+                                                                                check(
+                                                                                    r.returncode == 1 and
+                                                                                        "make assets-from-game" in r
+                                                                                            .stderr and
+                                                                                        "1 of 2 derived file(s) absent" in
+                                                                                            r.stderr,
+                                                                                    "check-derived-assets: reports the absent file and the step (rc 1)")
 
-        (root / "assets" / "originals" / "absent.png").write_bytes(b"y")
-        r = run(["bash", str(REPO / "scripts" / "check-derived-assets.sh"),
-                 "--root", str(root), "--quiet"])
-        check(r.returncode == 0 and r.stdout == "",
-              "check-derived-assets: silent pass when the set is complete")
+                                                                                    (root / "assets" / "originals" /
+                                                                                     "absent.png")
+                                                                                        .write_bytes(b "y") r = run([
+                                                                                "bash",
+                                                                                str(REPO / "scripts" /
+                                                                                    "check-derived-assets.sh"),
+                                                                                "--root", str(root), "--quiet"
+                                                                            ])
+                                                                                check(
+                                                                                    r.returncode == 0 and
+                                                                                        r.stdout == "",
+                                                                                    "check-derived-assets: silent pass when the set is complete")
 
-    # 4. no game copy -> a loud skip, exit 0.
-    r = run(["bash", str(REPO / "scripts" / "check-assets-reproducible.sh")],
-            env={**os.environ, "LOVE_ARCHIVE": "/nonexistent/game.love"})
-    check(r.returncode == 0 and r.stdout.startswith("SKIP:")
-          and "Nothing was judged" in r.stdout and "/nonexistent/game.love" in r.stdout,
-          "no game copy: check-assets-reproducible SKIPs loudly with exit 0")
+# 4. no game copy->a loud skip, exit 0.
+                                                                                    r = run(
+                                                                                        [
+                                                                                            "bash",
+                                                                                            str(REPO / "scripts" /
+                                                                                                "check-assets-reproducible.sh")
+                                                                                        ],
+                                                                                        env = {
+                                                                                            **os.environ,
+                                                                                            "LOVE_ARCHIVE" :
+                                                                                                "/nonexistent/game.love"
+                                                                                        })
+                                                                                        check(
+                                                                                            r.returncode == 0 and
+                                                                                                r.stdout.startswith(
+                                                                                                    "SKIP:") and
+                                                                                                "Nothing was judged" in
+                                                                                                    r.stdout and
+                                                                                                "/nonexistent/game.love" in
+                                                                                                    r.stdout,
+                                                                                            "no game copy: check-assets-reproducible SKIPs loudly with exit 0")
 
-    # 5. the gaps are wired into the targets the issue names.
-    #
-    # `verify-assets` composes scripts/check-verify-assets.sh since #2606 (a
-    # prerequisite list cannot carry the three states), so the reproducibility
-    # wiring is one edge further out and is followed here rather than dropped.
-    mk_lines = (REPO / "Makefile").read_text().splitlines()
-    for target, need in (
-        ("assets-from-game:", "tools/derive_assets.py"),
-        ("deploy-assets:", "check-derived-assets"),
-        ("generate-assets:", "check-derived-assets"),
-        ("verify-assets:", "scripts/check-verify-assets.sh"),
-        ("assets/originals/atlases/%.png:", "check-derived-assets.sh --missing"),
-    ):
-        i = next((k for k, l in enumerate(mk_lines) if l.startswith(target)), None)
-        # The rule may name its prerequisite on the next line (a following recipe).
-        text = "" if i is None else mk_lines[i] + " " + " ".join(mk_lines[i + 1:i + 3])
-        check(need in text, f"Makefile {target} is wired to {need}")
+# 5. the gaps are wired into the targets the issue names.
+#
+# `verify - assets` composes scripts / check - verify - assets.sh since #2606(a
+#prerequisite list cannot carry the three states), so the reproducibility
+#wiring is one edge further out and is followed here rather than dropped.
+                                                                                            mk_lines =
+                                                                                                (REPO / "Makefile")
+                                                                                                    .read_text()
+                                                                                                    .splitlines() for target,
+                                              need in(("assets-from-game:", "tools/derive_assets.py"),
+                                                      ("deploy-assets:", "check-derived-assets"),
+                                                      ("generate-assets:", "check-derived-assets"),
+                                                      ("verify-assets:", "scripts/check-verify-assets.sh"),
+                                                      ("assets/originals/atlases/%.png:",
+                                                       "check-derived-assets.sh --missing"), ) : i =
+                                                        next((
+                                                            k for k, l in enumerate(mk_lines) if l.startswith(target)),
+                                                            None)
+#The rule may name its prerequisite on the next line(a following recipe).
+                                                                text = "" if i is None else mk_lines
+                                                            [i] + " " +
+                                                             " ".join(mk_lines [i + 1:i + 3])
+                                                                 check(need in text, f
+                                                                       "Makefile {target} is wired to {need}")
 
-    driver = (REPO / "scripts" / "check-verify-assets.sh").read_text()
-    check("check-assets-reproducible" in driver,
-          "verify-assets still runs check-assets-reproducible (via the driver)")
+                                                                     driver =
+                                                                 (REPO / "scripts" / "check-verify-assets.sh")
+                                                                     .read_text() check(
+                                                                         "check-assets-reproducible" in driver,
+                                                                         "verify-assets still runs check-assets-reproducible (via the driver)")
 
-    print()
-    if fails:
-        print(f"  {len(fails)} check(s) FAILED")
-        return 1
-    print("  all checks passed")
-    return 0
+                                                                         print() if fails : print(f "  {len(fails)} check(s) FAILED") return 1 print(
+                                                                             "  all checks passed") return 0
 
-
-if __name__ == "__main__":
-    sys.exit(main())
+                                                                 if __name__ == "__main__" : sys.exit(main())

@@ -290,8 +290,7 @@ bool game_util_ranks_form_straight(struct Card *cards[], int card_count, bool sh
                 ok = false;
         if (ok)
             return true;
-        return card_count == 5 ? game_util_is_ace_low_straight(sorted, 5)
-                               : game_util_is_ace_low_straight_four(sorted);
+        return card_count == 5 ? game_util_is_ace_low_straight(sorted, 5) : game_util_is_ace_low_straight_four(sorted);
     }
     if (straight_ranks_walk(sorted, card_count, true, false))
         return true;

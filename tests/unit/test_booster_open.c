@@ -42,7 +42,10 @@ extern struct GameState g_game_state;
 
 /* Record solid quads (draw_core.c's rounded-quad helper decomposes the booster
  * row hook's white card base into these; strong override of test_stubs.c). */
-struct BaseRec { float x, y, w, h; uint32_t color; };
+struct BaseRec {
+    float x, y, w, h;
+    uint32_t color;
+};
 #define BASE_REC_MAX 256
 static struct BaseRec g_bases[BASE_REC_MAX];
 static int g_base_n;

@@ -213,8 +213,8 @@ void game_input_update_shop_boosters(bool no_input) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT)) {
-            int next = shop_find_next_available(g_game_state.ui_anim.highlighted_item,
-                                                g_game_state.shop.booster_count, shop_booster_avail);
+            int next = shop_find_next_available(g_game_state.ui_anim.highlighted_item, g_game_state.shop.booster_count,
+                                                shop_booster_avail);
             if (next >= 0)
                 g_game_state.ui_anim.highlighted_item = next;
             else
@@ -235,14 +235,13 @@ void game_input_update_shop_boosters(bool no_input) {
             int _to_next = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             int prev = -1;
             if (g_game_state.ui_anim.highlighted_item > 0) {
-                prev = shop_find_prev_available(g_game_state.ui_anim.highlighted_item,
-                                                g_game_state.shop.booster_count, shop_booster_avail);
+                prev = shop_find_prev_available(g_game_state.ui_anim.highlighted_item, g_game_state.shop.booster_count,
+                                                shop_booster_avail);
             }
             if (prev >= 0) {
                 g_game_state.ui_anim.highlighted_item = prev;
             } else {
-                g_game_state.input_state.input_focused_zone =
-                    _to_voucher ? INPUT_FOCUSED_ZONE_SHOP_VOUCHER : _to_next;
+                g_game_state.input_state.input_focused_zone = _to_voucher ? INPUT_FOCUSED_ZONE_SHOP_VOUCHER : _to_next;
             }
         }
 

@@ -367,7 +367,6 @@ static void test_used_spectral_leaves_no_stale_slot(void) {
     printf("  PASS: used spectral is removed and its slot left clean\n");
 }
 
-
 /* Regression: shifting the consumable array moves the surviving item onto the
  * address the consumed item's dissolve/juice/pop events still hold, and the
  * event completes by writing alpha 0 onto the survivor — the owned card goes

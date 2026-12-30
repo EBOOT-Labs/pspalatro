@@ -1999,12 +1999,16 @@ static void graphics_end_draw_common(bool wait_vblank) {
     TRACE_PHASE("flip_end");
 }
 
-void graphics_end_draw() { graphics_end_draw_common(true); }
+void graphics_end_draw() {
+    graphics_end_draw_common(true);
+}
 
 // Boot-splash frames drawn while loading can skip the vblank wait: the splash
 // tick already throttles to 60 fps by wall clock, and blocking on vblank inside
 // a loading chunk would pace the loader to the animation instead of vice versa.
-void graphics_end_draw_nowait() { graphics_end_draw_common(false); }
+void graphics_end_draw_nowait() {
+    graphics_end_draw_common(false);
+}
 
 // Draw framebuffer read-back for FRAMEBUFFER_DUMP captures (see main.c).
 // g_last_frame_buffer is updated by sceGuSwapBuffers() in end_draw, so it

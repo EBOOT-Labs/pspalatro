@@ -82,7 +82,8 @@ static int detect_straight_flush(struct CardIndex selected_cards[], int card_cou
     bool has_shortcut = game_util_has_joker_type(JOKER_TYPE_SHORTCUT);
 
     struct Card *ptrs[5];
-    for (int j = 0; j < card_count; j++) ptrs[j] = selected_cards[j].card;
+    for (int j = 0; j < card_count; j++)
+        ptrs[j] = selected_cards[j].card;
 
     // Four Fingers: 4-card straight flush
     if (has_four_fingers && card_count == 4)
@@ -200,7 +201,8 @@ static int detect_straight(struct CardIndex selected_cards[], int card_count, in
     bool has_shortcut = game_util_has_joker_type(JOKER_TYPE_SHORTCUT);
 
     struct Card *ptrs[5];
-    for (int j = 0; j < card_count; j++) ptrs[j] = selected_cards[j].card;
+    for (int j = 0; j < card_count; j++)
+        ptrs[j] = selected_cards[j].card;
 
     // Four Fingers: 4-card straight
     if (has_four_fingers && card_count == 4)

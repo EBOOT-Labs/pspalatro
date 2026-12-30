@@ -76,11 +76,13 @@ static void draw_zone_tray_rect(float x, float y, float w, float h) {
     // #2746: the zone has ONE surface — the shared shadow. The fill is gone:
     // a black box over the felt was the dark mass the owner saw, and the 2 px
     // shadow behind it never read. Offset 0, so the shadow IS the tray.
-    graphics_draw_rounded_solid_quad_true(x + panel_shadow.offset, y + panel_shadow.offset, w, h,
-                                          panel_shadow.radius, panel_shadow.color);
+    graphics_draw_rounded_solid_quad_true(x + panel_shadow.offset, y + panel_shadow.offset, w, h, panel_shadow.radius,
+                                          panel_shadow.color);
 }
 
-static void draw_zone_tray(struct UINode *n) { draw_zone_tray_rect(n->x, n->y, n->w, n->h); }
+static void draw_zone_tray(struct UINode *n) {
+    draw_zone_tray_rect(n->x, n->y, n->w, n->h);
+}
 
 // Pack-opening screens draw the owned cards directly over the booster scrim
 // instead of walking the shop tree, so the tray shadows need a direct entry
