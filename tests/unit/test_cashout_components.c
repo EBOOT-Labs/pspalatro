@@ -129,37 +129,91 @@ static void test_cashout_overlay_fits_the_panel_rect(void) {
     assert(panel != NULL);
     assert(panel->x == overlay->x && panel->y == overlay->y);
     assert(panel->w == overlay->w && panel->h == overlay->h);
+    assert(panel->type == UI_ZSTACK);
 
-    // Every visible child of the panel lies inside the overlay and does not
-    // overlap the next row; with every conditional row visible the stack holds.
-    static const char *rows[] = {"blind",        "hands",        "discards",   "interest",        "jokers",
-                                 "joker_rocket", "joker_golden", "joker_moon", "joker_satellite", "total"};
-    float prev_bottom = panel->y;
-    int found = 0;
-    for (int i = 0; i < (int)(sizeof(rows) / sizeof(rows[0])); i++) {
-        struct UINode *n = ui_find_by_name(panel, rows[i]);
-        assert(n != NULL);
-        if (!n->visible)
-            continue;
-        found++;
-        assert(n->y >= panel->y - 0.01f);
-        assert(n->y + n->h <= panel->y + panel->h + 0.01f);
-        assert(n->x >= panel->x - 0.01f && n->x + n->w <= panel->x + panel->w + 0.01f);
-        assert(n->y >= prev_bottom - 0.01f);
-        prev_bottom = n->y + n->h;
-    }
-    assert(found == (int)(sizeof(rows) / sizeof(rows[0])));
-
+    // Approved v2 wireframe geometry (docs/design/wireframes/cashout-rewards.html):
+    // header x10 y8 280x14; ledger x10 y25 184x131; coin medallion x196 y25
+    // 94x131; Continue x72 y158 156x24, all relative to the 300x190 overlay.
+    struct UINode *header = ui_find_by_name(panel, "header");
+    struct UINode *ledger = ui_find_by_name(panel, "ledger");
+    struct UINode *total = ui_find_by_name(panel, "total");
     struct UINode *button = ui_find_by_name(panel, "continue_button");
-    assert(button != NULL && button->type == UI_BUTTON);
+    assert(header && ledger && total && button);
+    assert(header->type == UI_OBJECT && header->variant.draw_func != NULL);
+    assert(ledger->type == UI_OBJECT && ledger->variant.draw_func != NULL);
+    assert(total->type == UI_OBJECT && total->variant.draw_func != NULL);
+    assert(fabsf(header->x - 122.0f) < 0.01f && fabsf(header->y - 90.0f) < 0.01f);
+    assert(fabsf(header->w - 280.0f) < 0.01f && fabsf(header->h - 14.0f) < 0.01f);
+    assert(fabsf(ledger->x - 122.0f) < 0.01f && fabsf(ledger->y - 107.0f) < 0.01f);
+    assert(fabsf(ledger->w - 184.0f) < 0.01f && fabsf(ledger->h - 131.0f) < 0.01f);
+    assert(fabsf(total->x - 308.0f) < 0.01f && fabsf(total->y - 107.0f) < 0.01f);
+    assert(fabsf(total->w - 94.0f) < 0.01f && fabsf(total->h - 131.0f) < 0.01f);
+
+    // Ledger and medallion sit side by side inside the content column; the
+    // button sits below both and is horizontally centred on the panel.
+    assert(ledger->x + ledger->w < total->x);
+    assert(total->x + total->w <= panel->x + panel->w);
+    assert(header->x + header->w <= panel->x + panel->w);
+    assert(button->type == UI_BUTTON);
     assert(button->text && strcmp(button->text, "Continue") == 0);
+    assert(fabsf(button->x - 184.0f) < 0.01f && fabsf(button->y - 240.0f) < 0.01f);
+    assert(fabsf(button->w - 156.0f) < 0.01f && fabsf(button->h - 24.0f) < 0.01f);
+    assert(button->y >= ledger->y + ledger->h);
     assert(button->y + button->h <= panel->y + panel->h + 0.01f);
-    assert(button->y >= prev_bottom - 0.01f);
+    assert(fabsf((button->x + button->w * 0.5f) - (panel->x + panel->w * 0.5f)) < 0.01f);
     assert(ui_find_by_name(panel, "continue_prompt") == NULL);
 
-    printf("overlay 112,82 300x190; %d rows + total + Continue fit inside\n", found);
+    // The old tiny stacked label rows are gone; the v2 model draws them from
+    // live state so the ledger can centre 5..9 rows without stale node rects.
+    assert(ui_find_by_name(panel, "blind") == NULL);
+    assert(ui_find_by_name(panel, "joker_satellite") == NULL);
+
+    printf("overlay 112,82 300x190; header + side-by-side ledger/medallion + Continue fit inside\n");
     ui_destroy(root);
     ui_screen_set_root(UI_SCREEN_CASHOUT, NULL);
+}
+
+static void test_cashout_ledger_model_fits_the_body(void) {
+    printf("test_cashout_ledger_model_fits_the_body ... ");
+
+    // Full stack: Green Deck keeps Discards; all four joker sub-rows visible.
+    fill_cashout_state();
+    struct CashoutRow rows[CASHOUT_MAX_ROWS];
+    int n = cashout_collect_rows(rows, CASHOUT_MAX_ROWS);
+    assert(n == 9);
+    assert(rows[0].kind == CASHOUT_ROW_BLIND && rows[0].amount == 3 && !rows[0].sub);
+    assert(rows[1].kind == CASHOUT_ROW_HANDS && rows[1].amount == 2);
+    assert(rows[2].kind == CASHOUT_ROW_DISCARDS && rows[2].amount == 1);
+    assert(rows[3].kind == CASHOUT_ROW_INTEREST && rows[3].amount == 5);
+    assert(rows[4].kind == CASHOUT_ROW_JOKERS && rows[4].amount == 5);
+    assert(rows[5].kind == CASHOUT_ROW_ROCKET && rows[5].sub);
+    assert(rows[6].kind == CASHOUT_ROW_GOLDEN && rows[6].sub);
+    assert(rows[7].kind == CASHOUT_ROW_MOON && rows[7].sub);
+    assert(rows[8].kind == CASHOUT_ROW_SATELLITE && rows[8].sub);
+    assert(strcmp(rows[6].label, "Golden Joker") == 0);
+    assert(strcmp(rows[7].label, "To the Moon") == 0);
+    float full_h = cashout_rows_height(rows, n);
+    assert(full_h == 5.0f * CASHOUT_ROW_MAIN_H + 4.0f * CASHOUT_ROW_SUB_H);
+    assert(full_h <= 131.0f); // fits the approved ledger body height
+
+    // Red Deck drops Discards; zero joker income drops Jokers and all subs.
+    g_game_state.setup.selected_back = BACK_DECK_RED;
+    g_game_state.cashout.cash_out_jokers = 0;
+    g_game_state.cashout.cash_out_rocket = 0;
+    g_game_state.cashout.cash_out_golden = 0;
+    g_game_state.cashout.cash_out_moon = 0;
+    g_game_state.cashout.cash_out_satellite = 0;
+    n = cashout_collect_rows(rows, CASHOUT_MAX_ROWS);
+    assert(n == 3); // Blind, Hands, Interest
+    assert(cashout_rows_height(rows, n) == 3.0f * CASHOUT_ROW_MAIN_H);
+
+    // Negative pre-stage sentinels display as $0, never "$-1".
+    g_game_state.cashout.cash_out_blind = -1;
+    n = cashout_collect_rows(rows, CASHOUT_MAX_ROWS);
+    assert(rows[0].amount == 0);
+    assert(strcmp(cashout_chip_text(), "SMALL BLIND") == 0);
+
+    printf("PASSED (max %d rows, %.0f px of 131)\n", 9, full_h);
 }
 
 static void test_cashout_entry_shares_the_20_frame_curve(void) {
@@ -221,6 +275,7 @@ int main(void) {
     printf("=== test_cashout_components ===\n");
     test_cashout_declared_fills_are_paintable();
     test_cashout_overlay_fits_the_panel_rect();
+    test_cashout_ledger_model_fits_the_body();
     test_cashout_entry_shares_the_20_frame_curve();
     test_cashout_sidebar_composition();
     printf("All tests PASSED\n");
