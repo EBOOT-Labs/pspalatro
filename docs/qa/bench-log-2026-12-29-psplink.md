@@ -355,6 +355,40 @@ Flagged a criteria conflict to resolve: `hardware-bench.md` R6 expects
 333/166/166 — template expectation vs device reality needs owner/template
 adjudication before R6 can be marked PASS-full.
 
+## Session 11 + Workers E/F (Slice C NO-GO verified; 2684 run-sheet ready)
+
+Live capture (Dev037): `scrshot host0:/screen-s11.tga` landed (391,734 B,
+gitignored `build/screen-session11.tga`); device still enumerated after.
+No screen-change claim is made (owner navigation state unknown).
+
+**Worker E — Slice C checklist verification vs current tree: NO-GO**
+(prep ~95% accurate; no asset deletion attempted):
+- All 14 sidebar PNGs, manifest entries (`assets/manifest.json:180-332`),
+  generators, enum, tests and script refs still exist as the prep lists;
+  every named make target/script in the verification sequence exists.
+- Two prep defects: `src/draw_core.c` lines drifted +2 (load now `:561`,
+  reload `:1290`, from post-prep commit `062f49aa` blind-chip #8 — the only
+  post-prep commit touching listed files); and the prep **omits
+  `shop_info_118x100`** (`sidebar.h:12`, `draw_gameplay.c:572`,
+  manifest `:389`, generator `:186`) — dead like the other 13 but never
+  dispositioned; unwiring `g_shop_tex_names[]` wholesale would orphan it.
+- Blockers: Slice B eyeball verdict still unrecorded; full-14 vs bg-only
+  scope decision still open; `shop_info` gap. No new code blockers.
+
+**Worker F — #2684 slice-4 run-sheet fire-ready** (draft in worker
+worktree `.chief-report.md`; PR #75 merge pending):
+- Pre-flight (enumeration, plugin md5 `0dfed4b4…`, `ver`=v4.0.1, usbhostfs,
+  toolchain, skew check, rollback EBOOT staged); baselines per Makefile
+  (`-Ofast` arm dies ~f1063, `-O2` SLP-on arm ~f139); one
+  `optimize(...)` toggle per candidate F1–F4/S1–S4 with PASS (≥2× death
+  frame + clean exit + rendered scrshot) / FAIL / INCONCLUSIVE criteria.
+- Per-run capture: `scrshot host0:/screen-<CAND>.tga`, `thstat @user_main`,
+  `cp` newest `debug_*.log` only after game exit. Blockers stated:
+  `crash/2667-qa` not in-tree (manual New Run→blind→CROSS substitute;
+  RENDER_TEST/QA builds are smoke-only); device model/firmware still
+  unconfirmed in this log (`pspver` gave 6.6.0 in session 3; model text
+  not captured — do not assert PSP-3000 until captured).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
