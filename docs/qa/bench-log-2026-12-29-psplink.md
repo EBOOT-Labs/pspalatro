@@ -406,6 +406,48 @@ worktree `.chief-report.md`; PR #75 merge pending):
   `free_kb 16476/max_block_kb 16416` in-log matches `meminfo` to <300 B,
   fragmentation exactly 60.00 KiB, no growth over 928 frames. No deltas.
 
+## Follow-through wave (Workers A/B, 2026-12-30): R5 verdict + perf table
+
+**Worker A — R5 diff characterization.** Rerun reproduced exactly
+(102,253/130,560 px, ratio 0.783188, FAIL; conversion byte-verified).
+Regional split of over-tolerance pixels: row thirds 0.840/0.846/0.663,
+halves 0.788/0.779, corners 0.766–0.853, flat-background pixels 48% over,
+signed mean Δ only +2.9/−1.4/−2.1 per channel, best shift (0,0).
+Discriminators: not a capture artifact (exact conversion, alpha Δ=0,
+all permutations worse); not localized asset/text divergence (corners
+as bad as centre, no tint shift). **Verdict: animation-phase delta —
+expected live-vs-golden difference, not regression evidence**; equally,
+the uncontrolled comparison proves nothing either way. Proof of
+regression requires a same-condition recapture (deterministic
+frame-120 dump, same build) at ≤0.5% over tolerance (≤653 px).
+
+**Worker B — perf table from the _9 prefix** (416,434 B of 1,533,953 B;
+928 frames, menu-only; all prior numbers cross-checked, no deltas
+beyond draw-median rounding):
+
+| Field (µs) | Overall med/p95/max | Spike frames (132) | Normal (796) |
+|---|---|---|---|
+| total | 1934/72849/163187 | 71429/79393/163187 | 1880/9094/22937 |
+| audio | 78/70625/162243 | 69529/76703/162243 | 78/6822/11117 |
+| update | 92/5547/10059 | 79/760/7308 | 92/5734/10059 |
+| draw | 1004/1403/4710 | 998/1408/1534 | 1005/1403/4710 |
+| input | 604/698/814 | 21/23/167 | 606/700/814 |
+
+- **#66**: spikes never consecutive; cadence med 7 frames (gaps 7×112/
+  8×16). If persisted at 60 fps: ~8.6 stalls/s × ~70 ms → effective
+  rate collapses toward the spike-frame `fps` field median 14.0.
+- **#67**: draw identical on spike vs normal frames → draw does not
+  contribute to frame spikes (menu steady state). Top draw frame
+  (#928, 4710 µs) is the prefix's last frame — truncation suspect.
+- **#65**: no transition event in prefix; top `update_us` frames are
+  run-wide (f16–f906), not boot artefacts; `update_us` is bimodal
+  (60 frames >1000 µs, all >5000). Proving fields for a future
+  transition capture listed in Worker B's report.
+- **Memory**: flat — `free_kb` 16476 at every sample f59–899, slope 0.
+
+Device poll this window: no enumeration (parked; cable/port remedy from
+the close-out section still applies before any further live capture).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
