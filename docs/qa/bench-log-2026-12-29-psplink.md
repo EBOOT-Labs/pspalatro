@@ -61,9 +61,9 @@ human trigger.
 
 1. On the PSP: launch PSPalatro, keep it awake (disable auto-sleep or tap a button
    periodically — the link flapped within minutes, consistent with suspend).
-2. Confirm on host: `lsusb | grep 054c` and `/tmp/usbhostfs.log` showing the connection.
-3. Re-run the pty driver (`build/pspsh_driver.py` in the worktree, copied to host
-   `/tmp/`): `help <category>`, `modlist`, `thstat`, `meminfo`, `ls ms0:/PSP/GAME/PSPalatro/`,
+2. Confirm on host: `lsusb | grep 054c` and the host's usbhostfs log showing the connection.
+3. Re-run the pty driver (`build/pspsh_driver.py` in the worktree, copied to the host's
+   temp dir): `help <category>`, `modlist`, `thstat`, `meminfo`, `ls ms0:/PSP/GAME/PSPalatro/`,
    `cat` the per-build debug log, then `scripts/bench-log-report.py` on it host-side.
 4. For R5: owner presses SELECT+SQUARE in-game, then retrieve `screen.tga` via fileio.
 
@@ -173,7 +173,7 @@ One session (`thstat @main_thread`, `ls ms0:/PSP/GAME/PSPALATRO/`, `scrshot`):
 - `thstat @main_thread` → **no output at all** (the `@name` form parses but
   returns nothing for this thread in v4; try `thstat @user_main` or a numeric
   UID from `thlist` next window).
-- `ls` full listing banked host-side (`/tmp/bench/s5.txt`, 108 lines).
+- `ls` full listing banked host-side (session transcript, 108 lines).
   Newest log in the dir: `debug_v0.16.0+15_81dfc4e_9.log`, 469,284 B,
   29-12-2026 23:18 (the post-fix launches _3–_8 are still zero-byte;
   _9 is the first non-empty post-fix log).
