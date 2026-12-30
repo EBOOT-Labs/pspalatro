@@ -49,13 +49,15 @@ human trigger.
 
 | # | Subsystem | Verdict | Evidence | Notes |
 |---|-----------|---------|----------|-------|
-| R1 | Audio-on init | PASS-log / ear PENDING-OWNER | _9 log: `audio_callback_len 1024/1024` (session 7); Worker C: 132/928 frames `audio_us`>50ms periodic ~7-frame cadence, 1 underrun | Owner: ~5 min audio-on play, clicks y/n, cp log after exit |
-| R2 | Power/suspend | PENDING-OWNER | no `suspend_cb` ever observed | Owner: POWER once mid-round + resume, round intact y/n, cp log |
-| R3 | Save during power loss | PENDING-OWNER | no battery pull at any phase | Owner: pull at tmp / dst→bak / tmp→dst, reboot, loaded vs .bak |
-| R4 | Memory-stick FAT | PENDING-OWNER | single stick (type UNKNOWN) | Owner: second stick save cycle + boot, cp log |
-| R5 | VRAM/framebuffer | HOLD (compare FAIL vs golden) | `scrshot` 480×272 BMP proven (sessions 6–10); menu vs golden ratio 0.783 vs 0.005 budget = timing divergence, not re-record basis (session 9) | Owner: `scrshot` per scoped screen (booster/booster_hand/ingame/runinfo) |
-| R6 | CPU frequency | PASS-log default / OC PENDING-OWNER | `clock_readback 333/166/166` + `devstat` consistent (sessions 3/7/8); note template's 222 expectation conflicts with this device's 333 stock | Owner: overclock-on readback + felt-fps/thermals |
-| R7 | Input on silicon | PENDING-OWNER | no PAD readout banked | Owner: DEBUG build, PAD at rest 30 s + full stick travel, note/photo |
+| R1 | Audio-on init | PASS-log-only / PENDING-OWNER (ears) | `audio_callback_len 1024/1024` PASS in _9 prefix/full/session-18/19 logs; spikes persist 14–18% of frames `audio_us`>50ms in every sample (132/928; 3,491/23,498=14.9%; 1,160/8,252=14.1%; 116/648=17.9%) with 1–4 underruns — prima facie audible-dropout evidence, cause unmeasured | Owner: ~5 min audio-on play (ideally PSPLink-disconnected), clicks/dropouts y/n; ear half is load-bearing and could convert R1 to FAIL |
+| R2 | Power/suspend | PENDING-OWNER | No `suspend_cb` ever observed in any log (_2, _9 full/prefix, s18, s19) | Owner: POWER once mid-round + resume, round intact y/n, capture log |
+| R3 | Save during power loss | PENDING-OWNER | No battery pull at any phase (tmp / dst→bak / tmp→dst); no `cksum_fail`/recovery evidence | Owner: pull at dst→bak first (highest risk), reboot, loaded vs recovered-from-.bak, cp log + stick files |
+| R4 | Memory-stick FAT | PENDING-OWNER | Single stick only; stick type UNKNOWN | Owner: save cycle + boot on second stick (UMA vs PRO Duo), cp log |
+| R5 | VRAM/framebuffer | HOLD | `scrshot` 480×272 BMP path proven; Mac compare done 3×: menu ~78% over tolerance = FAIL-as-measured but Worker A regional analysis attributes it to animation-phase delta (uncontrolled compare proves nothing either way); scoped screens have Mac frames but no captures; on-stick SELECT+SQUARE `screen.tga` never fired | Single owner action: navigate to booster/booster_hand/ingame/runinfo and `scrshot` each in one pspsh window; menu regression proof additionally needs same-condition deterministic frame-120 recapture (≤653 px), not a live scrshot. No re-record indicated |
+| R6 | CPU frequency | PASS-log (stock) / PENDING-OWNER + ADJUDICATION | `clock_readback 333/166/166` (sessions 7/12/18/19) + `devstat` 0x14D=333/0xA6=166 consistent (sessions 3/8/14/17) | **Adjudication needed:** template expects 222/111/166 default → 333/333/166 OC; this device stock-reads 333/166/166 (matches neither). Owner/template decision: confirm model's stock table and amend expected default, or record 333/166/166 as stock baseline + define OC tuple. Then: OC-on readback + felt-fps/thermals |
+| R7 | Input on silicon | PENDING-OWNER | No PAD readout banked; no DEBUG overlay capture (49+ menu presses in logs, no rest-state Lx/Ly/BTN) | Owner: DEBUG build, PAD at rest 30 s + full stick travel, note/photo of overlay |
+
+Worker 2 audit summary: **0 of 7 rows closable on existing evidence** — R1/R6 log halves banked; everything remaining is an owner trigger (ears, switch, battery, second stick, navigation, OC toggle) or the R6 adjudication. Consistent with the session-10 audit.
 
 ## Relaunch instruction (exact)
 
