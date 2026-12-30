@@ -47,9 +47,9 @@
 <body>
 <h1>Proposal — Boot sequence: EBOOT mark → Jimbo → game</h1>
 <div class="lead">
-  Three beats, no extra copy: <b>1)</b> the EBOOT Labs pixel boot mark holds alone on black; <b>2)</b> the screen clears and
-  <b>Jimbo</b> is typewritten in black-and-white ASCII, top to bottom and left to right; <b>3)</b> once Jimbo is complete the
-  boot hands off to the game. No brand text, no progress rail, no labels.
+  Three smooth beats, no extra copy: <b>1)</b> the EBOOT Labs pixel boot mark eases in, holds, then dissolves away; <b>2)</b> <b>Jimbo</b>
+  is typewritten in black-and-white ASCII, top to bottom and left to right; <b>3)</b> once Jimbo is complete, the frame eases out
+  into the game. No brand text, no progress rail, no labels.
 </div>
 <div class="toolbar">
   <button id="replay" type="button">Replay</button>
@@ -77,9 +77,10 @@
     </ul>
     <div class="timeline">
       <b>Timeline</b><br>
-      <span>0.0–1.1 s</span> EBOOT boot mark<br>
-      <span>1.1–3.7 s</span> Jimbo types row by row<br>
-      <span>3.7–4.7 s</span> hold, then fade into the game
+      <span>0.0–0.3 s</span> EBOOT mark eases in<br>
+      <span>0.3–1.0 s</span> logo holds; 1.0–1.4 s dissolves out<br>
+      <span>1.3–3.5 s</span> Jimbo types row by row<br>
+      <span>3.5–4.1 s</span> Jimbo holds; 4.1–4.55 s eases into game
     </div>
   </aside>
 </div>
@@ -111,40 +112,57 @@ ascii.innerHTML = html;
 const spans = ascii.querySelectorAll('.ch');
 spans.forEach((el, i) => { chars[i].el = el; });
 
-const LOGO_HOLD = 1.1, TYPE_SECS = 2.6, HOLD_SECS = 0.8, FADE_SECS = 0.45;
-const T_TYPE0 = LOGO_HOLD;
-const T_TYPE1 = T_TYPE0 + TYPE_SECS;
-const T_HOLD1 = T_TYPE1 + HOLD_SECS;
-const T_FADE1 = T_HOLD1 + FADE_SECS;
+/* Smooth transition timeline (seconds):
+ *   logo eases in 0.00–0.30, holds to 1.00, dissolves out 1.00–1.42
+ *   Jimbo starts typing at 1.30 (slight cross-dissolve) through 3.55
+ *   finished Jimbo holds to 4.15, then eases out to game by 4.62
+ */
+const LOGO_IN_END = 0.30, LOGO_OUT_START = 1.00, LOGO_OUT_END = 1.42;
+const TYPE_START = 1.30, TYPE_END = 3.55;
+const HOLD_END = 4.15, FADE_END = 4.62;
 let raf = 0, start = 0, running = false;
 
 function reset() {
   chars.forEach(c => { c.on = false; c.el.classList.remove('on'); });
   caret.style.opacity = '0';
   logo.style.opacity = '0';
-  logo.style.transform = 'scale(0.92)';
+  logo.style.transform = 'scale(0.9)';
   fade.style.opacity = '0';
   art.style.opacity = '1';
 }
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function smoother(t) { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (t * 6 - 15) + 10); }
 
 function frame(now) {
   if (!running) return;
   const t = (now - start) / 1000;
 
-  // Phase 1: EBOOT logo only.
-  if (t < LOGO_HOLD) {
-    const p = Math.min(1, t / 0.35);
-    const e = easeOutCubic(p);
-    logo.style.opacity = String(e);
-    logo.style.transform = `scale(${(0.92 + 0.08 * e).toFixed(4)})`;
+  // ── Phase 1: EBOOT logo eases in, holds, dissolves out ──
+  let logoOpacity = 0, logoScale = 0.9;
+  if (t < LOGO_IN_END) {
+    const e = easeOutCubic(t / LOGO_IN_END);
+    logoOpacity = e;
+    logoScale = 0.9 + 0.1 * e;
+  } else if (t < LOGO_OUT_START) {
+    logoOpacity = 1;
+    logoScale = 1;
+  } else if (t < LOGO_OUT_END) {
+    const e = smoother((t - LOGO_OUT_START) / (LOGO_OUT_END - LOGO_OUT_START));
+    logoOpacity = 1 - e;
+    logoScale = 1 + 0.045 * e;
+  }
+  logo.style.opacity = String(logoOpacity);
+  logo.style.transform = `scale(${logoScale.toFixed(4)})`;
+
+  // ── Phase 2: Jimbo types from top to bottom / left to right ──
+  if (t < TYPE_START) {
+    art.style.opacity = '0';
     caret.style.opacity = '0';
     fade.style.opacity = '0';
-  } else if (t < T_TYPE1) {
-    // Phase 2: Jimbo typewriter, top to bottom / left to right.
-    logo.style.opacity = '0';
-    const p = Math.min(1, (t - T_TYPE0) / TYPE_SECS);
+  } else if (t < TYPE_END) {
+    art.style.opacity = '1';
+    const p = Math.max(0, (t - TYPE_START) / (TYPE_END - TYPE_START));
     const typed = p * rows * cols;
     for (const c of chars) {
       if (!c.on && c.pos < typed) { c.on = true; c.el.classList.add('on'); }
@@ -162,22 +180,26 @@ function frame(now) {
     caret.style.top = (top + row * lineH) + 'px';
     caret.style.width = '4px';
     caret.style.height = '5px';
-    caret.style.opacity = p < 1 ? '1' : '0';
-    fade.style.opacity = '0';
-  } else if (t < T_HOLD1) {
-    // Hold the finished Jimbo frame (ensure every char is visible).
-    for (const c of chars) { if (!c.on) { c.on = true; c.el.classList.add('on'); } }
-    caret.style.opacity = '0';
+    caret.style.opacity = '1';
+    // art fades up quickly as the logo dissolves away
+    art.style.opacity = String(Math.min(1, 0.25 + p * 8));
     fade.style.opacity = '0';
   } else {
-    // Phase 3: fade out into the game.
+    // ── Phase 3: hold, then ease out into the game ──
     for (const c of chars) { if (!c.on) { c.on = true; c.el.classList.add('on'); } }
-    caret.style.opacity = '0';
-    fade.style.opacity = String(Math.min(1, (t - T_HOLD1) / FADE_SECS));
+    caret.style.opacity = t < TYPE_END + 0.12 ? String(Math.max(0, 1 - (t - TYPE_END) / 0.12)) : '0';
+    if (t < HOLD_END) {
+      art.style.opacity = '1';
+      fade.style.opacity = '0';
+    } else {
+      const e = smoother((t - HOLD_END) / (FADE_END - HOLD_END));
+      art.style.opacity = String(1 - e);
+      fade.style.opacity = String(e * 0.0); // screen goes to black with the art
+    }
   }
 
-  if (t < T_FADE1 + 0.05) raf = requestAnimationFrame(frame);
-  else { running = false; }
+  if (t < FADE_END + 0.06) raf = requestAnimationFrame(frame);
+  else { running = false; art.style.opacity = '0'; caret.style.opacity = '0'; }
 }
 function play() {
   cancelAnimationFrame(raf);
