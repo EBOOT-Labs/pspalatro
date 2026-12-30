@@ -49,13 +49,13 @@ human trigger.
 
 | # | Subsystem | Verdict | Evidence | Notes |
 |---|-----------|---------|----------|-------|
-| R1 | Audio-on init | PENDING-OWNER | debug log not retrieved; ear check pending | Relaunch: `cat` the per-build debug log via fileio, then `bench-log-report.py` |
-| R2 | Power/suspend | PENDING-OWNER | needs physical POWER press + resume | Capture automatable after trigger |
-| R3 | Save during power loss | PENDING-OWNER | needs battery pull at each phase | Post-boot log/file checks automatable |
-| R4 | Memory-stick FAT | PENDING-OWNER | needs second stick | — |
-| R5 | VRAM/framebuffer | PENDING-OWNER | no dump command in pspsh surface; in-game TGA dump needs owner trigger (SELECT+SQUARE), then retrieve via fileio and run golden compare | — |
-| R6 | CPU frequency | PENDING-OWNER | `clock_readback` lives in the debug log (not retrieved); overclock variant needs settings change + reboot | Log half fully automatable on relaunch |
-| R7 | Input on silicon | PENDING-OWNER | PAD readout is DEBUG-overlay only; needs screen capture or human eyes | — |
+| R1 | Audio-on init | PASS-log / ear PENDING-OWNER | _9 log: `audio_callback_len 1024/1024` (session 7); Worker C: 132/928 frames `audio_us`>50ms periodic ~7-frame cadence, 1 underrun | Owner: ~5 min audio-on play, clicks y/n, cp log after exit |
+| R2 | Power/suspend | PENDING-OWNER | no `suspend_cb` ever observed | Owner: POWER once mid-round + resume, round intact y/n, cp log |
+| R3 | Save during power loss | PENDING-OWNER | no battery pull at any phase | Owner: pull at tmp / dst→bak / tmp→dst, reboot, loaded vs .bak |
+| R4 | Memory-stick FAT | PENDING-OWNER | single stick (type UNKNOWN) | Owner: second stick save cycle + boot, cp log |
+| R5 | VRAM/framebuffer | HOLD (compare FAIL vs golden) | `scrshot` 480×272 BMP proven (sessions 6–10); menu vs golden ratio 0.783 vs 0.005 budget = timing divergence, not re-record basis (session 9) | Owner: `scrshot` per scoped screen (booster/booster_hand/ingame/runinfo) |
+| R6 | CPU frequency | PASS-log default / OC PENDING-OWNER | `clock_readback 333/166/166` + `devstat` consistent (sessions 3/7/8); note template's 222 expectation conflicts with this device's 333 stock | Owner: overclock-on readback + felt-fps/thermals |
+| R7 | Input on silicon | PENDING-OWNER | no PAD readout banked | Owner: DEBUG build, PAD at rest 30 s + full stick travel, note/photo |
 
 ## Relaunch instruction (exact)
 
@@ -321,6 +321,39 @@ Rerun command (Mac clone): `python3 tests/integration/golden/compare_frames.py
 
 Worker B (#2684 slice-4 bisect prep) integrated as its own doc PR from
 `agent/psp-worker-bisect-prep` (see PR list); not part of this log's rows.
+
+## Session 10 + Workers C/D (perf quantification; row audit; no row closable yet)
+
+Live capture (Dev036): `scrshot host0:/screen-s10.tga` landed (391,734 B,
+gitignored `build/screen-session10.tga`); `meminfo` identical to sessions
+1/3 (user partition free 16,871,680 B / max block 16,810,240 B). Device
+survived the session again.
+
+**Worker C — measured from the _9 prefix copy** (416,434 B of 1,533,953 B;
+4,720 events, 928 `frame_end`, menu-only ~15 s):
+- Frame times: `total_us` med 1,934 / max 163,187 µs; `draw_us` med 1,005 /
+  max 4,710 (0/928 frames draw >16.7 ms; draw = 52% of median frame —
+  #67 menu baseline); `update_us` med 92 / max 10,059.
+- **#66 audio**: bimodal — 132/928 frames (14.2%) `audio_us` >50 ms on a
+  ~7-frame cadence (spike medians: audio 69,534 µs, total 71,440 µs,
+  update/draw at idle → spikes are audio-attributable arithmetically);
+  1 `audio_underrun` (f58); callback length still 1024/1024. Same order as
+  _2's isolated 68,831 µs spike, but periodic here. Cause/cadence and
+  persistence without PSPLink/in gameplay: NOT yet measured.
+- **#65**: not present in _9 (no transition occurred; menu only). Prior
+  v4468 transition figures remain banked text, not recomputed.
+- Memory: user partition 40.2% free (matches _9 `free_kb`), fragmentation
+  ~60 KiB. Owner capture list for #65/#66/#67 (transition route, 10-min
+  audio soak, 5 s holds on densest screens, exit-game-before-`cp`, clean
+  no-PSPLink repeat) is in Worker C's report to the lead session.
+
+**Worker D — row audit**: refreshed Rows table above. **Closable-now
+rows: none** (R1 ears and R6 overclock/feel are unmet human-sense
+criteria; R5's banked compare fails; R2/R3/R4/R7 never triggered).
+Flagged a criteria conflict to resolve: `hardware-bench.md` R6 expects
+222/111/166 default then 333 overclocked, but this device stock-reads
+333/166/166 — template expectation vs device reality needs owner/template
+adjudication before R6 can be marked PASS-full.
 
 ## Failures
 
