@@ -430,6 +430,41 @@ static void test_v20_save_boss_fields_migrate(void) {
 }
 
 /* ═══ #2793: v16 stage + shop snapshot round-trip ═════════════════════ */
+/* Sweep 4: reroll fields were copied raw on load, unlike every
+ * neighbouring shop count. A forged save (checksum is a trivial XOR)
+ * with negative reroll_cost would mint money per reroll; a huge
+ * rerolls+base could overflow the cost computation. Load must clamp. */
+static void test_reroll_fields_clamped_on_load(void) {
+    test_remove_save_files();
+    struct SaveData s;
+    memset(&s, 0, sizeof(s));
+    s.magic = SAVE_MAGIC;
+    s.version = 22;
+    s.ante = 2;
+    s.run.ante = 2;
+    s.stage = GAME_STAGE_SHOP;
+    s.sub_stage = GAME_SUBSTAGE_SHOP_MAIN;
+    s.shop.rerolls = -3;
+    s.shop.reroll_cost = -5;
+    size_t full_size = save_struct_size(22);
+    assert(full_size == sizeof(struct SaveData));
+    uint8_t *buf = (uint8_t *)malloc(full_size + 1);
+    assert(buf);
+    memcpy(buf, &s, full_size);
+    buf[full_size] = test_xorsum(buf, full_size);
+    FILE *f = fopen("save.dat", "wb");
+    assert(f);
+    assert(fwrite(buf, 1, full_size + 1, f) == full_size + 1);
+    fclose(f);
+    free(buf);
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == true);
+    assert(g_game_state.shop.rerolls >= 0);
+    assert(g_game_state.shop.reroll_cost >= 0);
+    test_remove_save_files();
+    printf("  PASS: forged negative reroll fields clamp on load\n");
+}
+
 static void test_run_checkpoint_round_trip(void) {
     test_remove_save_files();
     memset(&g_game_state, 0, sizeof(g_game_state));
@@ -1807,6 +1842,7 @@ int main(void)
     test_v18_save_planets_fallback();
     test_v19_save_ecto_minus_default();
     test_v20_save_boss_fields_migrate();
+    test_reroll_fields_clamped_on_load();
     test_run_checkpoint_round_trip();
     test_v12_save_migration();
     test_v2_profile_migration();

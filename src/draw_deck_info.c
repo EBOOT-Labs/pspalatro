@@ -48,6 +48,8 @@ void game_draw_offscreen_deck_info(void) {
         if (g_game_state.deck_info.partial) {
             card = g_game_state.current_deck.cards[i];
         }
+        if (!card)
+            continue; /* hole in the deck array: skip, never deref */
 
         for (int j = 0; j < CARD_RANK_COUNT; j++) {
             if (card->rank == j) {
@@ -84,6 +86,8 @@ void game_draw_offscreen_deck_info(void) {
 
     for (int i = 0; i < g_game_state.full_deck.card_count; i++) {
         struct Card *card = g_game_state.full_deck.cards[i];
+        if (!card)
+            continue; /* hole in the deck array: skip, never deref */
         if (card->suit >= 4)
             continue; /* corrupt/forged state must not bucket into adjacent arrays */
 

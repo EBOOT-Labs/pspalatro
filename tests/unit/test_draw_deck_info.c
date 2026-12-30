@@ -55,6 +55,22 @@ static void test_out_of_range_suit_is_skipped(void) {
     printf("PASS: out-of-range suit is skipped, no bucket corruption\n");
 }
 
+/* Sweep 4: a NULL hole in the deck array (count exceeds filled entries)
+ * must be skipped, never dereferenced — the rank comparator already
+ * NULL-guards, these loops did not. */
+static void test_null_card_hole_is_skipped(void) {
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    g_game_state.full_deck.cards[0] = NULL;
+    g_game_state.full_deck.card_count = 1;
+    g_game_state.deck_info.partial = false;
+
+    game_draw_offscreen_deck_info();
+
+    for (int s = 0; s < 4; s++)
+        assert(g_game_state.deck_info.card_count[s] == 0);
+    printf("PASS: NULL card hole is skipped, no deref\n");
+}
+
 static void test_current_card_y_out_of_range_draws_hint_line_only(void) {
     memset(&g_game_state, 0, sizeof(g_game_state));
     g_game_state.deck_info.partial = true;
@@ -70,6 +86,7 @@ static void test_current_card_y_out_of_range_draws_hint_line_only(void) {
 
 int main(void) {
     test_out_of_range_suit_is_skipped();
+    test_null_card_hole_is_skipped();
     test_current_card_y_out_of_range_draws_hint_line_only();
     printf("OK: deck-info index guards\n");
     return 0;

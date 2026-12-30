@@ -468,6 +468,8 @@ int game_util_get_reroll_cost(void) {
     // not just a free first reroll at the normal $5 base.
     int base = g_game_state.modifiers.d6_free_reroll ? 0 : g_game_state.shop.reroll_cost;
     int cost = g_game_state.shop.rerolls + base;
+    if (cost < 0)
+        cost = 0; /* corrupt live state must never price a reroll negative */
     // Challenge: inflation
     if (g_game_state.modifiers.challenge_active)
     {

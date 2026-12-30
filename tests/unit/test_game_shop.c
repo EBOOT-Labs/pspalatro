@@ -555,6 +555,14 @@ static void test_shop_pricing(void)
     assert(game_util_get_reroll_cost() == 5 + 3);
     printf("  reroll cost (3 rerolls): $%d\n", game_util_get_reroll_cost());
 
+    /* Forged/corrupt live state must never price a reroll negative
+     * (negative cost would mint money on every reroll). */
+    g_game_state.shop.reroll_cost = -5;
+    g_game_state.shop.rerolls = 0;
+    assert(game_util_get_reroll_cost() >= 0);
+    g_game_state.shop.reroll_cost = 5;
+    g_game_state.shop.rerolls = 0;
+
     printf("PASS\n");
 }
 

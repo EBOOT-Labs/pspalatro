@@ -747,8 +747,12 @@ bool game_load_run() {
         g_game_state.shop.total_boosters = CLAMP(g_settings.shop_booster_slots, 0, MAX_BOOSTERS);
         g_game_state.shop.item_count = CLAMP(save.shop.item_count, 0, MAX_ITEM_TYPES);
         g_game_state.shop.booster_count = CLAMP(save.shop.booster_count, 0, g_game_state.shop.total_boosters);
-        g_game_state.shop.rerolls = save.shop.rerolls;
-        g_game_state.shop.reroll_cost = save.shop.reroll_cost;
+        /* Sweep 4: these two were the only shop fields copied raw. A
+         * forged negative reroll_cost mints money per reroll; huge
+         * values overflow rerolls+base in the cost computation. Caps
+         * are far above any legitimate per-visit values. */
+        g_game_state.shop.rerolls = CLAMP(save.shop.rerolls, 0, 100000);
+        g_game_state.shop.reroll_cost = CLAMP(save.shop.reroll_cost, 0, 1000000);
         g_game_state.shop.voucher_type =
             (save.shop.voucher_type >= -1 && save.shop.voucher_type < VOUCHER_TYPE_COUNT) ? save.shop.voucher_type : -1;
         g_game_state.shop.voucher_available = save.shop.voucher_available != 0;
