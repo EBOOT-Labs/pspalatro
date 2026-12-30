@@ -551,6 +551,26 @@ both dead:
 Nothing captured this window; _9 discrepancy (session 14) unresolved.
 No further retries per window instructions. Human rows unchanged.
 
+## Session 16 (cable reseated by owner — still resetting)
+
+Owner reseated/plugged the cable and relaunched. Result: enumerated
+(Dev062, hostfs `Connected`), batched session (`ver`, `devstat`, `ls`,
+`scrshot`) echoed commands but produced **no device output and no
+capture file**. Host `dmesg` shows the pattern persists at the same
+hub port:
+
+```
+usb 1-2.4: New USB device found ... Product: "PSP" Type B   (t=172553.9)
+usb 1-2.4: reset high-speed USB device number 62             (t=172564.9, +11 s)
+usb 1-2.4: reset high-speed USB device number 62             (t=172565.1)
+usb 1-2.4: reset high-speed USB device number 62             (t=172565.4)
+```
+
+Reseating at the same hub port (1-2.4) did not fix it. Remaining
+remedy per the close-out checklist: different known-good **data**
+cable and/or a **direct rear port bypassing the VIA hub**, then the
+10 s-clean-enumeration stability criterion before any pspsh session.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
