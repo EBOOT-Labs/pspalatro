@@ -384,8 +384,6 @@ bool game_util_can_play_hand(void) {
     if (game_util_boss_is_disabled())
         return true;
 
-    int hand = g_game_state.scoring.current_poker_hand;
-
     // #1545: the reference's The Psychic carries debuff.h_size_ge = 5 (game.lua:285),
     // which rejects *fewer* than five cards — so six and up are legal. This read
     // `!= 5` and refused hands the reference allows, which only bites once hand size

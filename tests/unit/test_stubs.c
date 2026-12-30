@@ -1718,6 +1718,9 @@ __attribute__((weak)) bool game_util_has_scoring_cards_rank(int r) {
 __attribute__((weak)) bool game_util_can_play_hand(void) {
     return true;
 }
+__attribute__((weak)) bool game_util_hand_is_rejected_by_boss(void) {
+    return false;
+}
 __attribute__((weak)) int game_util_get_new_tarot_type_enabled(int *ex, int c) {
     (void)ex;
     (void)c;
