@@ -348,6 +348,30 @@ bool game_util_is_joker_debuffed(struct BossState *boss, int joker_index) {
     return false;
 }
 
+// Reference Blind:debuff_hand return-true arms: The Psychic's h_size_ge,
+// The Eye's repeat lock and The Mouth's hand-type lock. These are the hands
+// the reference plays as a 0-score "Not Allowed!" hand and then evaluates the
+// Joker `debuffed_hand` context (Matador pays $8). They are also the hands
+// game_util_can_play_hand() rejects as illegal; the input path lets the play
+// through so the scoring coroutine can pay Matador and consume the hand.
+bool game_util_hand_is_rejected_by_boss(void) {
+    int boss = game_util_active_boss();
+    if (boss < 0 || game_util_boss_is_disabled())
+        return false;
+    int hand = g_game_state.scoring.current_poker_hand;
+    bool valid_hand = hand > GAME_POKER_HAND_NONE && hand < GAME_POKER_HAND_COUNT;
+
+    // #1545: h_size_ge = 5 rejects fewer than five cards (six and up are legal).
+    if (boss == BOSS_TYPE_THE_PSYCHIC && g_game_state.scoring.selected_cards_count < 5)
+        return true;
+    if (boss == BOSS_TYPE_THE_EYE && valid_hand && g_game_state.boss.boss_eyes_used[hand])
+        return true;
+    if (boss == BOSS_TYPE_THE_MOUTH && g_game_state.boss.boss_mouth_hand >= 0 &&
+        hand != g_game_state.boss.boss_mouth_hand)
+        return true;
+    return false;
+}
+
 bool game_util_can_play_hand(void) {
     int boss = game_util_active_boss();
     if (boss < 0)
@@ -366,16 +390,8 @@ bool game_util_can_play_hand(void) {
     // which rejects *fewer* than five cards — so six and up are legal. This read
     // `!= 5` and refused hands the reference allows, which only bites once hand size
     // exceeds five.
-    if (boss == BOSS_TYPE_THE_PSYCHIC && g_game_state.scoring.selected_cards_count < 5)
+    if (game_util_hand_is_rejected_by_boss())
         return false;
-
-    if (boss == BOSS_TYPE_THE_EYE && g_game_state.boss.boss_eyes_used[hand])
-        return false;
-
-    if (boss == BOSS_TYPE_THE_MOUTH) {
-        if (g_game_state.boss.boss_mouth_hand >= 0 && hand != g_game_state.boss.boss_mouth_hand)
-            return false;
-    }
 
     // #1545: The Serpent's restriction was removed. The reference gives it
     // `debuff = {}` — no hand-shape rule — and so does every document in this repo:
@@ -704,6 +720,14 @@ void game_util_apply_hand_start_boss_effects(void) {
     int boss = game_util_active_boss();
     if (boss < 0 || game_util_boss_is_disabled())
         return;
+    // Reference Blind:debuff_hand returns true for The Psychic/Eye/Mouth
+    // rejections: the hand is a 0-score "Not Allowed!" play, triggered is set
+    // true so Jokers in the debuffed_hand context (Matador) pay, and none of
+    // the score-time state below runs.
+    if (game_util_hand_is_rejected_by_boss()) {
+        g_game_state.boss.boss_triggered = true;
+        return;
+    }
     int hand = g_game_state.scoring.current_poker_hand;
     bool valid_hand = hand > GAME_POKER_HAND_NONE && hand < GAME_POKER_HAND_COUNT;
 

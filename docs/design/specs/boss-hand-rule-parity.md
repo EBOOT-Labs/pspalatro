@@ -156,13 +156,16 @@ rule beside its data, or say why not.
 
 ## Correction (#2933)
 
-The port's refusal model is a deliberate deviation, not the reference's behaviour: the
-reference allows the play and scores the hand 0, while the port refuses before the play
-(with the pre-play warning) and therefore does not consume the hand or trigger Matador for a
-rejected hand. The data rules (Psychic `h_size_ge = 5`, Eye/Mouth state, disabled exemption)
-still match the reference. The deviation is registered in
-[`docs/feature-parity.md`](../../feature-parity.md#deliberate-deviations), and the state/timing
-fixes are pinned by `test_boss_effects.c` and `test_events_score.c` (#2933).
+The port's refusal model was a deliberate deviation, not the reference's behaviour: the
+reference allows the play and scores the hand 0, while the port refused before the play
+(with the pre-play warning) and therefore did not consume the hand or trigger Matador for a
+rejected hand. The Psychic, Eye and Mouth now follow the reference path — the input layer
+lets the play through, scoring pays Matador from the `debuffed_hand` context and scores 0,
+and the hand is consumed (`game_util_hand_is_rejected_by_boss`). Cerulean Bell's pre-play
+refusal remains the one deviation, registered in
+[`docs/feature-parity.md`](../../feature-parity.md#deliberate-deviations). The data rules
+(Psychic `h_size_ge = 5`, Eye/Mouth state, disabled exemption) match the reference, pinned
+by `test_boss_effects.c` and `test_events_score.c`.
 
 ## Outcome
 

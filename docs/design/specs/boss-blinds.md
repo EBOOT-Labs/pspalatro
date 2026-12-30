@@ -175,10 +175,12 @@ cards move and scoring cards are marked, before pre-score Jokers):
   the run's played-hand counts with the higher-tier hand winning ties (reference
   `state_events.lua:129-138`).
 
-**Deliberate deviation:** the port enforces The Psychic/Eye/Mouth (and Cerulean Bell's
-forced-card check) before play and shows the pre-play warning instead of letting the
-reference play a 0-score "Not Allowed!" hand and trigger Matador's `debuffed_hand` branch.
-See [`boss-hand-rule-parity.md`](boss-hand-rule-parity.md).
+The Psychic/Eye/Mouth hand-rule rejections follow the reference "Not Allowed!" path: the
+input layer lets the play reach scoring, `game_util_hand_is_rejected_by_boss()` identifies it,
+the hand scores 0 and consumes a hand, `boss_triggered` is armed, and Matador pays from the
+`debuffed_hand` context. **Deliberate deviation (Cerulean Bell only):** a play omitting the
+forced card is still refused pre-play with the warning; see
+[`boss-hand-rule-parity.md`](boss-hand-rule-parity.md).
 
 ### 4.5 Modify hand — `Blind:modify_hand` (`blind.lua:510-517`)
 
@@ -238,7 +240,8 @@ blind and cleared only here (reference `state_events.lua:265-267`).
 Matador pays $8 per copy when `boss_triggered` is true during `joker_main`. The flag is armed
 by a debuffed scoring card, The Flint, The Arm (level > 1) or The Ox (matching hand), stays
 true for the hand so every Matador copy pays, and is reset at the next play / score start.
-Rejected-hand Matador payouts do not happen because of the pre-play refusal deviation above.
+Rejected Psychic/Eye/Mouth hands also arm Matador through the reference `debuffed_hand`
+branch: the hand scores 0, consumes a hand, and each effective Matador copy pays $8.
 
 ---
 

@@ -202,7 +202,29 @@ static bool events_score_phase_setup(void) {
         // dollars on a most-played hand, and a debuffed scoring card arms
         // Matador. Runs after the played cards are moved/selected and before
         // pre-score jokers; The Flint's modify_hand runs after pre-score jokers.
+        const bool rejected = game_util_hand_is_rejected_by_boss();
         game_util_apply_hand_start_boss_effects();
+        if (rejected) {
+            // Reference evaluate_play's "Not Allowed!" branch: 0 score, no card
+            // scoring, Jokers evaluated with context.debuffed_hand. Only Matador
+            // reacts: $8 per effective copy when the blind triggered.
+            int matadors = game_util_get_joker_type_count(JOKER_TYPE_MATADOR);
+            if (matadors > 0) {
+                g_game_state.economy.wealth += 8 * matadors;
+                audio_play_sfx(SFX_COIN, 0.4f);
+                debug_log_event(DBG_CAT_BOSS, DBG_LVL_INFO, "matador_rejected_hand", "copies_i", matadors,
+                                "dollars_i", 8 * matadors, NULL);
+            }
+            g_game_state.scoring.current_base_chips = 0;
+            g_game_state.scoring.current_base_mult = 0;
+            g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_NONE;
+            g_game_state.scoring.current_xmult = 1.0;
+            g_game_state.hand_score_display.display_hand_score = 0;
+            g_game_state.hand_score_display.display_total_score = g_game_state.scoring.score;
+            g_automated_event->stage = SCORE_SWEEP_PLAYED_CARDS;
+            g_automated_event->frame_count = 0;
+            return false;
+        }
     }
 
     // *************

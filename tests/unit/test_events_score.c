@@ -2315,6 +2315,46 @@ static double boss_score_pair_case(int boss, int pair_level, int matador_count, 
     return g_game_state.scoring.score;
 }
 
+static void test_boss_rejected_hand_pays_matador(void) {
+    /* A rejected hand (The Eye repeat) is a 0-score "Not Allowed!" hand in the
+       reference: Matador still pays $8 per copy from the debuffed_hand branch,
+       and the hand scores 0 instead of its pair value. */
+    reset_state();
+    g_game_state.run.blind = GAME_BLIND_BOSS;
+    g_game_state.boss.current_boss = BOSS_TYPE_THE_EYE;
+    g_game_state.economy.wealth = 0;
+    g_game_state.poker_hands.poker_hand_base_chips[GAME_POKER_HAND_PAIR] = 10;
+    g_game_state.poker_hands.poker_hand_base_mult[GAME_POKER_HAND_PAIR] = 2;
+    memset(g_bs_pair, 0, sizeof(g_bs_pair));
+    for (int i = 0; i < 2; i++) {
+        g_bs_pair[i].rank = CARD_RANK_2;
+        g_bs_pair[i].suit = (uint8_t)i;
+        g_bs_pair[i].selected = true;
+    }
+    g_game_state.played_hand.card_count = 2;
+    g_game_state.played_hand.cards[0] = &g_bs_pair[0];
+    g_game_state.played_hand.cards[1] = &g_bs_pair[1];
+    g_game_state.scoring.scoring_card_count = 2;
+    g_game_state.scoring.selected_cards_count = 2;
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_PAIR;
+    g_game_state.scoring.current_hands = 2;
+    g_game_state.scoring.current_discards = 3;
+    g_game_state.scoring.score = 0;
+    g_game_state.scoring.current_base_chips = 10;
+    g_game_state.scoring.current_base_mult = 2;
+    g_game_state.boss.boss_eyes_used[GAME_POKER_HAND_PAIR] = true;
+    add_joker(JOKER_TYPE_MATADOR);
+    add_joker(JOKER_TYPE_MATADOR);
+    automated_event_push(AUTOMATED_EVENT_SCORE, 0);
+    int guard = 0;
+    while (g_automated_event_stack_pos >= 0 && guard++ < 200000)
+        automated_event_run();
+    assert(guard < 200000);
+    assert(g_game_state.scoring.score == 0);
+    assert(g_game_state.economy.wealth == 16);
+    printf("  PASS: rejected hand scores 0 and Matador pays $8 per copy\n");
+}
+
 static void test_boss_arm_levels_down_before_scoring(void) {
     /* Pair level 2 = 25 chips / 3 mult. The Arm drops it to level 1 before
        scoring (10/2), so the two 2s add 4 chips and score 14*2 = 28. */
@@ -2525,6 +2565,7 @@ int main(void) {
     test_boss_arm_levels_down_before_scoring();
     test_boss_flint_after_pre_score_joker();
     test_boss_matador_pays_once_per_matador();
+    test_boss_rejected_hand_pays_matador();
     test_boss_pillar_marks_all_played_cards();
 
     printf("\n=== All scoring pipeline tests passed ===\n");

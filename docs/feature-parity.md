@@ -231,8 +231,8 @@ verified**). Keeping the two apart is the point of #2308:
 - **#2935** — closed the card-effect sweep (#2925). Re-validated
   `docs/card-effect-audit-matrix.md`: 284 rows (150 Jokers — 94 table + 56
   custom — 22 Tarots, 12 Planets, 18 Spectrals, 32 Vouchers, 33 Bosses [28
-  reference + 5 port-only], 8 Enhancements, 5 Editions, 4 Seals), with 275
-  `verified`, 9 `deviation` and 0 `mismatch`; every row has a reference
+  reference + 5 port-only], 8 Enhancements, 5 Editions, 4 Seals), with 278
+  `verified`, 6 `deviation` and 0 `mismatch`; every row has a reference
   citation, expected mechanism, issue link and named regression test present
   in `tests/unit/`. Reviewed all documented deviations: the 9 matrix rows map
   to the two intentional entries below (pre-play refusal of four hand-rule
@@ -250,14 +250,13 @@ verified**). Keeping the two apart is the point of #2308:
 These are intentional differences, not drift — reviewed against all 9
 `deviation` rows in `docs/card-effect-audit-matrix.md` at the #2935 sweep
 closeout and retained with the rationale below:
-- **Pre-play refusal of hand-rule Boss Blinds:** The Psychic, The Eye and The
-  Mouth enforce their hand restriction before the play (with the pre-play
-  warning) instead of letting the reference's `evaluate_play` score the hand 0,
-  consume it, and pay Matador from the `debuffed_hand` branch. Cerulean Bell's
-  predicate likewise also refuses a play that omits the forced card; the
-  reference's `forced_selection` already prevents unhighlighting it. See
-  `docs/design/specs/boss-hand-rule-parity.md` and #1545. These are the
-  The Psychic, The Eye, The Mouth and Cerulean Bell `deviation` rows.
+- **Pre-play refusal of a hand-rule Boss Blind (Cerulean Bell only):**
+  Cerulean Bell refuses a play that omits the forced card; the reference's
+  `forced_selection` already prevents unhighlighting it. The Psychic, The Eye
+  and The Mouth now follow the reference: a rejected play reaches scoring,
+  consumes the hand, scores 0, and pays Matador from the `debuffed_hand`
+  branch. See `docs/design/specs/boss-hand-rule-parity.md` and #1545. Cerulean
+  Bell is the remaining `deviation` row.
 - **Port-only custom boss types 28–32 (Ultra Wall, Black Hole, Eclipse, Abyss,
   Gauntlet):** prototypes retained in the enum and direct-apply handlers for
   save compatibility; `game_util_pick_boss_blind` never selects them, so the

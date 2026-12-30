@@ -1637,6 +1637,45 @@ static void test_boss_debuffed_scoring_card_triggers_matador_flag(void) {
     printf("  PASS: Matador trigger is armed by a debuffed scoring card, not held cards\n");
 }
 
+static void test_boss_rejected_hand_predicate(void) {
+    reset_state();
+    g_game_state.run.blind = GAME_BLIND_BOSS;
+
+    /* The Psychic: fewer than 5 cards is a rejected ("Not Allowed!") hand. */
+    g_game_state.boss.current_boss = BOSS_TYPE_THE_PSYCHIC;
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_PAIR;
+    g_game_state.scoring.selected_cards_count = 4;
+    assert(game_util_hand_is_rejected_by_boss());
+    assert(!game_util_can_play_hand());
+    g_game_state.scoring.selected_cards_count = 5;
+    assert(!game_util_hand_is_rejected_by_boss());
+    assert(game_util_can_play_hand());
+
+    /* The Eye: repeating an already-used hand type. */
+    g_game_state.boss.current_boss = BOSS_TYPE_THE_EYE;
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_PAIR;
+    assert(!game_util_hand_is_rejected_by_boss());
+    g_game_state.boss.boss_eyes_used[GAME_POKER_HAND_PAIR] = true;
+    assert(game_util_hand_is_rejected_by_boss());
+    assert(!game_util_can_play_hand());
+
+    /* The Mouth: a different hand type after the first hand locked it. */
+    g_game_state.boss.current_boss = BOSS_TYPE_THE_MOUTH;
+    g_game_state.boss.boss_mouth_hand = GAME_POKER_HAND_FLUSH;
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_PAIR;
+    assert(game_util_hand_is_rejected_by_boss());
+    assert(!game_util_can_play_hand());
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_FLUSH;
+    assert(!game_util_hand_is_rejected_by_boss());
+    assert(game_util_can_play_hand());
+
+    /* A disabled boss rejects nothing. */
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_PAIR;
+    g_game_state.boss_disabled = true;
+    assert(!game_util_hand_is_rejected_by_boss());
+    printf("  PASS: rejected-hand predicate covers Psychic/Eye/Mouth and respects disable\n");
+}
+
 /* =========================================================================
  * #1853: a consumed consumable must not be usable again
  *
@@ -1956,6 +1995,7 @@ int main(void) {
     test_boss_flint_modify_hand_rounding_and_trigger();
     test_boss_fish_prepped_draw();
     test_boss_debuffed_scoring_card_triggers_matador_flag();
+    test_boss_rejected_hand_predicate();
 
     test_consumed_consumable_is_not_reusable();
     test_1855_spent_pack_tarot_is_spent();

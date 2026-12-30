@@ -181,6 +181,7 @@ int game_util_pick_boss_blind(int ante);
 bool game_util_is_card_debuffed_by_boss(struct Card *card, int boss_type);
 int game_util_get_boss_debuff_suit(int boss_type);
 bool game_util_can_play_hand();
+bool game_util_hand_is_rejected_by_boss(void);
 void game_util_apply_hand_start_boss_effects(void);
 void game_util_apply_hand_modify_boss_effects(void);
 void game_util_update_most_played_poker_hand(void);

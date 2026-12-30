@@ -299,7 +299,10 @@ void game_input_update_hand_select(bool no_input) {
         } else if (input_was_button_released(INPUT_BUTTON_SQUARE)) {
             if (g_game_state.stage_state.stage == GAME_STAGE_INGAME) {
                 if (g_game_state.scoring.selected_cards_count > 0 && g_game_state.scoring.current_hands > 0) {
-                    if (!game_util_can_play_hand())
+                    // Eye/Mouth/Psychic rejected hands are allowed through to the
+                    // scoring coroutine (reference 0-score "Not Allowed!" hand,
+                    // Matador debuffed_hand payout); other refusals still stop here.
+                    if (!game_util_can_play_hand() && !game_util_hand_is_rejected_by_boss())
                         return;
                     g_game_state.ui_anim.highlighted_item = 0;
                     game_util_press_play_boss_effects();
@@ -584,7 +587,9 @@ void game_input_update_hand_play(bool no_input) {
 
     if (input_was_button_pressed(INPUT_BUTTON_CROSS)) {
         if (g_game_state.scoring.selected_cards_count > 0 && g_game_state.scoring.current_hands > 0) {
-            if (!game_util_can_play_hand())
+            // Eye/Mouth/Psychic rejected hands reach scoring (Matador); other
+            // boundaries (Cerulean Bell, Gauntlet) still refuse before play.
+            if (!game_util_can_play_hand() && !game_util_hand_is_rejected_by_boss())
                 return;
             g_game_state.ui_anim.highlighted_item = 0;
             game_util_press_play_boss_effects();
