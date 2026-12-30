@@ -40,6 +40,17 @@ extern struct GameState g_game_state;
 //
 // (ui_strpool_fmt comes from test_stubs.c)
 
+/* Record solid quads (draw_core.c's rounded-quad helper decomposes the booster
+ * row hook's white card base into these; strong override of test_stubs.c). */
+struct BaseRec { float x, y, w, h; uint32_t color; };
+#define BASE_REC_MAX 256
+static struct BaseRec g_bases[BASE_REC_MAX];
+static int g_base_n;
+void graphics_draw_solid_quad(float x, float y, float w, float h, uint32_t color) {
+    if (g_base_n < BASE_REC_MAX)
+        g_bases[g_base_n++] = (struct BaseRec){x, y, w, h, color};
+}
+
 static void clear_state(void)
 {
     memset(&g_game_state, 0, sizeof(g_game_state));
@@ -294,6 +305,37 @@ int main(void)
     printf("  standard: 3/3 unrevealed slots show the Enhancers deck back\n");
 
     check_panel_arity(3, "standard");
+
+    // Revealed Standard-pack playing cards must carry a white card base under
+    // their transparent face tile (the 8BitDeck cells are face art only).
+    g_base_n = 0;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_BOOSTER_ITEMS;
+    g_game_state.ui_anim.highlighted_item = 0;
+    ui_update_booster_open();
+    ui_draw(ui_screen_root(UI_SCREEN_BOOSTER));
+    int bases_found = 0;
+    for (int i = 0; i < 3; i++) {
+        struct UINode *u = find_slot(i);
+        assert(u && u->visible);
+        float dx = u->x + u->anim_off_x;
+        float dy = u->y + u->anim_off_y;
+        float dw = u->w * u->anim_scale;
+        float dh = u->h * u->anim_scale;
+        int hit = 0;
+        for (int b = 0; b < g_base_n; b++) {
+            /* radius 2 body strip from the rounded card base: x+2, full width-4, full height */
+            if (fabsf(g_bases[b].x - (dx + 2.0f)) < 0.01f && fabsf(g_bases[b].y - dy) < 0.01f &&
+                fabsf(g_bases[b].w - (dw - 4.0f)) < 0.01f && fabsf(g_bases[b].h - dh) < 0.01f &&
+                g_bases[b].color == COLOR_WHITE) {
+                hit = 1;
+                break;
+            }
+        }
+        assert(hit);
+        bases_found++;
+    }
+    assert(bases_found == 3);
+    printf("  standard: 3/3 revealed playing cards draw a white base under the face\n");
     teardown();
 
     // ── STANDARD, MEGA size: 5 slots (MAX_BOOSTER_SLOTS) ───────────────

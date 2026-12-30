@@ -11,6 +11,44 @@
 
 // (the booster tree root lives in the screen-router slot, UI_SCREEN_BOOSTER)
 
+#define MAX_BOOSTER_SLOTS 5 // REF: #2281 booster slot count
+
+// Playing-card faces in 8BitDeck are the rank/suit art only — transparent
+// outside the face. The gameplay renderer paints a solid white card body first
+// (card_render_atlas.c), but the NO_HAND booster tree draws each item as a
+// single UI_IMAGE of that tile, so revealed Standard-pack cards showed only the
+// face over the felt. This paint hook runs on the card row before its children:
+// for every revealed ITEM_TYPE_CARD slot it lays the same white card base under
+// the face, using the child's own laid-out rect and focus/juice animation.
+static void draw_booster_pack_row_hook(struct UINode *n) {
+    if (!n)
+        return;
+    for (int i = 0; i < n->child_count; i++) {
+        struct UINode *c = n->children[i];
+        if (!c || !c->visible)
+            continue;
+        if (c->userdata < 210 || c->userdata >= 210 + MAX_BOOSTER_SLOTS)
+            continue;
+        int idx = c->userdata - 210;
+        if (idx >= g_game_state.shop.booster_total_items)
+            continue;
+        if (g_game_state.shop.booster_items[idx].type != ITEM_TYPE_CARD)
+            continue;
+        if (!booster_beat_item_revealed(g_game_state.shop.booster_reveal_tick, idx))
+            continue;
+
+        float dx = c->x + c->anim_off_x;
+        float dy = c->y + c->anim_off_y;
+        float dw = c->w * c->anim_scale;
+        float dh = c->h * c->anim_scale;
+        uint32_t col = c->color ? c->color : COLOR_WHITE;
+        int a = (int)(((col >> 24) & 0xFF) * c->anim_alpha);
+        col = (col & 0x00FFFFFF) | ((uint32_t)CLAMP(a, 0, 255) << 24);
+        graphics_set_no_texture();
+        graphics_draw_rounded_solid_quad_true(dx, dy, dw, dh, 2.0f, col);
+    }
+}
+
 // #921: pack UI drop state (docs §5.9 step 4) — the content panel springs
 // down from +9 to −2.2 with a one-shot +3 jiggle kick on open.
 static struct UINode *s_booster_content = NULL;
@@ -69,10 +107,10 @@ void ui_build_booster_open(void)
     ir->expand_w = true;
     ir->min_h = BOOSTER_CARD_HEIGHT;
     ir->halign = UI_ALIGN_CENTER; ir->valign = UI_ALIGN_CENTER;
+    ir->variant.draw_func = draw_booster_pack_row_hook; // white base under playing-card faces
     // #2784: the reference card-to-screen ratio is ~49x66, not the gameplay
     // card's 34x46. Five cards at 49 + 4x8 gaps = 277 px, inside the 358 px
     // content column.
-#define MAX_BOOSTER_SLOTS 5 // REF: #2281 booster slot count
     for (int i = 0; i < MAX_BOOSTER_SLOTS; i++)
     {
         struct UINode *si = ui_create(UI_IMAGE);
