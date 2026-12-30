@@ -682,6 +682,17 @@ harvest; 118,793 events). All prior banked numbers cross-check MATCH
 - **Memory:** `free_kb` 16476 and `max_block_kb` 16416 at all 391
   samples — slope exactly 0, fragmentation exactly 60 KiB throughout.
 
+## Session 21 (storage re-harvest: no new data)
+
+Re-harvested during a continued storage-mode window (Dev073): plugin
+md5 `0dfed4b4…` re-verified persisted; newest log is the same `_9`
+(305,734 B, 2026-12-30 13:46) as session 19 — md5
+`5b573decec475b82c0ff8937b7d30abf` **byte-identical** to the s19 copy.
+No launch occurred between the s19 harvest and this one (device stayed
+in USB mode); `screen.tga` still absent. Analysis therefore unchanged
+from sessions 19–20; no re-run needed. Clean unmount; device remained
+enumerated afterwards.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
