@@ -266,6 +266,9 @@ BgTune bg_tune_booster(void);
 // speed-up on the calm plasma background. Pure function of (tune, time_sec).
 void game_draw_animated_background(float time_sec, BgTune tune);
 void draw_screen_chrome(struct UINode *root);
+// Direct-draw the owned joker/consumable trays (used by the run HUD and the
+// pack-opening screens, where the shop's main shelf draw is not reached).
+void game_draw_item_cards(bool show_sell_price);
 
 // #994: screen shake + jiggle + rumble primitive (§5.6, common_events.lua:
 // 1127-1154). Defined in draw_core.c; the pure math is shake_math.c. PSP has

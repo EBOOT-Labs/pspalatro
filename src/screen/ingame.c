@@ -680,7 +680,7 @@ void game_draw_focused_joker_hint(void) {
     j->draw.y = save_y;
 }
 
-static void game_draw_item_cards(void) {
+void game_draw_item_cards(bool show_sell_price) {
     tile_load();
 
     // Joker cards: the tray is the zone, so the cards are spread across ITS
@@ -793,7 +793,7 @@ static void game_draw_item_cards(void) {
 
         // Sell price (bottom-left)
         int sell_price = game_util_get_joker_sell_price(&g_game_state.jokers.jokers[i]);
-        if (sell_price > 0) {
+        if (show_sell_price && sell_price > 0) {
             char price_str[16];
             snprintf(price_str, sizeof(price_str), "$%d", sell_price);
             graphics_draw_text(g_font_slots[FONT_ROLE_BODY], price_str, x + 2, y + bob_y + CARD_HEIGHT - 10, 0.8f,
@@ -913,7 +913,7 @@ void game_draw_ingame() {
                 }
             }
 
-            game_draw_item_cards(); // direct draw jokers/consumables (flat array, no tree IMAGE nodes)
+            game_draw_item_cards(true); // direct draw jokers/consumables (flat array, no tree IMAGE nodes)
         }
     }
 

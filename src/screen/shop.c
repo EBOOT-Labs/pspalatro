@@ -1086,6 +1086,9 @@ void game_draw_shop(void) {
         }
         graphics_draw_text(g_font_slots[FONT_ROLE_BODY], "Triangle: Back", SCREEN_WIDTH - 80.0f, SCREEN_HEIGHT - 14.0f,
                            0.8f, COLOR_MUTED_WHITE);
+        // Owned jokers/consumables stay visible in the top row while choosing
+        // from an Arcana/Spectral pack (same tray the run/shop draw).
+        game_draw_item_cards(false);
         // #1832: the sidebar's chrome is drawn above the switch; this substage
         // additionally needs the sidebar's DATA NODES, which live in the SHOP
         // tree and were only ever drawn by the SHOP_MAIN branch's
@@ -1118,6 +1121,8 @@ void game_draw_shop(void) {
             ui_draw(booster_root);
             game_draw_booster_selected_item();
         }
+        // Keep the owned row above the pack's dim backdrop, like the sidebar.
+        game_draw_item_cards(false);
         // #1832: same as SHOP_BOOSTER_HAND above — the sidebar's data nodes live
         // in the SHOP tree and are not part of the booster slot root, so the pack
         // screen drew its card fan with an empty sidebar beside it. Chrome is

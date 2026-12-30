@@ -23,12 +23,16 @@
 /* ── the assertion's inputs ────────────────────────────────────────────────
  * draw_shop_order is a call trace: 1 = sidebar chrome, 2 = the substage's own
  * draw. shop_order_n bounds it. */
-enum { DRAW_CHROME = 1, DRAW_SUBSTAGE = 2 };
+enum { DRAW_CHROME = 1, DRAW_SUBSTAGE = 2, DRAW_OWNED = 3 };
 int draw_shop_order[16];
 int draw_shop_order_n;
+int draw_shop_owned_calls;
+int draw_shop_owned_sell_price_calls;
 
 void draw_shop_reset(void) {
     draw_shop_order_n = 0;
+    draw_shop_owned_calls = 0;
+    draw_shop_owned_sell_price_calls = 0;
 }
 
 static void draw_shop_note(int slot) {
@@ -81,6 +85,14 @@ void draw_screen_chrome(struct UINode *root) {
 }
 void game_draw_booster_items(void) {
     draw_shop_note(DRAW_SUBSTAGE);
+}
+/* RECORDED: the owned joker/consumable tray is direct-drawn on the pack
+ * screens too (the bug was that the booster branches never called it). */
+void game_draw_item_cards(bool show_sell_price) {
+    draw_shop_note(DRAW_OWNED);
+    draw_shop_owned_calls++;
+    if (show_sell_price)
+        draw_shop_owned_sell_price_calls++;
 }
 
 /* ── link-only ──────────────────────────────────────────────────────────── */

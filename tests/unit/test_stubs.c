@@ -42,6 +42,11 @@ __attribute__((weak)) void game_draw_consumables(void) {
 }
 __attribute__((weak)) void game_draw_deck(void) {
 }
+// Owned joker/consumable trays are direct-drawn; suites that do not link the
+// real ingame draw get a no-op, while test_draw_shop_stubs.c records the call.
+__attribute__((weak)) void game_draw_item_cards(bool show_sell_price) {
+    (void)show_sell_price;
+}
 
 /* #2122: game_remove_joker() calls event_remove_joker_indexed() to repair the
  * joker indices held by live pop/shake events. entity_event.c defines the

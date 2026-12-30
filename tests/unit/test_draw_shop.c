@@ -40,6 +40,8 @@ int draw_shop_saw_chrome(void);
 int draw_shop_saw_substage(void);
 int draw_shop_chrome_precedes_substage(void);
 const char *draw_shop_order_str(void);
+extern int draw_shop_owned_calls;
+extern int draw_shop_owned_sell_price_calls;
 
 static int failures;
 
@@ -149,6 +151,14 @@ int main(void) {
             last_substage_trace = strdup(draw_shop_order_str());
         CHECK(draw_shop_saw_chrome(), "substage %d drew no sidebar (trace=[%s])", (int)substages[i],
               draw_shop_order_str());
+        if (substages[i] == GAME_SUBSTAGE_SHOP_BOOSTER_HAND ||
+            substages[i] == GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND) {
+            /* Owned jokers/consumables stay on screen while picking from a pack;
+             * selling is unavailable there, so no sell-price tags. */
+            CHECK(draw_shop_owned_calls == 1 && draw_shop_owned_sell_price_calls == 0,
+                  "pack substage %d must draw the owned-card tray once without sell prices (calls=%d, sell=%d)",
+                  (int)substages[i], draw_shop_owned_calls, draw_shop_owned_sell_price_calls);
+        }
     }
 
     /* #2875: the owned joker row must render the joker's edition — Negative
