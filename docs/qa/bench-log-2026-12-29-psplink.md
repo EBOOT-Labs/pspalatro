@@ -147,6 +147,25 @@ Row updates: R6 log-half evidence exists from the Dec 24 session log
 felt-fps/thermals still PENDING-OWNER. R1 log-half still needs the fileio
 fetch (stalls; retry next window, or read the log over USB storage as before).
 
+## Session 4 (fileio working; device dropped after)
+
+One multi-command session (`thstat`, then `ls`) answered both:
+
+- `thstat` → usage only: `Usage: uid|@name` (needs a `uid` or `@threadname`
+  argument; bare `thstat` is not a snapshot command in v4).
+- `ls ms0:/PSP/GAME/PSPALATRO/` → **full listing worked this time**
+  (session-3 `ls` stall did not reproduce). Notable entries:
+  `EBOOT.PBP` 24-12-2026 22:17 (release build, matches USB-storage read),
+  `debug_v9_2ba513e.log` … `_3.log` (Dec 24 sessions), older zero-byte
+  candidates under `_v0.16.0+15_81dfc4e_*` from the v3-skew window.
+  The current-launch log was not yet `cat`ed when the link dropped.
+
+Remaining for next window (in order): `ls` again to find the newest
+`debug_*.log`, `cat` its tail (R1 `audio_callback_len`, R6 `clock_readback`),
+`thstat @main_thread` + `thstat @user_main`, `clock`, `scrshot` + `ls` verify.
+R5/Slice B still needs the owner SELECT+SQUARE TGA trigger (no working pspsh
+screenshot path yet) or a successful `scrshot`+verify.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
