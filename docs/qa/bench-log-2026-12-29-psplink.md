@@ -448,6 +448,33 @@ beyond draw-median rounding):
 Device poll this window: no enumeration (parked; cable/port remedy from
 the close-out section still applies before any further live capture).
 
+## Session 12 (USB-storage harvest, 2026-12-30): full _9 log retrieved
+
+Read-only stick mount via host (no writes; unmounted clean afterwards,
+device still enumerated):
+
+- **Plugin swap persisted**: `seplugins/psplink/psplink.prx` md5
+  `0dfed4b479bf84eb87f7f3987a435c55` — the matched v4.0.1 build.
+- **`screen.tga` absent on stick**: the SELECT+SQUARE in-game dump was
+  never triggered; all banked captures arrived via pspsh `scrshot` to
+  host0. R5 trigger evidence: negative.
+- **Newest log is still `_9`, now 10,858,578 B (2026-12-30 12:07)** —
+  the same launch file kept appending across sessions 8–12 (the earlier
+  469 KB → 416 KB → 1.53 MB sizes were snapshots of one growing file).
+  Fetched whole to gitignored `build/debug9-full.log`.
+- `bench-log-report.py` on the full log: **118,793 events, 23,498
+  frames (~392 s)**. R1 log-half re-confirmed at 25× the prefix sample
+  (`audio_callback_len 1024/1024`, 1 line); R6 stock readback unchanged
+  (333/166/166); boot 13 init steps, 0 failures, 0 ERROR, 4 WARN.
+- New full-log stats: audio spikes persist — **3,491/23,498 frames
+  (14.9%) `audio_us` >50 ms**, `audio_underrun` ×4 (all 4 WARN lines).
+  `screen`/`snapshot` samples (392): **stage 0 throughout** — the whole
+  392 s was menu; no transition (#65 still unmeasured), 49 input
+  presses (menu navigation during pspsh sessions).
+
+Rows: R1/R6 unchanged in verdict, now evidenced on the full log rather
+than the prefix. No row moves to closable (see session-10 audit).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
