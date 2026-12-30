@@ -289,6 +289,39 @@ redone: PIL decode (480×272 BMP, `build/screen-session7.png` gitignored),
 Row updates: **R5 PENDING-FIXTURE** (capture path proven, compare needs the
 frame-holding clone); R1/R6 unchanged from session 7.
 
+## Session 9 (thstat suite complete; Worker A R5 compare = FAIL vs golden)
+
+Device Dev035, one batched session (`ver` warmup + four `thstat`), device
+still enumerated afterwards. Raw `THR1` lines (fields undecoded):
+
+- `@update_thread` → `THR1 042D095B 800000FF 00000004 0880C09C 0AFFF000
+  00001000 00000011 00000011 00000001 00000000 00000000 0000004B`
+- `@audiot0` → `THR1 042CA303 800000FF 00000004 08903250 0AFEF000 00010000
+  00000012 00000012 00000004 02F4F679 00000000 00039200`
+- `@tick_thread` → `THR1 0450D94F 00000000 00000004 8822A4B0 882E3600
+  00000500 00000012 00000012 00000002 00000000 00000000 00000049`
+- `@main_thread` → `THR1 0187B57F 00000000 00000004 8822042C 882E4800
+  00008000 00000001 00000001 00000002 00000000 00000000 0016107F`
+  (answers now; session 5's silence for this name did not reproduce.)
+
+**R5 compare (Worker A, Mac clone, read-only):** menu capture
+(`build/screen-session7.png`, converted RGB+alpha0 raw — conversion
+verified byte-exact against golden PNG→raw) vs `menu_frame_120.raw`,
+tolerance 8 / ratio 0.005: **102,253/130,560 px over tolerance,
+ratio 0.783188, max_channel_diff 255, mean_abs 13.8493, bbox full-frame
+→ FAIL**. This is a live-PSP capture vs the deterministic PPSSPP
+frame-120 golden: evidence of timing/animation divergence, **not** a
+re-record basis and not a rendering-regression verdict on its own.
+Scoped screens booster/booster_hand/ingame/runinfo: frames present on
+the Mac clone (hashes match `golden.json`) but **no captures exist** —
+owner navigates + `scrshot` per screen; diffs not fabricated.
+Rerun command (Mac clone): `python3 tests/integration/golden/compare_frames.py
+--pairs "build/screen-session7-rgba0.raw:tests/integration/golden/menu_frame_120.raw"
+--tolerance 8 --ratio 0.005 --screen menu`.
+
+Worker B (#2684 slice-4 bisect prep) integrated as its own doc PR from
+`agent/psp-worker-bisect-prep` (see PR list); not part of this log's rows.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
