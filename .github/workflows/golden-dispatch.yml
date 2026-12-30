@@ -1,0 +1,161 @@
+name: Golden (manual, owner-secret-gated)
+
+# Manual golden lane. This workflow NEVER runs on pull_request/push and NEVER
+# fakes a pass: without the owner-provided secret it fails loudly at the
+# first step. Golden frames need the licensed Balatro archive (game.love /
+# Balatro.exe), which must never be committed to this public repo.
+#
+# CORRECTION (2026-12-29): the secret route below is INFEASIBLE — GitHub
+# secrets cap at 48KB and Balatro.exe is 54,536,299 bytes (~72MB base64).
+# Do not attempt to set GOLDEN_BALATRO_EXE_B64. The working capture path is
+# Mac-local over SSH (owner Mac, PPSSPPSDL 1.20.4 + local frames, proven
+# end-to-end 2026-12-29 — see docs/plans/golden-rerecord-prep.md). This
+# workflow remains only as the documented skeleton of that lane; deleting
+# it is fine.
+#
+# Owner setup (one time, INFEASIBLE — kept for the record):
+#   1. Add repository secret GOLDEN_BALATRO_EXE_B64 = base64 of the licensed
+#      Balatro.exe (the .love archive). Treat it as a credential.
+#   2. Actions → Golden (manual) → Run workflow → screens (e.g. "menu:0").
+#
+# What it then does: builds a RENDER_TEST EBOOT with the pinned pspdev
+# toolchain, derives assets from the secret archive, deploys a runtime,
+# downloads the pinned PPSSPP, and runs the scoped golden compare/record via
+# the existing harness (tests/integration/ppsspp_headless_smoke.sh through
+# `make golden-test`, which passes --require-runtime).
+#
+# Known risk (first dispatched run must confirm): the pinned PPSSPP Linux
+# AppImage ships the SDL binary, not PPSSPPHeadless. The harness invokes
+# "<bin> --headless --graphics=software"; under xvfb the SDL build may boot
+# the file anyway, but if it exits at argument parsing this lane needs a
+# headless-capable binary source (buildbot artifact or self-hosted runner).
+# That failure will be loud (exit 2), never a silent green.
+
+on:
+  workflow_dispatch:
+    inputs:
+      screens:
+        description: "Space-separated screen:frame list, e.g. menu:0 booster:9"
+        required: true
+        default: "menu:0"
+      record:
+        description: "Record new baselines (golden-update) instead of compare-only (golden-test)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PSPDEV_VERSION: v20261203
+  PSPDEV_SHA256: 63ace3d6269e5ab213dcb787237f4904ffc01a91c5dbedbc83cf616cf4ec892b
+  PPSSPP_VERSION: v1.20.4
+  PPSSPP_SHA256: 661c098e6b7f7610171a57b7c533ce8bba6f2312b71e76d61e850461973eba21
+  GOLDEN_PYTHON3: /usr/bin/python3
+  GOLDEN_NO_KILL: "1"
+
+jobs:
+  golden:
+    name: Golden (manual dispatch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Require owner secret (never fake a pass)
+        env:
+          GOLDEN_BALATRO_EXE_B64: ${{ secrets.GOLDEN_BALATRO_EXE_B64 }}
+        run: |
+          if [ -z "$GOLDEN_BALATRO_EXE_B64" ]; then
+            echo "::error::GOLDEN_BALATRO_EXE_B64 secret is not set — golden capture needs the licensed archive. Add the repository secret (base64 of Balatro.exe) or do not dispatch. This lane intentionally fails rather than skipping."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: pip install Pillow
+
+      - name: Materialise licensed runtime from secret
+        env:
+          GOLDEN_BALATRO_EXE_B64: ${{ secrets.GOLDEN_BALATRO_EXE_B64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/golden-runtime/PSP/GAME/PSPalatro"
+          printf '%s' "$GOLDEN_BALATRO_EXE_B64" | base64 -d > "$RUNNER_TEMP/golden-runtime/PSP/GAME/PSPalatro/Balatro.exe"
+          test -s "$RUNNER_TEMP/golden-runtime/PSP/GAME/PSPalatro/Balatro.exe"
+
+      - name: Cache PSPSDK toolchain
+        id: pspdev-cache
+        uses: actions/cache@v4
+        with:
+          path: pspdev
+          key: pspdev-${{ env.PSPDEV_VERSION }}-debian
+
+      - name: Download pinned PSPSDK
+        if: steps.pspdev-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/pspdev.tar.gz \
+            "https://github.com/pspdev/pspdev/releases/download/${PSPDEV_VERSION}/pspdev-debian-latest.tar.gz"
+          echo "${PSPDEV_SHA256}  /tmp/pspdev.tar.gz" | sha256sum -c -
+          tar xzf /tmp/pspdev.tar.gz
+
+      - name: Cache PPSSPP AppImage
+        id: ppsspp-cache
+        uses: actions/cache@v4
+        with:
+          path: ppsspp-appimage
+          key: ppsspp-${{ env.PPSSPP_VERSION }}-anylinux-x86_64
+
+      - name: Download + verify pinned PPSSPP
+        if: steps.ppsspp-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ppsspp-appimage
+          curl -fsSL -o ppsspp-appimage/PPSSPP.AppImage \
+            "https://github.com/hrydgard/ppsspp/releases/download/${PPSSPP_VERSION}/PPSSPP-${PPSSPP_VERSION}-anylinux-x86_64.AppImage"
+          echo "${PPSSPP_SHA256}  ppsspp-appimage/PPSSPP.AppImage" | sha256sum -c -
+          chmod +x ppsspp-appimage/PPSSPP.AppImage
+
+      - name: Extract PPSSPP SDL binary
+        run: |
+          mkdir -p "$RUNNER_TEMP/ppsspp-extract" && cd "$RUNNER_TEMP/ppsspp-extract"
+          "$GITHUB_WORKSPACE/ppsspp-appimage/PPSSPP.AppImage" --appimage-extract >/dev/null 2>&1 || true
+          BIN=$(find . -name PPSSPPSDL -type f | head -1)
+          test -n "$BIN"
+          echo "PPSSPP_BIN=$RUNNER_TEMP/ppsspp-extract/$BIN" >> "$GITHUB_ENV"
+          "$BIN" --version
+
+      - name: Derive assets from licensed archive + deploy runtime
+        env:
+          PSPDEV: ${{ github.workspace }}/pspdev
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          export GOLDEN_RUNTIME="$RUNNER_TEMP/golden-runtime"
+          make assets-from-game LOVE_ARCHIVE="$GOLDEN_RUNTIME/PSP/GAME/PSPalatro/Balatro.exe"
+          make deploy-ppsspp PSP_GAME_DIR="$GOLDEN_RUNTIME/PSP/GAME/PSPalatro"
+
+      - name: Golden compare (or record)
+        env:
+          PSPDEV: ${{ github.workspace }}/pspdev
+        run: |
+          export PATH="$PSPDEV/bin:$PATH"
+          export GOLDEN_RUNTIME="$RUNNER_TEMP/golden-runtime"
+          SCREENS="${{ inputs.screens }}"
+          if [ "${{ inputs.record }}" = "true" ]; then
+            xvfb-run -a make golden-update GOLDEN_PPSSPP="$PPSSPP_BIN" GOLDEN_RUNTIME="$GOLDEN_RUNTIME" GOLDEN_UPDATE_ARGS="--screens \"$SCREENS\""
+          else
+            xvfb-run -a make golden-test GOLDEN_PPSSPP="$PPSSPP_BIN" GOLDEN_RUNTIME="$GOLDEN_RUNTIME" GOLDEN_SCREENS="$SCREENS"
+          fi
+
+      - name: Upload golden artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failure-${{ github.run_id }}
+          path: |
+            build/golden-home/**/*.log
+            tests/integration/golden/artifacts/
+          if-no-files-found: ignore
