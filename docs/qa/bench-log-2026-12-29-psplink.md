@@ -264,6 +264,31 @@ Host-side items from the brief were completed in session 7 and are not
 redone: PIL decode (480×272 BMP, `build/screen-session7.png` gitignored),
 `bench-log-report.py` on _9 (R1 PASS, R6 default 333/166/166).
 
+## Offline slice (no device; R5 compare attempt + _9 rerun)
+
+- **Device poll**: absent at poll time — `thstat` remainder skipped silently
+  per brief.
+- **R5 compare — blocked on fixtures, correctly**: `golden.json`'s `menu`
+  entry (`sha256 544f7dd7…`, tolerance per-pixel max-channel diff **8**,
+  max-diff-pixel-ratio **0.005**, frame index 120) records
+  `game_build: v1_1f2c2f4 (public snapshot; frames not published)`. No
+  golden frame files exist in this tree (fixture policy #2617), so
+  `tests/integration/golden/compare_frames.py` has nothing to compare
+  against here; the Mac capture clone holds frames locally and is the
+  place this compare can run. **Not fabricated.** What is established:
+  the captured screen is the **main menu** (shell `ui_screen: built 'menu'`
+  at capture; 480×272 geometry matches the comparator's frame;
+  capture mean RGB (125.2, 93.5, 98.5) over 130,560 px). Pixel-diff
+  verdict: **PENDING-FIXTURE** (run `compare_frames.py` where frames live).
+- **_9 rerun** (`bench-log-report.py` on the fetched 416,434 B prefix copy
+  in gitignored `build/debug9.log`; the full 1.53 MB file was not re-fetched
+  this slice): unchanged verdicts — R1 1024/1024 PASS; R6 stock
+  `clock_readback 333/166/166` (script's 222 expectation is the OC-test
+  config, not a failure of the stock readback); boot clean.
+
+Row updates: **R5 PENDING-FIXTURE** (capture path proven, compare needs the
+frame-holding clone); R1/R6 unchanged from session 7.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
