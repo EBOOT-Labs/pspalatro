@@ -85,7 +85,7 @@ fills its rect `112,82 300×190`, and the sidebar, owned row and deck stay visib
 #### 3. Cash out overlay (region 59)
 
 - **Region:** `UI_ID_PANEL_CASHOUT_OVERLAY` (59), the panel's rect `112,82 300×190`, built by `ui_panel_build()` as a ZONE alongside frame 32, the owned row and the deck.
-- **Content:** `ScreenDef` panel VBOX parented into 59, transparent with an inset dark surface (2 px inset keeps 32's red ring visible), padding `{4,8,4,8}`, gap 0. Redesigned as a titled two-column ledger: "CASH OUT" header + gold rule; reward rows pair a left label (colour-cooled light grey) with a right-aligned gold value; joker sub-rows are indented in orange; the TOTAL sits in a bordered gold-tinted band; a flex spacer pins the gold Continue button to the bottom.
+- **Content:** `ScreenDef` panel VBOX parented into 59, transparent with an inset dark surface (2 px inset keeps 32's red ring visible), padding `{4,6,4,6}`, gap 0.
 - **No backdrop:** the screen's own tree has no full-screen dim; 32 is visible and the owned row/deck stay live around the overlay.
 
 ##### Blind reward label
