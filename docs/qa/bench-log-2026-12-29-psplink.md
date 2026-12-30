@@ -502,6 +502,40 @@ per `tests/integration/golden/README.md` **iff** a same-condition
 deterministic recapture is ever commissioned — not recommended on
 live-capture evidence alone.
 
+## Session 14 (remaining thstat complete; _9 size discrepancy flagged)
+
+Batched session after usbhostfs restart (`Connected to device`), device
+still enumerated afterwards. Raw `THR1` lines:
+
+- `@GV` → `THR1 04504531 00000000 00000004 882290A8 882E4400 00000800
+  00000020 00000020 00000002 00000000 00000000 0000C715`
+- `@audiot1` → `THR1 042AF90B 800000FF 00000004 08903250 0AFDF000 00010000
+  00000012 00000012 00000004 02F4F679 00000000 0002080A`
+- `@audiot2` → `THR1 042D7311 800000FF 00000004 08903250 0AFCF000 00010000
+  00000012 00000012 00000004 02F4F679 00000000 00029A4A`
+- `@audiot3` → `THR1 00CABC17 800000FF 00000004 08903250 0AF70000 00010000
+  00000012 00000012 00000004 02F4F679 00000000 0003A254`
+
+That completes the game-thread `thstat` set (user_main, main_thread,
+update_thread, tick_thread, GV, audiot0–3 across sessions 6/9/14).
+Bare `clock` again produced no output; the following line is `devstat`:
+`DEV1 00000002 0000014D 000000A6 00000001 00000001 00000000 00000064
+00001040 00000019` — vs session 8: field 6 `1→0`, voltage-like field
+`0x1070→0x1040`, last field `0x18→0x19`. Raw/undecoded; no claim beyond
+the 333/166 clock fields being unchanged.
+
+**_9 size discrepancy (unresolved, recorded verbatim):** the session-12
+USB-storage mount showed `_9` at 10,858,578 B dated 2026-12-30 12:07;
+this pspsh `ls` shows `_9` at **3,584,239 B dated 29-12-2026 23:18**.
+Same filename, incompatible size/date. Possible causes (stick swap,
+PSPLink fileio stale view, hostfs caching) are not discriminated by
+available evidence — flagged for the next window; do not merge the two
+numbers. No `ui_screen` line appeared in this session's output, so the
+current screen for the s14 scrshot (391,734 B, gitignored
+`build/screen-session14.tga`) is not identified from shell evidence.
+
+Human rows unchanged: R2/R3/R4/R7 PENDING-OWNER.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
