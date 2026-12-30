@@ -30,14 +30,17 @@
   .caret{position:absolute;z-index:3;width:4px;height:5px;background:#fff;opacity:0;pointer-events:none;
         box-shadow:0 0 4px rgba(255,255,255,.45)}
 
-  .brand{position:absolute;left:268px;top:91px;width:194px;z-index:4;text-align:left;opacity:0;transform:translateX(8px)}
-  .brand .rule{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+  .brand{position:absolute;left:268px;top:91px;width:194px;z-index:4;text-align:left}
+  .brand .rule{display:flex;align-items:center;gap:6px;margin-bottom:8px;opacity:0}
   .brand .rule b{display:block;width:94px;height:1px;background:#fff}
   .brand .rule i{display:block;width:4px;height:4px;background:#fff;transform:rotate(45deg)}
   .brand .kicker{font-size:5.6px;letter-spacing:.24em;color:#bdbdbd;text-transform:uppercase;margin-bottom:10px}
   .brand .port{font-size:7px;letter-spacing:.26em;color:#d6d6d6;text-transform:uppercase;margin-bottom:2px}
   .brand .labs{font-size:20px;font-weight:900;letter-spacing:.06em;color:#fff;line-height:1.02}
-  .brand .labs span{display:block;font-size:17px;letter-spacing:.15em;color:#fff}
+  .brand .labs .labs-b{display:block;font-size:17px;letter-spacing:.15em;color:#fff}
+  .brand .labs .labs-a{display:inline;font-size:20px;letter-spacing:.06em;color:#fff}
+  .bch{opacity:0}
+  .bch.on{opacity:1}
   .brand .sub{margin-top:9px;font-size:5.3px;letter-spacing:.18em;color:#a8a8a8;text-transform:uppercase}
 
   .progress{position:absolute;z-index:5;left:16px;bottom:7px;width:448px;height:2px;background:rgba(255,255,255,.16);overflow:hidden}
@@ -59,7 +62,7 @@
 <div class="lead">
   Stripped back to the character only. The jester (<b>Jimbo</b>) is isolated from the Joker card's white field, border and side
   ornaments; its silhouette is rendered as <b>white density-ramp ASCII on pure black</b>. No colour, no card, no paper stipple,
-  no background wash. A white typewriter caret prints it one character at a time, <b>top to bottom and left to right</b>, then the white <b>Port by EBOOT Labs</b> lockup resolves.
+  no background wash. A white typewriter caret prints it one character at a time, <b>top to bottom and left to right</b>; the same caret then types the white <b>Port by EBOOT Labs</b> lockup line by line.
 </div>
 <div class="toolbar">
   <button id="replay" type="button">Replay</button>
@@ -74,10 +77,10 @@
         <div class="caret" id="caret"></div>
         <div class="brand" id="brand">
           <div class="rule"><b></b><i></i></div>
-          <div class="kicker">PSPalatro</div>
-          <div class="port">Port by</div>
-          <div class="labs">EBOOT<span>LABS</span></div>
-          <div class="sub">A Balatro PSP port</div>
+          <div class="kicker" data-type="PSPalatro"></div>
+          <div class="port" data-type="Port by"></div>
+          <div class="labs"><span class="labs-a" data-type="EBOOT"></span><span class="labs-b" data-type="LABS"></span></div>
+          <div class="sub" data-type="A Balatro PSP port"></div>
         </div>
         <div class="progress"><i id="bar"></i></div>
         <div class="corner" id="corner">for the PSP</div>
@@ -96,8 +99,8 @@
     <div class="timeline">
       <b>Timeline</b><br>
       <span>0.0–2.6 s</span> typewriter caret prints Jimbo, top → bottom, left → right<br>
-      <span>2.6–3.3 s</span> white “Port by EBOOT Labs” resolves<br>
-      <span>0.0–3.4 s</span> white progress rail fills
+      <span>2.6–3.5 s</span> caret types “Port by / EBOOT / LABS”<br>
+      <span>0.0–3.6 s</span> white progress rail fills
     </div>
   </aside>
 </div>
@@ -128,19 +131,42 @@ ascii.innerHTML = html;
 const spans = ascii.querySelectorAll('.ch');
 spans.forEach((el, i) => { chars[i].el = el; });
 
+/* Wrap the brand text into per-character spans so it can be typed too. */
+const brandTargets = [];
+for (const el of document.querySelectorAll('.brand [data-type]')) {
+  const text = el.dataset.type || '';
+  el.textContent = '';
+  for (const ch of text) {
+    const sp = document.createElement('span');
+    sp.className = 'bch';
+    sp.textContent = ch;
+    el.appendChild(sp);
+    if (ch !== ' ') brandTargets.push({ el: sp, on: false });
+  }
+}
+const brandRule = brand.querySelector('.rule');
+
 let raf = 0, start = 0, running = false;
-const TYPE_SECS = 2.6, BRAND_AT = 2.55, BRAND_SECS = 0.7, TOTAL_SECS = 3.4;
+const TYPE_SECS = 2.6, TEXT_SECS = 0.9, TOTAL_SECS = 3.6;
 const rows = ROWS.length;
 
 function reset() {
   chars.forEach(c => { c.on = false; c.el.classList.remove('on'); });
-  brand.style.opacity = '0';
-  brand.style.transform = 'translateX(8px)';
+  brandTargets.forEach(c => { c.on = false; c.el.classList.remove('on'); });
+  brandRule.style.opacity = '0';
   bar.style.transform = 'scaleX(0)';
   corner.style.opacity = '0';
   caret.style.opacity = '0';
 }
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+function placeCaretAtChar(el, stageBox, scale) {
+  const r = el.getBoundingClientRect();
+  caret.style.left = ((r.left - stageBox.left) / scale) + 'px';
+  caret.style.top = ((r.top - stageBox.top) / scale + 0.4) + 'px';
+  caret.style.width = Math.max(2.4, (r.width / scale) * 0.72) + 'px';
+  caret.style.height = Math.max(3.6, (r.height / scale) * 0.58) + 'px';
+}
 
 function frame(now) {
   if (!running) return;
@@ -153,23 +179,38 @@ function frame(now) {
   const box = ascii.getBoundingClientRect();
   const stageBox = stage.getBoundingClientRect();
   const scale = stageBox.width / 480;
-  const left = (box.left - stageBox.left) / scale;
-  const top = (box.top - stageBox.top) / scale;
-  const cellW = (box.width / scale) / cols;
-  const lineH = (box.height / scale) / rows;
-  const row = Math.min(rows - 1, Math.floor(typed / cols));
-  const col = Math.floor(typed) % cols;
-  caret.style.left = (left + col * cellW - 1) + 'px';
-  caret.style.top = (top + row * lineH) + 'px';
-  caret.style.opacity = p < 1 ? '1' : '0';
-  bar.style.transform = `scaleX(${easeOutCubic(Math.min(1, t / TOTAL_SECS)).toFixed(4)})`;
-  if (t >= BRAND_AT) {
-    const bp = Math.min(1, (t - BRAND_AT) / BRAND_SECS);
-    const eb = easeOutCubic(bp);
-    brand.style.opacity = String(eb);
-    brand.style.transform = `translateX(${(8 * (1 - eb)).toFixed(2)}px)`;
+
+  if (p < 1) {
+    const left = (box.left - stageBox.left) / scale;
+    const top = (box.top - stageBox.top) / scale;
+    const cellW = (box.width / scale) / cols;
+    const lineH = (box.height / scale) / rows;
+    const row = Math.min(rows - 1, Math.floor(typed / cols));
+    const col = Math.floor(typed) % cols;
+    caret.style.left = (left + col * cellW - 1) + 'px';
+    caret.style.top = (top + row * lineH) + 'px';
+    caret.style.width = '4px';
+    caret.style.height = '5px';
+    caret.style.opacity = '1';
+  } else {
+    // Same caret now types the brand text, line by line.
+    const bp = Math.min(1, (t - TYPE_SECS) / TEXT_SECS);
+    const typedText = bp * brandTargets.length;
+    brandTargets.forEach((c, i) => {
+      if (!c.on && i < typedText) { c.on = true; c.el.classList.add('on'); }
+    });
+    brandRule.style.opacity = bp > 0 ? '1' : '0';
+    if (bp < 1 && brandTargets.length) {
+      const idx = Math.min(brandTargets.length - 1, Math.floor(typedText));
+      placeCaretAtChar(brandTargets[idx].el, stageBox, scale);
+      caret.style.opacity = '1';
+    } else {
+      caret.style.opacity = '0';
+    }
   }
-  if (t >= 3.0) corner.style.opacity = '1';
+
+  bar.style.transform = `scaleX(${easeOutCubic(Math.min(1, t / TOTAL_SECS)).toFixed(4)})`;
+  if (t >= 3.1) corner.style.opacity = '1';
   if (t < TOTAL_SECS + 0.2) raf = requestAnimationFrame(frame);
   else { running = false; caret.style.opacity = '0'; }
 }
