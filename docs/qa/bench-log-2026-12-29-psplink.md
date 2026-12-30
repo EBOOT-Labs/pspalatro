@@ -720,6 +720,26 @@ direct rear port (not hub 1-2.2/1-2.4), known data cable, device
 enumerated with `/dev/sda` visible in `lsblk` for 10 s+ — then mount,
 inspect, restore-or-install, md5-verify, clean unmount.
 
+## Session 23 (repair attempt: block device never forms)
+
+Owner replugged (rear-port attempt; host still paths via 1-2.2) and
+re-entered USB mode twice. Auth OK. Pattern across ~15 min: device
+Dev096 `054c:02d2` present, usb-storage binds, then kernel resets it
+every ~21 s (`reset high-speed USB device number 96`); a sysfs
+`authorized` toggle forced a re-bind and SCSI rescans were issued —
+**no `/dev/sd*` node ever appeared** (`lsblk` shows only nvme), so no
+mount, no read, no write this window. A 50-iteration mount-watch loop
+expired unmounted; final dmesg tail shows the reset cadence continuing
+at 178818–178881 with no READ CAPACITY completion.
+
+Stick EBOOT state remains **unknown** (session 22's interrupted copy).
+Backups intact host-side (old EBOOT `07d16911…`, new build staged
+`e159b564…`). Next attempt: PSP-side USB-mode toggle (exit to XMB,
+re-select USB Connection) was advised; if resets persist, suspect the
+cable/PSP USB transceiver path rather than the hub (both hub ports
+1-2.4 and 1-2.2, and a claimed rear port, show the same reset cadence
+once bound).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
