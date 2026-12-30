@@ -762,6 +762,10 @@ void audio_load_all_sfx(void) {
 
     // Load each SFX from the archive
     for (int i = 0; i < SFX_COUNT; i++) {
+#ifndef HOST_TEST
+        // Keep the boot splash animating during the slowest preload phase.
+        game_boot_audio_progress((float)i / (float)SFX_COUNT);
+#endif
         const char *path = audio_sfx_path(i);
         if (path == NULL) {
             DEBUG_PRINTF("SFX: no archive path mapped for id %d\n", i);
@@ -807,6 +811,10 @@ void audio_load_all_sfx(void) {
         vorbis_info *vi = ov_info(vf, -1);
         int channels = vi->channels;
         int rate = vi->rate;
+#ifndef HOST_TEST
+        long long total_pcm = ov_pcm_total(vf, -1);
+        double total_pcm_bytes = total_pcm > 0 ? (double)total_pcm * (double)channels * 2.0 : 0.0;
+#endif
 
         // Read all PCM data into a dynamic buffer
         int capacity = SFX_DECODE_CHUNK;
@@ -843,6 +851,12 @@ void audio_load_all_sfx(void) {
                 }
                 pcm_all = newbuf;
             }
+#ifndef HOST_TEST
+            {
+                float frac = total_pcm_bytes > 0.0 ? (float)((double)total_read / total_pcm_bytes) : 0.0f;
+                game_boot_audio_progress(((float)i + frac) / (float)SFX_COUNT);
+            }
+#endif
         }
 
         ov_clear(vf);
@@ -892,6 +906,9 @@ void audio_load_all_sfx(void) {
 
         DEBUG_PRINTF("SFX loaded \"%s\": %d samples, %dHz, %dch\n", path, mono_samples, rate, channels);
     }
+#ifndef HOST_TEST
+    game_boot_set_progress(1.0f);
+#endif
 }
 
 void audio_play_sfx(int sfx_id, float volume) {

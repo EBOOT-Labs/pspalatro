@@ -1970,7 +1970,7 @@ void graphics_clear(uint32_t color) {
     sceGuClear(GU_COLOR_BUFFER_BIT);
 }
 
-void graphics_end_draw() {
+static void graphics_end_draw_common(bool wait_vblank) {
     graphics_flush_quads_end();
     if (g_fan_overflow > 0) {
         static int _r;
@@ -1983,7 +1983,8 @@ void graphics_end_draw() {
     // in the vblank wait, and read from outside as a generic "no shutdown". A log whose
     // last line is flip_wait_begin and which never reaches flip_end names it directly.
     TRACE_PHASE("flip_wait_begin");
-    hal_display_wait_vblank();
+    if (wait_vblank)
+        hal_display_wait_vblank();
     g_last_frame_buffer = sceGuSwapBuffers();
     // #2676: the swap makes the buffer we just drew the display buffer; the next frame
     // draws into the one that was displayed. Track it ourselves rather than predict
@@ -1991,6 +1992,13 @@ void graphics_end_draw() {
     g_draw_buffer = (g_draw_buffer == g_frame_buffer_0) ? g_frame_buffer_1 : g_frame_buffer_0;
     TRACE_PHASE("flip_end");
 }
+
+void graphics_end_draw() { graphics_end_draw_common(true); }
+
+// Boot-splash frames drawn while loading can skip the vblank wait: the splash
+// tick already throttles to 60 fps by wall clock, and blocking on vblank inside
+// a loading chunk would pace the loader to the animation instead of vice versa.
+void graphics_end_draw_nowait() { graphics_end_draw_common(false); }
 
 // Draw framebuffer read-back for FRAMEBUFFER_DUMP captures (see main.c).
 // g_last_frame_buffer is updated by sceGuSwapBuffers() in end_draw, so it

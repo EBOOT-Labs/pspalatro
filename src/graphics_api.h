@@ -79,6 +79,7 @@ void graphics_reload_all_runtime_pngs(void);
 
 void graphics_begin_draw();
 void graphics_end_draw();
+void graphics_end_draw_nowait();
 #ifdef FRAMEBUFFER_DUMP
 void *graphics_get_draw_buffer(void); // last completed frame (for dump captures)
 #endif
@@ -138,6 +139,15 @@ void graphics_draw_text_formatted_with_shadow(int font, const char *text, void *
 void graphics_draw_text_formatted_center_with_shadow(int font, const char *text, void *item, float x, float y,
                                                      float size, uint32_t color, uint32_t shadow_color);
 void graphics_clear_loading_text(uint32_t clear_color);
+
+// Boot splash (embedded EBOOT mark -> typed Jimbo), driven from the loading path.
+void game_boot_start(void);
+void game_boot_tick(void);
+void game_boot_finish(void);
+bool game_boot_active(void);
+void game_boot_loading_message(void);
+void game_boot_set_progress(float p);
+void game_boot_audio_progress(float frac);
 void graphics_show_loading_text(int font_tex, const char *text, float x, float y, float size, uint32_t text_color,
                                 bool clear, uint32_t clear_color);
 // #1350: marks game_draw()'s frame so the loading-text helpers above cannot paint a

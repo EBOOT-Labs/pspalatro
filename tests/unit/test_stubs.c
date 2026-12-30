@@ -526,6 +526,10 @@ __attribute__((weak)) void screen_shake_get_offset(float *x, float *y) {
 }
 __attribute__((weak)) void screen_shake_reset(void) {
 }
+__attribute__((weak)) bool game_boot_active(void) { return false; }
+__attribute__((weak)) void game_boot_tick(void) {}
+__attribute__((weak)) void game_boot_loading_message(void) {}
+
 __attribute__((weak)) void game_draw_loading_text(const char *t, uint32_t c, uint32_t bc) {
     (void)t;
     (void)c;

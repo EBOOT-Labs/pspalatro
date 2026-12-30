@@ -40,6 +40,7 @@ PSP_HEAP_SIZE_KB(11 * 1024 + 512);
 #include "font_legacy_data.c"
 #include "asset_root.c"
 #include "graphics.c"
+#include "boot_sequence.c"
 #include "texture_stats.c"
 #include "quant.c"
 #include "swizzle.c"
@@ -398,6 +399,16 @@ bool init_more_stuff() {
     // by graphics_show_loading_text() because no font slot is resident yet.
     graphics_init();
 
+#if !defined(RENDER_TEST) && !defined(TEST_MODE)
+    // Boot splash: EBOOT Labs mark -> typed Jimbo. It starts here (embedded
+    // textures, no archive/font access) and is advanced by the loading path
+    // below — game_draw_loading_text() and the SFX preload loop tick it — so
+    // the animations consume the original boot/load time instead of adding a
+    // separate wait or leaving the screen black. game_boot_finish() fades it
+    // into the game once all loading is done.
+    game_boot_start();
+#endif
+
     // #2679: no log means no evidence from this run. Say it on the boot screen
     // while there is one; the log itself is exactly what is missing.
     if (g_debug_log_open_failed)
@@ -483,6 +494,8 @@ bool init_more_stuff() {
     // Pre-load atlas tile textures so first gameplay frame doesn't stall
     tile_load();
     debug_log_init_step("tile_load (preload)", true);
+
+    game_boot_finish();
 
     g_init_fail_step = INIT_STEP_OK;
     return true;

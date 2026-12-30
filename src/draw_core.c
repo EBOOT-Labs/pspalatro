@@ -612,6 +612,12 @@ void game_draw_clear_loading(uint32_t color) {
 }
 
 void game_draw_loading_text(const char *text, uint32_t color, uint32_t back_color) {
+    // During boot, routine loading chatter (white) just advances the boot
+    // splash; fatal red/yellow messages still paint the old error log.
+    if (color == COLOR_WHITE && game_boot_active()) {
+        game_boot_loading_message();
+        return;
+    }
     if (g_loading_text_y == LOADING_TEXT_FIRST)
         game_draw_clear_loading(back_color);
     graphics_show_loading_text(g_font_slots[FONT_ROLE_BODY], text, LOADING_MARGIN_X, g_loading_text_y, 1.0f, color,
