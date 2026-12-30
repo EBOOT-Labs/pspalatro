@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROPOSAL — Boot sequence: ASCII joker render + Port by EBOOT Labs</title>
+<title>PROPOSAL — Boot sequence: Balatro Joker in ASCII</title>
 <style>
   :root{
-    --gold:#ffd36b; --gold-bright:#ffe7a6; --cream:#f4ead0; --dim:#b89b5c;
-    --felt-1:#1e3b31; --felt-2:#10251e; --felt-3:#060e0b;
+    --gold:#ffd36b; --gold-bright:#ffe7a6; --cream:#fff4dc;
+    --red:#fe5f55; --red-dark:#b83a36; --orange:#ff9a2e; --blue:#3f9dff; --cyan:#8fd4ff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0b0f10;color:#c8d2d0;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:22px 26px 48px}
@@ -23,47 +23,53 @@
          box-shadow:0 14px 40px #000b,0 0 0 5px #090c0d,0 0 0 6px #232c2c}
   .stage{position:absolute;left:0;top:0;width:480px;height:272px;transform:scale(2);transform-origin:top left;
          overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;
-         background:radial-gradient(62% 90% at 50% 42%, #1f4236 0%, #0f251d 46%, #060e0b 100%)}
+         background:radial-gradient(62% 90% at 50% 42%, #1d4134 0%, #0e241c 46%, #060e0b 100%)}
   .stage::before{content:"";position:absolute;inset:-25%;z-index:0;
     background:
       conic-gradient(from 215deg at 52% 48%, rgba(255,255,255,.03), rgba(0,0,0,.16), rgba(255,255,255,.025), rgba(0,0,0,.14), rgba(255,255,255,.03)),
-      radial-gradient(38% 46% at 50% 38%, rgba(255,211,107,.11) 0%, rgba(255,211,107,0) 72%);
+      radial-gradient(38% 46% at 50% 38%, rgba(255,211,107,.12) 0%, rgba(255,211,107,0) 72%);
     animation:bgdrift 14s linear infinite}
   @keyframes bgdrift{to{transform:rotate(360deg)}}
   .stage::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
     background:radial-gradient(115% 105% at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,.5) 100%),
                repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, rgba(0,0,0,0) 1px 3px)}
 
-  /* ASCII joker: 67 columns × 18 rows, revealed by a vertical scan cursor */
-  .ascii-wrap{position:absolute;left:0;top:10px;width:480px;height:174px;z-index:2;
+  /* Coloured ASCII Joker: 72 cols × 25 rows, revealed by a vertical scan cursor */
+  .ascii-wrap{position:absolute;left:0;top:8px;width:480px;height:172px;z-index:2;
               display:flex;justify-content:center}
-  .ascii{font-size:8.2px;line-height:8.1px;font-weight:700;letter-spacing:0;white-space:pre;
-         color:var(--cream);text-shadow:0 0 5px rgba(255,211,107,.18)}
-  .ascii .ch{opacity:0;transition:opacity .12s linear}
+  .ascii{font-size:7.7px;line-height:6.72px;font-weight:900;letter-spacing:1.1px;white-space:pre;
+         color:var(--cream);text-shadow:0 0 4px rgba(0,0,0,.8)}
+  .ascii .ch{opacity:0;transition:opacity .1s linear}
   .ascii .ch.on{opacity:1}
-  .ascii .c-gold{color:var(--gold)}
-  .ascii .c-bright{color:var(--gold-bright);text-shadow:0 0 7px rgba(255,211,107,.55)}
-  .ascii .c-dim{color:var(--dim)}
-  .ascii .c-cream{color:var(--cream)}
-  .ascii .c-red{color:#ff8a66;text-shadow:0 0 6px rgba(255,110,70,.4)}
-  .ascii.done .c-bright{animation:pulse 3.2s ease-in-out infinite alternate}
-  @keyframes pulse{from{text-shadow:0 0 5px rgba(255,211,107,.35)}to{text-shadow:0 0 10px rgba(255,211,107,.8)}}
+  .c-cream{color:#fff6e8}
+  .c-gold{color:#ffd36b}
+  .c-gold-bright{color:#fff0b8;text-shadow:0 0 6px rgba(255,211,107,.55)}
+  .c-red{color:#fe5f55}
+  .c-red-dark{color:#b03632}
+  .c-red-bright{color:#ff7a5e;text-shadow:0 0 6px rgba(255,90,60,.5)}
+  .c-orange{color:#ff9a2e}
+  .c-blue{color:#3f9dff}
+  .c-cyan{color:#8fd4ff}
+  .c-mouth{color:#7f1d2c}
+  .c-blush{color:#ff9c8a}
+  .ascii.done .c-gold-bright,.ascii.done .c-red-bright{animation:pulse 3.2s ease-in-out infinite alternate}
+  @keyframes pulse{from{text-shadow:0 0 4px rgba(255,211,107,.35)}to{text-shadow:0 0 9px rgba(255,211,107,.8)}}
 
-  .scan{position:absolute;z-index:3;top:12px;height:178px;width:2px;left:70px;
+  .scan{position:absolute;z-index:3;top:8px;height:172px;width:2px;left:40px;
         background:linear-gradient(180deg,rgba(255,211,107,0),rgba(255,224,122,.95) 20%,#fff4dc 50%,rgba(255,211,107,.95) 80%,rgba(255,211,107,0));
         box-shadow:0 0 8px rgba(255,211,107,.8);opacity:0;pointer-events:none}
   .scan::after{content:"";position:absolute;inset:-4px -10px;background:linear-gradient(90deg,rgba(255,211,107,0),rgba(255,211,107,.16),rgba(255,211,107,0));filter:blur(2px)}
 
-  .brand{position:absolute;left:0;top:190px;width:480px;z-index:4;text-align:center;opacity:0;transform:translateY(7px)}
-  .brand .rule{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:5px}
+  .brand{position:absolute;left:0;top:186px;width:480px;z-index:4;text-align:center;opacity:0;transform:translateY(7px)}
+  .brand .rule{display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:4px}
   .brand .rule i{display:block;width:4px;height:4px;background:var(--gold);transform:rotate(45deg)}
   .brand .rule b{display:block;width:96px;height:1px;background:linear-gradient(90deg,rgba(255,211,107,0),rgba(255,211,107,.8))}
   .brand .rule b:last-child{transform:scaleX(-1)}
-  .brand .port{font-size:7px;letter-spacing:.28em;color:#c9aa6b;text-transform:uppercase;margin-bottom:2px}
+  .brand .port{font-size:7px;letter-spacing:.28em;color:#c9aa6b;text-transform:uppercase;margin-bottom:1px}
   .brand .labs{font-size:19px;font-weight:900;letter-spacing:.1em;color:#ffd86a;
-               text-shadow:0 2px 0 rgba(75,45,5,.9),0 0 12px rgba(255,211,107,.25);line-height:1.05}
+               text-shadow:0 2px 0 rgba(75,45,5,.9),0 0 12px rgba(255,211,107,.25);line-height:1.02}
   .brand .labs span{color:#fff4dc}
-  .brand .sub{margin-top:4px;font-size:5.5px;letter-spacing:.2em;color:#a7b7b1;text-transform:uppercase}
+  .brand .sub{margin-top:3px;font-size:5.5px;letter-spacing:.2em;color:#a7b7b1;text-transform:uppercase}
 
   .progress{position:absolute;z-index:5;left:44px;bottom:14px;width:392px;height:2px;background:rgba(255,255,255,.10);overflow:hidden}
   .progress i{display:block;width:100%;height:100%;transform-origin:left center;transform:scaleX(0);
@@ -81,11 +87,12 @@
 </style>
 </head>
 <body>
-<h1>Proposal — Boot sequence (ASCII joker)</h1>
+<h1>Proposal — Boot sequence (Balatro Joker, ASCII colour art)</h1>
 <div class="lead">
-  Replace the boot loading log with a <b>terminal-gold ASCII Joker</b>. It prints across the page behind a vertical scan cursor,
-  row-balanced to fill the 480×272 stage; once the scan finishes, <b>Port by EBOOT Labs</b> resolves underneath.
-  A thin progress rail carries the real boot milestones. No debug status lines, no illustrated sprites — text only.
+  A second pass after the thin line-art version. This one follows the <b>Balatro Joker card</b>: white card face, three-horned
+  jester hat (red / orange / blue) with gold bells, a white oval face on the card with cut-out eyes and a red nose, and the blue
+  zigzag ruff underneath. It is still pure ASCII characters — <b>72 columns × 25 rows</b> — rendered in Balatro's own palette,
+  scanned in left → right, then <b>Port by EBOOT Labs</b> resolves below.
 </div>
 <div class="toolbar">
   <button id="replay" type="button">Replay</button>
@@ -96,7 +103,7 @@
   <div>
     <div class="frame">
       <div class="stage" id="stage">
-        <div class="ascii-wrap"><pre class="ascii" id="ascii" aria-label="ASCII art Joker"></pre></div>
+        <div class="ascii-wrap"><pre class="ascii" id="ascii" aria-label="Coloured ASCII art of the Balatro Joker"></pre></div>
         <div class="scan" id="scan"></div>
         <div class="brand" id="brand">
           <div class="rule"><b></b><i></i><b></b></div>
@@ -111,18 +118,18 @@
   </div>
 
   <aside class="notes">
-    <h2>What changed</h2>
+    <h2>Reference notes</h2>
     <ul>
-      <li><b>Text-only art.</b> The Joker is 67 columns × 18 rows of monospace ASCII — hat prongs, bells, face and ruff — not an image.</li>
-      <li><b>Scan render.</b> A vertical gold scan cursor sweeps left → right; characters print in its wake (gold bells, cream line work, dim structure).</li>
-      <li><b>Brand after art.</b> When the scan completes, a diamond rule and <code>Port by EBOOT Labs</code> fade up below the face.</li>
-      <li><b>Progress rail.</b> Bottom hairline fills over the sequence; it can be driven by real init milestones.</li>
-      <li><b>PSP build fit.</b> Every character can be drawn with the existing bitmap font; the sweep is just per-column character reveal, and the whole thing runs on the boot framebuffer before the menu loop.</li>
+      <li><b>Balatro Joker anatomy:</b> a white playing-card field; a jester hat with a red left horn, orange/gold central horn and blue right horn, each tipped with a gold bell; a gold hat band; a white oval face with dark eyes, red nose and a wide curved smile; a broad blue/cyan ruff collar under the chin.</li>
+      <li><b>Colour-coded characters:</b> hat horns use <code># %</code> red, <code>* +</code> orange/gold, <code>~ :</code> blue/cyan; gold <code>=</code> band and <code>@</code> bells; cream <code>O</code> face; red <code>X</code> nose; dark red <code>_ / \</code> smile; blue/cyan <code>/ \ ^ v</code> ruff with gold <code>*</code> tips.</li>
+      <li><b>Scan render:</b> a gold vertical cursor sweeps across the 72 columns; characters print behind it, then the face glints pulse gently on the held frame.</li>
+      <li><b>Brand resolve:</b> after the scan, the diamond rule and <code>Port by / EBOOT LABS</code> fade up beneath the art.</li>
+      <li><b>PSP build:</b> every cell is one bitmap-font glyph with a palette colour — no textures, no sprite sheet; the scan is a column-reveal loop on the boot framebuffer.</li>
     </ul>
     <div class="timeline">
       <b>Timeline</b><br>
-      <span>0.0–2.3 s</span> ASCII Joker scans across the page<br>
-      <span>2.3–3.0 s</span> “Port by EBOOT Labs” resolves below<br>
+      <span>0.0–2.3 s</span> coloured ASCII Joker scans in<br>
+      <span>2.3–3.0 s</span> “Port by EBOOT Labs” resolves<br>
       <span>0.0–3.4 s</span> progress rail fills; final frame holds
     </div>
   </aside>
@@ -130,27 +137,31 @@
 
 <script>
 const ART = String.raw`
-            .--.                                    .--.
-           /    \                                  /    \
-          /  @@  \                                /  @@  \
-         /   ||   \                              /   ||   \
-        /    ||    \                            /    ||    \
-       /     ||     \                          /     ||     \
-      /      ||      \                        /      ||      \
-     /       ||       \                      /       ||       \
-    /        ||        \                    /        ||        \
-   /         ||         \                  /         ||         \
-  /          ||          \                /          ||          \
- /___________||___________\______________/___________||___________\
-                      .----------------------.
-                     /   (o)            (o)   \
-                    |           __              |
-                    |          /  \             |
-                    |          \__/             |
-                    |     \____________/        |
-                     \                         /
-                      '----------------------'
-                    /\/\/\/\/\/\/\/\/\/\/\/\/\/\
+          @                        @@@                        @
+         @@@                       *+*                       @@@
+         #%#                       +**                       ~:~
+          ###                      ***                      ~:~
+           #%##                   ***+*                   ~~:~
+            ###%#                 **+**                 ~~~:~
+             #%###%               *+***               :~~~:~
+             %###%###            *+***+*            ~:~~~:~~
+              ##%###%##          +***+**          ~~:~~~:~~
+               %###%###%#       +***+***+       ~~~:~~~:~~
+              ======================o======================
+              =====================<o>=====================
+                            OOOOOOOOOOOOOOOOO
+                         OOOOOOOOOOOOOOOOOOOOOOO
+                       OOOOOOOOOOOOOOOOOOOOOOOOOOO
+                      OOOOO o OOOOOOOOOOOOOO o OOOO
+                      OOOOO   OOOOOOOOOOOOOO   OOOO
+                      OOOOOOOOOOOOOXXXOOOOOOOOOOOOO
+                      OO,OOOOOOOOOOOXOOOOOOOOOOO,OO
+                        OOOOOOOOOOOOOOOOOOOOOOOOO
+                          OOO\_____________/OOO
+                               OOOOOOOOOOO
+              //\\//\\//\\//\\//\\//\\//\\//\\//\\//\\//\\/
+              ^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^^vv^
+                *   *   *   *   *   *   *   *   *   *   *
 `.replace(/^\n/, '');
 
 const ascii = document.getElementById('ascii');
@@ -162,16 +173,35 @@ const stage = document.getElementById('stage');
 
 const lines = ART.split('\n');
 const cols = Math.max(...lines.map(l => l.length));
-const colSpans = Array.from({ length: cols }, () => []);
 const chars = [];
 
-function classFor(ch) {
-  if (ch === '@') return 'c-gold';
-  if (ch === 'o') return 'c-bright';
-  if (ch === '/' || ch === '\\') return 'c-cream';
-  if (ch === '_' || ch === '|' || ch === '-' || ch === "'" || ch === '.') return 'c-dim';
-  if (ch === '(' || ch === ')') return 'c-gold';
-  return 'c-cream';
+function classFor(ch, y) {
+  if (y === 24 && ch === '*') return 'c-gold';
+  if (y === 20 && (ch === '\\' || ch === '/' || ch === '_')) return 'c-mouth';
+  if (y >= 22 && y <= 23) {
+    if (ch === '/' || ch === '\\') return 'c-blue';
+    if (ch === '^' || ch === 'v') return 'c-cyan';
+  }
+  switch (ch) {
+    case '@': return 'c-gold-bright';
+    case '#': return 'c-red';
+    case '%': return 'c-red-dark';
+    case '*': return 'c-orange';
+    case '+': return 'c-gold';
+    case '~': return 'c-blue';
+    case ':': return 'c-cyan';
+    case '=': return 'c-gold';
+    case '<': case '>': return 'c-gold';
+    case 'O': return 'c-cream';
+    case 'o': return 'c-gold-bright';
+    case 'X': return 'c-red-bright';
+    case ',': return 'c-blush';
+    default: return 'c-cream';
+  }
+}
+
+function esc(ch) {
+  return ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch === '&' ? '&amp;' : ch;
 }
 
 let html = '';
@@ -180,19 +210,17 @@ for (let y = 0; y < lines.length; y++) {
   for (let x = 0; x < cols; x++) {
     const ch = line[x] || ' ';
     if (ch === ' ') { html += ' '; continue; }
-    const cls = classFor(ch);
+    const cls = classFor(ch, y);
     const idx = chars.length;
-    html += `<span class="ch ${cls}" data-x="${x}" data-i="${idx}">${ch === '<' ? '&lt;' : ch === '&' ? '&amp;' : ch}</span>`;
+    html += `<span class="ch ${cls}" data-x="${x}" data-i="${idx}">${esc(ch)}</span>`;
     chars.push({ x, el: null, on: false });
   }
   if (y < lines.length - 1) html += '\n';
 }
 ascii.innerHTML = html;
-// collect DOM spans in order
 const spans = ascii.querySelectorAll('.ch');
 spans.forEach((el, i) => { chars[i].el = el; });
 
-const ASCII_LEFT = 59, ASCII_WIDTH = 362; // approximate text box after centring 67 cols
 let raf = 0, start = 0, running = false;
 const SCAN_SECS = 2.3, BRAND_AT = 2.3, BRAND_SECS = 0.7, TOTAL_SECS = 3.4;
 
@@ -215,8 +243,6 @@ function frame(now) {
   const p = Math.min(1, t / SCAN_SECS);
   const ep = easeInOut(p);
   const revealCols = Math.floor(ep * (cols + 1));
-
-  // reveal characters in columns as the cursor passes
   for (const c of chars) {
     if (!c.on && c.x < revealCols) {
       c.on = true;
@@ -229,17 +255,12 @@ function frame(now) {
   const scale = stageBox.width / 480;
   const left = (box.left - stageBox.left) / scale;
   const width = box.width / scale;
-  const cursorX = left + (ep * cols) * (width / cols);
-
-  // scan bar position in stage-local CSS px (stage is scaled by CSS transform on small screens, here 2x)
   scan.style.left = (left + ep * width) + 'px';
   scan.style.opacity = p < 1 ? '1' : '0';
 
-  // progress rail
   const pp = Math.min(1, t / TOTAL_SECS);
   bar.style.transform = `scaleX(${easeOutCubic(pp).toFixed(4)})`;
 
-  // brand fade in after scan completes
   if (t >= BRAND_AT) {
     const bp = Math.min(1, (t - BRAND_AT) / BRAND_SECS);
     const eb = easeOutCubic(bp);
