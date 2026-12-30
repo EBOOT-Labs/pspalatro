@@ -49,13 +49,13 @@ human trigger.
 
 | # | Subsystem | Verdict | Evidence | Notes |
 |---|-----------|---------|----------|-------|
-| R1 | Audio-on init | PENDING-OWNER | debug log not retrieved; ear check pending | Relaunch: `cat` the per-build debug log via fileio, then `bench-log-report.py` |
-| R2 | Power/suspend | PENDING-OWNER | needs physical POWER press + resume | Capture automatable after trigger |
-| R3 | Save during power loss | PENDING-OWNER | needs battery pull at each phase | Post-boot log/file checks automatable |
-| R4 | Memory-stick FAT | PENDING-OWNER | needs second stick | — |
-| R5 | VRAM/framebuffer | PENDING-OWNER | no dump command in pspsh surface; in-game TGA dump needs owner trigger (SELECT+SQUARE), then retrieve via fileio and run golden compare | — |
-| R6 | CPU frequency | PENDING-OWNER | `clock_readback` lives in the debug log (not retrieved); overclock variant needs settings change + reboot | Log half fully automatable on relaunch |
-| R7 | Input on silicon | PENDING-OWNER | PAD readout is DEBUG-overlay only; needs screen capture or human eyes | — |
+| R1 | Audio-on init | PASS-log / ear PENDING-OWNER | _9 log: `audio_callback_len 1024/1024` (session 7); Worker C: 132/928 frames `audio_us`>50ms periodic ~7-frame cadence, 1 underrun | Owner: ~5 min audio-on play, clicks y/n, cp log after exit |
+| R2 | Power/suspend | PENDING-OWNER | no `suspend_cb` ever observed | Owner: POWER once mid-round + resume, round intact y/n, cp log |
+| R3 | Save during power loss | PENDING-OWNER | no battery pull at any phase | Owner: pull at tmp / dst→bak / tmp→dst, reboot, loaded vs .bak |
+| R4 | Memory-stick FAT | PENDING-OWNER | single stick (type UNKNOWN) | Owner: second stick save cycle + boot, cp log |
+| R5 | VRAM/framebuffer | HOLD (compare FAIL vs golden) | `scrshot` 480×272 BMP proven (sessions 6–10); menu vs golden ratio 0.783 vs 0.005 budget = timing divergence, not re-record basis (session 9) | Owner: `scrshot` per scoped screen (booster/booster_hand/ingame/runinfo) |
+| R6 | CPU frequency | PASS-log default / OC PENDING-OWNER | `clock_readback 333/166/166` + `devstat` consistent (sessions 3/7/8); note template's 222 expectation conflicts with this device's 333 stock | Owner: overclock-on readback + felt-fps/thermals |
+| R7 | Input on silicon | PENDING-OWNER | no PAD readout banked | Owner: DEBUG build, PAD at rest 30 s + full stick travel, note/photo |
 
 ## Relaunch instruction (exact)
 
@@ -288,6 +288,123 @@ redone: PIL decode (480×272 BMP, `build/screen-session7.png` gitignored),
 
 Row updates: **R5 PENDING-FIXTURE** (capture path proven, compare needs the
 frame-holding clone); R1/R6 unchanged from session 7.
+
+## Session 9 (thstat suite complete; Worker A R5 compare = FAIL vs golden)
+
+Device Dev035, one batched session (`ver` warmup + four `thstat`), device
+still enumerated afterwards. Raw `THR1` lines (fields undecoded):
+
+- `@update_thread` → `THR1 042D095B 800000FF 00000004 0880C09C 0AFFF000
+  00001000 00000011 00000011 00000001 00000000 00000000 0000004B`
+- `@audiot0` → `THR1 042CA303 800000FF 00000004 08903250 0AFEF000 00010000
+  00000012 00000012 00000004 02F4F679 00000000 00039200`
+- `@tick_thread` → `THR1 0450D94F 00000000 00000004 8822A4B0 882E3600
+  00000500 00000012 00000012 00000002 00000000 00000000 00000049`
+- `@main_thread` → `THR1 0187B57F 00000000 00000004 8822042C 882E4800
+  00008000 00000001 00000001 00000002 00000000 00000000 0016107F`
+  (answers now; session 5's silence for this name did not reproduce.)
+
+**R5 compare (Worker A, Mac clone, read-only):** menu capture
+(`build/screen-session7.png`, converted RGB+alpha0 raw — conversion
+verified byte-exact against golden PNG→raw) vs `menu_frame_120.raw`,
+tolerance 8 / ratio 0.005: **102,253/130,560 px over tolerance,
+ratio 0.783188, max_channel_diff 255, mean_abs 13.8493, bbox full-frame
+→ FAIL**. This is a live-PSP capture vs the deterministic PPSSPP
+frame-120 golden: evidence of timing/animation divergence, **not** a
+re-record basis and not a rendering-regression verdict on its own.
+Scoped screens booster/booster_hand/ingame/runinfo: frames present on
+the Mac clone (hashes match `golden.json`) but **no captures exist** —
+owner navigates + `scrshot` per screen; diffs not fabricated.
+Rerun command (Mac clone): `python3 tests/integration/golden/compare_frames.py
+--pairs "build/screen-session7-rgba0.raw:tests/integration/golden/menu_frame_120.raw"
+--tolerance 8 --ratio 0.005 --screen menu`.
+
+Worker B (#2684 slice-4 bisect prep) integrated as its own doc PR from
+`agent/psp-worker-bisect-prep` (see PR list); not part of this log's rows.
+
+## Session 10 + Workers C/D (perf quantification; row audit; no row closable yet)
+
+Live capture (Dev036): `scrshot host0:/screen-s10.tga` landed (391,734 B,
+gitignored `build/screen-session10.tga`); `meminfo` identical to sessions
+1/3 (user partition free 16,871,680 B / max block 16,810,240 B). Device
+survived the session again.
+
+**Worker C — measured from the _9 prefix copy** (416,434 B of 1,533,953 B;
+4,720 events, 928 `frame_end`, menu-only ~15 s):
+- Frame times: `total_us` med 1,934 / max 163,187 µs; `draw_us` med 1,005 /
+  max 4,710 (0/928 frames draw >16.7 ms; draw = 52% of median frame —
+  #67 menu baseline); `update_us` med 92 / max 10,059.
+- **#66 audio**: bimodal — 132/928 frames (14.2%) `audio_us` >50 ms on a
+  ~7-frame cadence (spike medians: audio 69,534 µs, total 71,440 µs,
+  update/draw at idle → spikes are audio-attributable arithmetically);
+  1 `audio_underrun` (f58); callback length still 1024/1024. Same order as
+  _2's isolated 68,831 µs spike, but periodic here. Cause/cadence and
+  persistence without PSPLink/in gameplay: NOT yet measured.
+- **#65**: not present in _9 (no transition occurred; menu only). Prior
+  v4468 transition figures remain banked text, not recomputed.
+- Memory: user partition 40.2% free (matches _9 `free_kb`), fragmentation
+  ~60 KiB. Owner capture list for #65/#66/#67 (transition route, 10-min
+  audio soak, 5 s holds on densest screens, exit-game-before-`cp`, clean
+  no-PSPLink repeat) is in Worker C's report to the lead session.
+
+**Worker D — row audit**: refreshed Rows table above. **Closable-now
+rows: none** (R1 ears and R6 overclock/feel are unmet human-sense
+criteria; R5's banked compare fails; R2/R3/R4/R7 never triggered).
+Flagged a criteria conflict to resolve: `hardware-bench.md` R6 expects
+222/111/166 default then 333 overclocked, but this device stock-reads
+333/166/166 — template expectation vs device reality needs owner/template
+adjudication before R6 can be marked PASS-full.
+
+## Session 11 + Workers E/F (Slice C NO-GO verified; 2684 run-sheet ready)
+
+Live capture (Dev037): `scrshot host0:/screen-s11.tga` landed (391,734 B,
+gitignored `build/screen-session11.tga`); device still enumerated after.
+No screen-change claim is made (owner navigation state unknown).
+
+**Worker E — Slice C checklist verification vs current tree: NO-GO**
+(prep ~95% accurate; no asset deletion attempted):
+- All 14 sidebar PNGs, manifest entries (`assets/manifest.json:180-332`),
+  generators, enum, tests and script refs still exist as the prep lists;
+  every named make target/script in the verification sequence exists.
+- Two prep defects: `src/draw_core.c` lines drifted +2 (load now `:561`,
+  reload `:1290`, from post-prep commit `062f49aa` blind-chip #8 — the only
+  post-prep commit touching listed files); and the prep **omits
+  `shop_info_118x100`** (`sidebar.h:12`, `draw_gameplay.c:572`,
+  manifest `:389`, generator `:186`) — dead like the other 13 but never
+  dispositioned; unwiring `g_shop_tex_names[]` wholesale would orphan it.
+- Blockers: Slice B eyeball verdict still unrecorded; full-14 vs bg-only
+  scope decision still open; `shop_info` gap. No new code blockers.
+
+**Worker F — #2684 slice-4 run-sheet fire-ready** (draft in worker
+worktree `.chief-report.md`; PR #75 merge pending):
+- Pre-flight (enumeration, plugin md5 `0dfed4b4…`, `ver`=v4.0.1, usbhostfs,
+  toolchain, skew check, rollback EBOOT staged); baselines per Makefile
+  (`-Ofast` arm dies ~f1063, `-O2` SLP-on arm ~f139); one
+  `optimize(...)` toggle per candidate F1–F4/S1–S4 with PASS (≥2× death
+  frame + clean exit + rendered scrshot) / FAIL / INCONCLUSIVE criteria.
+- Per-run capture: `scrshot host0:/screen-<CAND>.tga`, `thstat @user_main`,
+  `cp` newest `debug_*.log` only after game exit. Blockers stated:
+  `crash/2667-qa` not in-tree (manual New Run→blind→CROSS substitute;
+  RENDER_TEST/QA builds are smoke-only); device model/firmware still
+  unconfirmed in this log (`pspver` gave 6.6.0 in session 3; model text
+  not captured — do not assert PSP-3000 until captured).
+
+## Independent verification reruns (Workers W1/W2, 2026-12-30)
+
+- **W1 (Mac R5 compare rerun)**: menu capture vs `menu_frame_120.raw`
+  reproduced **exactly** — 102,253/130,560 px over tolerance, ratio
+  0.783188, mean_abs 13.8493, max 255, full-frame bbox, FAIL; conversion
+  byte-verified again (golden PNG→RGBA0 == golden raw, 0 differing bytes);
+  all five scoped `.raw` frames present and sha256-match `golden.json`.
+  No delta vs session 9. No commits from the Mac clone.
+- **W2 (perf parse rerun)**: every Worker C number **MATCH** — total med
+  1,934/max 163,187 µs; audio spikes 132/928 (14.22%, gaps 7×112/8×16/
+  6×2/2×1); spike medians audio 69,534/total 71,440 µs; update med 92/
+  max 10,059; draw med 1,005/max 4,710, 0/928 >16.7 ms; 1 underrun f58;
+  callback 1024/1024; no transition events (#65 absent). Added: draw_work
+  steady-state 208 quads/27 batches/30 binds; memory cross-check —
+  `free_kb 16476/max_block_kb 16416` in-log matches `meminfo` to <300 B,
+  fragmentation exactly 60.00 KiB, no growth over 928 frames. No deltas.
 
 ## Failures
 
