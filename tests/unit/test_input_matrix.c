@@ -88,13 +88,30 @@ bool g_pause_show_settings = false;
  * and util_shop.c drags in challenge.c — so stub them here. The
  * find-next/prev helpers are just index scans; minimal stubs suffice. ── */
 bool shop_booster_item_avail(int i, void *ctx) { (void)i; (void)ctx; return true; }
-bool shop_item_avail(int i, void *ctx) { (void)i; (void)ctx; return true; }
-bool shop_booster_avail(int i, void *ctx) { (void)i; (void)ctx; return true; }
+bool shop_item_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_ITEM_TYPES && g_game_state.shop.items[i].available;
+}
+bool shop_booster_avail(int i, void *ctx) {
+    (void)ctx;
+    return i >= 0 && i < MAX_BOOSTERS && g_game_state.shop.boosters[i].available;
+}
 
+/* Mirror src/util_shop.c: walk until an available item (or exhaust the row). */
 int shop_find_next_available(int cur, int total, bool (*is_avail)(int, void *))
-{ (void)is_avail; return (cur + 1 < total) ? cur + 1 : -1; }
+{
+    if (total <= 0) return -1;
+    for (int i = cur + 1; i < total; i++)
+        if (is_avail(i, NULL)) return i;
+    return -1;
+}
 int shop_find_prev_available(int cur, int total, bool (*is_avail)(int, void *))
-{ (void)is_avail; return (cur - 1 >= 0) ? cur - 1 : -1; }
+{
+    (void)total;
+    for (int i = cur - 1; i >= 0; i--)
+        if (is_avail(i, NULL)) return i;
+    return -1;
+}
 
 bool game_util_focus_top_row(void) {
     /* Mirrors src/util_shop.c:382-395 — jokers first, else consumables. */
@@ -110,8 +127,22 @@ bool game_util_focus_top_row(void) {
     }
     return false;
 }
-int game_util_get_first_shop_single_index(void) { return 0; }
-int game_util_get_first_shop_booster_index(void) { return 0; }
+/* Mirror src/util_shop.c: a sold-out shelf returns -1, not a phantom slot.
+ * Returning 0 unconditionally let navigation walk into absent goods. */
+int game_util_get_first_shop_single_index(void) {
+    int limit = g_game_state.shop.total_items;
+    if (limit > MAX_ITEM_TYPES) limit = MAX_ITEM_TYPES;
+    for (int i = 0; i < limit; i++)
+        if (g_game_state.shop.items[i].available) return i;
+    return -1;
+}
+int game_util_get_first_shop_booster_index(void) {
+    int limit = g_game_state.shop.booster_count;
+    if (limit > MAX_BOOSTERS) limit = MAX_BOOSTERS;
+    for (int i = 0; i < limit; i++)
+        if (g_game_state.shop.boosters[i].available) return i;
+    return -1;
+}
 int game_util_get_first_shop_item_index(void) { return 0; }
 
 /* Buy/reroll actions — not exercised by these tests, no-op stubs */
@@ -907,6 +938,113 @@ static void test_shop_down_never_dead_ends(void)
     printf("PASS: boosters DOWN with no voucher goes to Next Round\n");
 }
 
+/* Navigation must not strand focus on an empty row or a sold-out slot. The
+ * shop has four goods zones besides the action column; every direction must
+ * reach the next thing that is actually on offer, never an absent item. */
+static void test_shop_goods_zones_have_no_dead_ends(void)
+{
+    printf("── test_shop_goods_zones_have_no_dead_ends ──\n");
+
+    /* LEFT from highlighted single 1 when single 0 is sold out: old code kept
+     * highlight 1 because it tested the CURRENT item's availability after a
+     * failed prev search. Must leave to Next Round. */
+    g_game_state.shop.total_items = 3;
+    g_game_state.shop.item_count = 2;
+    g_game_state.shop.items[0].available = false;
+    g_game_state.shop.items[1].available = true;
+    g_game_state.shop.items[2].available = true;
+    g_game_state.shop.booster_count = 0;
+    g_game_state.shop.voucher_available = false;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
+    g_game_state.ui_anim.highlighted_item = 1;
+    clear_buttons();
+    press_button(INPUT_BUTTON_LEFT);
+    game_input_update_shop_singles(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND);
+    printf("PASS: LEFT over a sold-out hole leaves the singles row\n");
+
+    /* Singles DOWN with no boosters reaches the voucher instead of skipping it
+     * to Next Round. */
+    g_game_state.shop.voucher_available = true;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
+    g_game_state.ui_anim.highlighted_item = 1;
+    press_button(INPUT_BUTTON_DOWN);
+    game_input_update_shop_singles(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_VOUCHER);
+    printf("PASS: singles DOWN reaches the voucher when no packs remain\n");
+
+    /* Reroll DOWN with a sold-out singles shelf reaches voucher/boosters. */
+    g_game_state.shop.items[1].available = false;
+    g_game_state.shop.items[2].available = false;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_REROLL;
+    g_game_state.ui_anim.highlighted_item = 0;
+    press_button(INPUT_BUTTON_DOWN);
+    game_input_update_shop_reroll(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_VOUCHER);
+    printf("PASS: reroll DOWN skips a sold-out shelf for the voucher\n");
+
+    /* Next Round RIGHT with a sold-out shelf reaches voucher/boosters. */
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
+    press_button(INPUT_BUTTON_RIGHT);
+    game_input_update_shop_next_round(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_VOUCHER);
+    printf("PASS: Next Round RIGHT skips a sold-out shelf for the voucher\n");
+
+    /* Boosters RIGHT on the last available booster leaves to Deck instead of
+     * sticking on itself; LEFT with a sold-out predecessor reaches voucher. */
+    g_game_state.shop.voucher_available = true;
+    g_game_state.shop.booster_count = 2;
+    g_game_state.shop.total_boosters = 2;
+    g_game_state.shop.boosters[0].available = true;
+    g_game_state.shop.boosters[1].available = false;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
+    g_game_state.ui_anim.highlighted_item = 0;
+    press_button(INPUT_BUTTON_RIGHT);
+    game_input_update_shop_boosters(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_DECK);
+    printf("PASS: boosters RIGHT leaves to Deck when nothing follows\n");
+
+    g_game_state.shop.boosters[0].available = false;
+    g_game_state.shop.boosters[1].available = true;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
+    g_game_state.ui_anim.highlighted_item = 1;
+    press_button(INPUT_BUTTON_LEFT);
+    game_input_update_shop_boosters(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_VOUCHER);
+    printf("PASS: boosters LEFT over a sold-out hole reaches the voucher\n");
+
+    /* Boosters UP with no singles reaches Reroll, never an absent singles slot. */
+    g_game_state.shop.voucher_available = false;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
+    g_game_state.ui_anim.highlighted_item = 1;
+    press_button(INPUT_BUTTON_UP);
+    game_input_update_shop_boosters(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_REROLL);
+    printf("PASS: boosters UP with no singles reaches Reroll\n");
+
+    /* Voucher UP with no boosters and a live single reaches the card row. */
+    g_game_state.shop.item_count = 1;
+    g_game_state.shop.total_items = 3;
+    g_game_state.shop.items[0].available = false;
+    g_game_state.shop.items[1].available = true;
+    g_game_state.shop.booster_count = 0;
+    g_game_state.shop.voucher_available = true;
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_VOUCHER;
+    press_button(INPUT_BUTTON_UP);
+    game_input_update_shop_voucher(false);
+    clear_buttons();
+    assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_SHOP_SINGLES);
+    assert(g_game_state.ui_anim.highlighted_item == 1);
+    printf("PASS: voucher UP reaches the first live single when no packs remain\n");
+}
+
 /* Strong override of the weak test_stubs no-op: actually cycles the speed on
  * the focused settings node, so the pause→Settings forwarding is observable. */
 static int g_speed_cycle_calls = 0;
@@ -1333,6 +1471,7 @@ int main(void)
 
     test_shop_exit_runs_ending_shop_jokers();
     test_shop_down_never_dead_ends();
+    test_shop_goods_zones_have_no_dead_ends();
     test_shop_dpad_repeat_nav();
 
     printf("\n");

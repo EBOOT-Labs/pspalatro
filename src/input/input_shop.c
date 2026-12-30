@@ -9,6 +9,29 @@ static void shop_exit_to_blinds(void) {
     game_go_to_stage(GAME_STAGE_BLINDS, GAME_SUBSTAGE_BLINDS_DEFAULT);
 }
 
+// First reachable shop item going right/down from the action column:
+// singles shelf first, then voucher, then booster row, then the deck edge.
+static void shop_focus_first_goods(void) {
+    int first = game_util_get_first_shop_single_index();
+    if (first >= 0) {
+        g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
+        g_game_state.ui_anim.highlighted_item = first;
+        return;
+    }
+    if (g_game_state.shop.voucher_available) {
+        g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_VOUCHER;
+        g_game_state.ui_anim.highlighted_item = 0;
+        return;
+    }
+    int b = game_util_get_first_shop_booster_index();
+    if (b >= 0) {
+        g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
+        g_game_state.ui_anim.highlighted_item = b;
+        return;
+    }
+    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
+}
+
 // ── Shop next round zone ────────────────────────────────────────────────────
 
 void game_input_update_shop_next_round(bool no_input) {
@@ -33,13 +56,7 @@ void game_input_update_shop_next_round(bool no_input) {
                 // no jokers/consumables — stay on next round
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT)) {
-            int first = game_util_get_first_shop_single_index();
-            if (first >= 0) {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
-                g_game_state.ui_anim.highlighted_item = first;
-            } else {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
-            }
+            shop_focus_first_goods();
         } else if (input_was_button_repeated(INPUT_BUTTON_LEFT)) {
             g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_RUN_INFO;
         }
@@ -66,18 +83,11 @@ void game_input_update_shop_reroll(bool no_input) {
         if (input_was_button_repeated(INPUT_BUTTON_UP)) {
             g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
         } else if (input_was_button_repeated(INPUT_BUTTON_DOWN)) {
-            // ponytail: #642 — sold-out shop: first available index is -1, stay put
-            int first = game_util_get_first_shop_single_index();
-            if (first >= 0) {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
-                g_game_state.ui_anim.highlighted_item = first;
-            }
-        } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT) && g_game_state.shop.item_count > 0) {
-            int first = game_util_get_first_shop_single_index();
-            if (first >= 0) {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
-                g_game_state.ui_anim.highlighted_item = first;
-            }
+            // A sold-out singles shelf must not swallow DOWN when the voucher
+            // or booster row still has something to focus.
+            shop_focus_first_goods();
+        } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT)) {
+            shop_focus_first_goods();
         } else if (input_was_button_repeated(INPUT_BUTTON_LEFT)) {
             g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_RUN_INFO;
         }
@@ -111,11 +121,15 @@ void game_input_update_shop_singles(bool no_input) {
             g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_REROLL;
         } else if (input_was_button_repeated(INPUT_BUTTON_DOWN)) {
             audio_play_sfx(SFX_HIGHLIGHT, 0.3f);
-            // #2888: every direction must move. With no packs this used to do
-            // nothing; go one step down the column instead.
-            if (g_game_state.shop.booster_count > 0) {
+            // #2888: every direction must move; the bottom row is voucher +
+            // boosters, so visit whichever of the two is actually on offer.
+            int b = game_util_get_first_shop_booster_index();
+            if (b >= 0) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
-                g_game_state.ui_anim.highlighted_item = game_util_get_first_shop_booster_index();
+                g_game_state.ui_anim.highlighted_item = b;
+            } else if (g_game_state.shop.voucher_available) {
+                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_VOUCHER;
+                g_game_state.ui_anim.highlighted_item = 0;
             } else {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             }
@@ -142,15 +156,14 @@ void game_input_update_shop_singles(bool no_input) {
             if (g_game_state.ui_anim.highlighted_item > 0) {
                 int prev = shop_find_prev_available(g_game_state.ui_anim.highlighted_item,
                                                     g_game_state.shop.total_items, shop_item_avail);
-                if (prev >= 0)
+                if (prev >= 0) {
                     g_game_state.ui_anim.highlighted_item = prev;
-
-                if (!g_game_state.shop.items[g_game_state.ui_anim.highlighted_item].available) {
-                    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
+                    return;
                 }
-            } else {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             }
+            // At the leftmost remaining card (including a hole at index 0),
+            // leave the singles row for the action column instead of sinking.
+            g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
         }
 
         if (input_was_button_pressed(INPUT_BUTTON_RIGHT_TRIGGER)) {
@@ -188,8 +201,8 @@ void game_input_update_shop_boosters(bool no_input) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
                 g_game_state.ui_anim.highlighted_item = first;
             } else {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
-                g_game_state.ui_anim.highlighted_item = 0;
+                // No cards above: climb to Reroll, never an absent singles slot.
+                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_REROLL;
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_DOWN)) {
             // #2888: as above — no voucher must not swallow the key.
@@ -200,20 +213,12 @@ void game_input_update_shop_boosters(bool no_input) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT)) {
-            if (g_game_state.ui_anim.highlighted_item < g_game_state.shop.booster_count - 1) {
-                int last_hightlighted_item = g_game_state.ui_anim.highlighted_item;
-                int next = shop_find_next_available(g_game_state.ui_anim.highlighted_item,
-                                                    g_game_state.shop.booster_count, shop_booster_avail);
-                if (next >= 0)
-                    g_game_state.ui_anim.highlighted_item = next;
-
-                if (!g_game_state.shop.boosters[g_game_state.ui_anim.highlighted_item].available) {
-                    g_game_state.ui_anim.highlighted_item = last_hightlighted_item;
-                    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
-                }
-            } else {
+            int next = shop_find_next_available(g_game_state.ui_anim.highlighted_item,
+                                                g_game_state.shop.booster_count, shop_booster_avail);
+            if (next >= 0)
+                g_game_state.ui_anim.highlighted_item = next;
+            else
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
-            }
         } else if (input_was_button_repeated(INPUT_BUTTON_LEFT)) {
             // #2040: LEFT leaves the booster row for the voucher, so it must
             // carry the same `voucher_available` guard DOWN already has twelve
@@ -228,20 +233,16 @@ void game_input_update_shop_boosters(bool no_input) {
             // (game_shop.c:898) while boosters remain unbought.
             int _to_voucher = g_game_state.shop.voucher_available;
             int _to_next = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
+            int prev = -1;
             if (g_game_state.ui_anim.highlighted_item > 0) {
-                int last_hightlighted_item = g_game_state.ui_anim.highlighted_item;
-                int prev = shop_find_prev_available(g_game_state.ui_anim.highlighted_item,
-                                                    g_game_state.shop.booster_count, shop_booster_avail);
-                if (prev >= 0)
-                    g_game_state.ui_anim.highlighted_item = prev;
-
-                if (!g_game_state.shop.boosters[g_game_state.ui_anim.highlighted_item].available) {
-                    g_game_state.ui_anim.highlighted_item = last_hightlighted_item;
-                    g_game_state.input_state.input_focused_zone =
-                        _to_voucher ? INPUT_FOCUSED_ZONE_SHOP_VOUCHER : _to_next;
-                }
+                prev = shop_find_prev_available(g_game_state.ui_anim.highlighted_item,
+                                                g_game_state.shop.booster_count, shop_booster_avail);
+            }
+            if (prev >= 0) {
+                g_game_state.ui_anim.highlighted_item = prev;
             } else {
-                g_game_state.input_state.input_focused_zone = _to_voucher ? INPUT_FOCUSED_ZONE_SHOP_VOUCHER : _to_next;
+                g_game_state.input_state.input_focused_zone =
+                    _to_voucher ? INPUT_FOCUSED_ZONE_SHOP_VOUCHER : _to_next;
             }
         }
 
@@ -279,18 +280,28 @@ void game_input_update_shop_voucher(bool no_input) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_RIGHT)) {
-            if (g_game_state.shop.booster_count > 0) {
+            int b = game_util_get_first_shop_booster_index();
+            if (b >= 0) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
-                g_game_state.ui_anim.highlighted_item = game_util_get_first_shop_booster_index();
+                g_game_state.ui_anim.highlighted_item = b;
             } else {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
             }
         }
-        // UP → SHOP_BOOSTERS, DOWN → SHOP_NEXT_ROUND
+        // UP → SHOP_BOOSTERS, else the first card / Reroll; DOWN → SHOP_NEXT_ROUND
         else if (input_was_button_repeated(INPUT_BUTTON_UP)) {
-            if (g_game_state.shop.booster_count > 0) {
+            int b = game_util_get_first_shop_booster_index();
+            if (b >= 0) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_BOOSTERS;
-                g_game_state.ui_anim.highlighted_item = game_util_get_first_shop_booster_index();
+                g_game_state.ui_anim.highlighted_item = b;
+            } else {
+                int first = game_util_get_first_shop_single_index();
+                if (first >= 0) {
+                    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_SINGLES;
+                    g_game_state.ui_anim.highlighted_item = first;
+                } else {
+                    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_REROLL;
+                }
             }
         } else if (input_was_button_repeated(INPUT_BUTTON_DOWN)) {
             g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_SHOP_NEXT_ROUND;
