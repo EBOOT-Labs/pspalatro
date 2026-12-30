@@ -406,6 +406,44 @@ worktree `.chief-report.md`; PR #75 merge pending):
   `free_kb 16476/max_block_kb 16416` in-log matches `meminfo` to <300 B,
   fragmentation exactly 60.00 KiB, no growth over 928 frames. No deltas.
 
+## Close-out diagnosis (2026-12-30): marginal cable/port contact, not software
+
+Owner-directed close-out of the live-PSPLink investigation. Host kernel log
+(`dmesg` on pve1, root) shows the PSP enumerating and then dropping within
+fractions of a second, repeatedly — the signature behind every
+"device dropped mid-session" in sessions 1–11:
+
+```
+usb 1-2.4: new high-speed USB device number 43 using xhci_hcd
+usb 1-2.4: New USB device found, idVendor=054c, idProduct=01c9, bcdDevice= 1.00
+usb 1-2.4: Product: "PSP" Type B
+usb 1-2.4: Manufacturer: Sony
+usb 1-2.4: USB disconnect, device number 43        <- 0.375 s after enumeration
+usb 1-2-port4: Cannot enable. Maybe the USB cable is bad?
+usb 1-2-port4: unable to enumerate USB device
+```
+
+(timestamps 133118.966 → 133119.341; the `Cannot enable` / `unable to
+enumerate` pair repeats at 133121/133123/133126/133128.) The device sits on
+**hub port 1-2.4** (VIA hub). Verdict: **marginal USB cable/port contact**
+behind the hub — not PSPLink, not PSPalatro, not host software. This also
+retrospectively explains the intermittent mid-session drops that survived
+the v3.2.1→v4.0.1 plugin fix: the link was never electrically stable enough
+to tell purely-software behaviour from contact loss in the flap windows.
+
+Remedy checklist (owner, next hardware window):
+
+1. Known-good **data** cable (not charge-only), ideally the shortest one.
+2. **Direct rear port** on the host — bypass the VIA hub (port 1-2.4) entirely.
+3. Firm seat at both ends; reseat and wiggle-test while watching `dmesg -w`.
+4. Stability criterion: device enumerated **continuously 10 s+** with no
+   `Cannot enable` lines before starting any pspsh session.
+5. Then relaunch PSPalatro and resume the R-row queue from the Rows table.
+
+Rows R1–R7 remain as audited in session 10 (none closable without the
+owner triggers). No further live-PSPLink bench work until the cable/port
+swap passes step 4.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
