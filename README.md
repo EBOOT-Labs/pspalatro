@@ -20,6 +20,30 @@ skip when no emulator runtime is available).*
 
 ---
 
+## Screenshots
+
+Fresh 480×272 captures from the v0.17.0 build, rendered in PPSSPP:
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-menu.png" alt="PSPalatro main menu" width="400"><br><sub>Main menu</sub></td>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-ingame.png" alt="PSPalatro in-game board" width="400"><br><sub>In-game board</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-blinds.png" alt="PSPalatro blind select" width="400"><br><sub>Blind select</sub></td>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-shop.png" alt="PSPalatro shop" width="400"><br><sub>Shop</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-cashout.png" alt="PSPalatro cash-out rewards panel" width="400"><br><sub>Cash-out rewards</sub></td>
+    <td align="center" width="50%"><img src="https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-booster.png" alt="PSPalatro booster pack select" width="400"><br><sub>Booster pack select</sub></td>
+  </tr>
+</table>
+
+More captures (including booster hand) are attached to the
+[v0.17.0 release](https://github.com/EBOOT-Labs/pspalatro/releases/tag/v0.17.0).
+
+---
+
 ## One frame, start to finish
 
 Everything the PSP does sixty times a second, in order. The right column is the
@@ -126,9 +150,9 @@ including them, and [CONTRIBUTING.md](CONTRIBUTING.md#copyrighted-assets) is the
 standing rule that keeps it from happening again. [PROVENANCE.md](PROVENANCE.md)
 records what is in the tree, item by item.
 
-No gameplay screenshots either: `docs/images/` was removed with the art it showed.
-What the port looks like is the frame diagram above, which is the thing that stays
-true when the art is not in the tree.
+Gameplay screenshots are not committed to the source tree either: the captures
+above are hosted as release assets because they show Balatro's art, which is
+LocalThunk's and Playstack's, not ours to redistribute in source. `docs/images/` was removed with the art it showed. What the port looks like without a runtime is the frame diagram above, which stays true when the art is not in the tree.
 
 ---
 
