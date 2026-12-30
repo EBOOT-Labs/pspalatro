@@ -46,11 +46,8 @@ static void test_bg_kind_selection(void) {
      * the animated field carried the corruption the owner saw on the splash and in
      * game, so no screen uses it any more. */
     assert(bg_kind_for(GAME_STAGE_INGAME, GAME_BLIND_BOSS, 0, 1) == BG_KIND_FELT_BOSS);
-    assert(bg_kind_for(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_HAND, 1) == BG_KIND_ANIMATED);
-    assert(bg_kind_for(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND, 1) ==
-           BG_KIND_ANIMATED);
-    assert(bg_kind_for(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND, 0) ==
-           BG_KIND_ANIMATED);
+    assert(bg_kind_for(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_HAND, 1) == BG_KIND_FELT_PACK);
+    assert(bg_kind_for(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND, 1) == BG_KIND_FELT_PACK);
     /* no felt deployed: flat colour, never a blank screen */
     assert(bg_kind_for(GAME_STAGE_INGAME, GAME_BLIND_BOSS, 0, 0) == BG_KIND_CLEAR);
 

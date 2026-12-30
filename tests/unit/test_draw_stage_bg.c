@@ -78,19 +78,14 @@ int main(void) {
     draw_stage_background();
     CHECK(g_strip_calls > 0 && g_animated_calls == 0 && g_clear_calls == 0);
 
-    /* the pack's opening substages draw the animated tuned field */
+    /* the pack's opening substages use the pack felt scheme */
     arm(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_HAND, 1);
     draw_stage_background();
-    CHECK(g_strip_calls == 0 && g_animated_calls > 0 && g_clear_calls == 0);
+    CHECK(g_strip_calls > 0 && g_animated_calls == 0 && g_clear_calls == 0);
 
     arm(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND, 1);
     draw_stage_background();
-    CHECK(g_strip_calls == 0 && g_animated_calls > 0 && g_clear_calls == 0);
-
-    /* even without the felt tile, pack opening keeps its animated field */
-    arm(GAME_STAGE_SHOP, GAME_BLIND_SMALL, GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND, 0);
-    draw_stage_background();
-    CHECK(g_strip_calls == 0 && g_animated_calls > 0 && g_clear_calls == 0);
+    CHECK(g_strip_calls > 0 && g_animated_calls == 0 && g_clear_calls == 0);
 
     /* ordinary play keeps the baked felt — one textured strip per grid row, so
      * "more than zero" is the assertion; the count is the felt's own business */
