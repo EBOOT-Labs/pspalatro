@@ -190,6 +190,30 @@ Exact next-window commands, in order: `thstat @user_main`; `thstat <uid from
 thlist>`; `scrshot host0:/screen.tga`; `ls host0:/`; `cp` _9 log retry;
 `cat` tail if cp works.
 
+## Session 6 (scrshot WORKS; ver confirms v4.0.1 on device)
+
+One batched session after a warmup `ver`:
+
+- `ver` → **PSPLink v4.0.1** (matched plugin confirmed on device).
+- `scrshot host0:/screen.tga` → `frame_addr 0x4088000, frame_width 512,
+  pixel_format 3 output host0:/screen.tga`; file landed host-side:
+  **391,734 bytes**, also visible in `ls host0:/`. Copied to the worktree's
+  gitignored `build/screen-session6.tga` for offline decode. Format decode
+  (pixel_format 3 = 8888) not yet validated locally — do not treat the file
+  as a verified TGA until decoded. This is the R5/Slice-B capture path.
+- `thstat @user_main` → works:
+  `THR1 042E5955 800040FF 00000004 088044B4 0AF80000 00040000 00000020
+  00000020 00000004 00C8A17D 00000000 024C23BE` + `NAME 757365725F6D61696E`
+  (hex "user_main"). Fields undecoded; raw banked.
+- `cp` of the _9 log: issued after capture, no output, device dropped
+  (no enumeration on the follow-up check). Log fetch still pending;
+  USB-storage read of _9 remains the fallback.
+
+Next window: decode `screen-session6.tga` host-side (R5 compare vs goldens,
+Slice-B sidebar eyeball input — owner eyes still gate), retry log fetch,
+`thstat` for `main_thread`/`update_thread`/`audiot0` by the `@user_main`
+form that works.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
