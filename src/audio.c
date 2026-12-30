@@ -77,11 +77,14 @@ void audio_init_music_contexts(void) {
     for (int i = 0; i < MUSIC_CONTEXT_COUNT; i++)
         g_music_tracks[i] = -1;
 
+    // Only the menu track is loaded at boot. Each track is a whole-file
+    // in-memory buffer (music1 is 2.94 MB) and the 11.5 MiB heap cannot hold
+    // more than one alongside the draw working set; loading the rest here only
+    // produced a second 2.5-2.9 MB malloc failure per track (their slots stay
+    // -1, and audio_set_music_context logs music_missing). Keep the one track
+    // that fits, and boot it before game_init_draw() allocates 512x512
+    // textures so its buffer gets contiguous heap.
     g_music_tracks[MUSIC_MENU] = audio_load_ogg_from_archive("resources/sounds/music1.ogg");
-    g_music_tracks[MUSIC_BLIND] = audio_load_ogg_from_archive("resources/sounds/music2.ogg");
-    g_music_tracks[MUSIC_SHOP] = audio_load_ogg_from_archive("resources/sounds/music3.ogg");
-    g_music_tracks[MUSIC_GAME_OVER] = audio_load_ogg_from_archive("resources/sounds/music4.ogg");
-    g_music_tracks[MUSIC_BOSS] = audio_load_ogg_from_archive("resources/sounds/music5.ogg");
 }
 
 void audio_set_music_context(enum MusicContext ctx) {

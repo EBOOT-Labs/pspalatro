@@ -442,14 +442,21 @@ bool init_more_stuff() {
     g_game_state.ui_anim.splash_ticks = 0;
     g_game_state.ui_anim.splash_fade = 0;
 
+    // Menu music is one 2.94 MB whole-file buffer. Load it before
+    // game_init_draw() so it lands in contiguous heap ahead of the textures
+    // (including BlindChips.png at 512x512x2 = 512 KB); after the textures the
+    // heap is fragmented and the malloc fails on an 11.5 MiB carve.
+    if (g_settings.audio) {
+        game_draw_loading_text("Loading music", COLOR_WHITE, COLOR_BLACK);
+        audio_init_music_contexts();
+    }
+
     g_init_fail_step = INIT_STEP_GAME_INIT_DRAW;
     if (!game_init_draw())
         return false;
     debug_log_init_step("game_init_draw", true);
 
     if (g_settings.audio) {
-        game_draw_loading_text("Loading music", COLOR_WHITE, COLOR_BLACK);
-        audio_init_music_contexts();
         if (!audio_music_track_loaded(MUSIC_MENU)) {
             game_draw_loading_text("Error loading \"resources/sounds/music1.ogg\" from archive", COLOR_TEXT_RED,
                                    COLOR_BLACK);
