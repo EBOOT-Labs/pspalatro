@@ -58,8 +58,10 @@ enum BgKind bg_kind_for(int stage, int blind, int sub_stage, int felt_available)
     // splash and in game, so it is no longer used for a whole screen.
     if (stage == GAME_STAGE_INGAME && blind == GAME_BLIND_BOSS)
         return felt_available ? BG_KIND_FELT_BOSS : BG_KIND_CLEAR;
+    // Pack opening draws the animated tuned field (BOOSTER_TUNE), not the
+    // baked felt tile — the pack panel sits over a live backdrop.
     if (stage == GAME_STAGE_SHOP && bg_tune_is_booster_substage(sub_stage))
-        return felt_available ? BG_KIND_FELT_PACK : BG_KIND_CLEAR;
+        return BG_KIND_ANIMATED;
     if ((stage == GAME_STAGE_BLINDS || stage == GAME_STAGE_INGAME || stage == GAME_STAGE_SHOP) && felt_available)
         return BG_KIND_FELT;
     return BG_KIND_CLEAR;

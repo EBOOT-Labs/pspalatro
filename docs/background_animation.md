@@ -20,7 +20,8 @@ tags: [animation, graphics]
 > `RENDER_TEST` + `FRAMEBUFFER_DUMP`).
 > **Callers:** splash and menu only (`draw_stage_background()` →
 > `bg_tune_for_state()`). Blinds, in-game and shop draw the **baked felt paint
-> texture** instead (`felt_paint.png`, drifted; #2688) — see §2.13. The felt
+> texture** instead (`felt_paint.png`, drifted; #2688) — see §2.13. Pack opening
+> draws the animated tuned field with `BOOSTER_TUNE`, not the felt tile. The felt
 > never draws the swirl.
 > **Replaces:** the old pre-baked 10-frame `anim_frames.bin` playback (5 MB RAM,
 > 2 fps, loop seam). Now a live vertex-deformed mesh (~228 verts, 18×11 grid).
