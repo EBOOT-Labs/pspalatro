@@ -2354,6 +2354,11 @@ static void test_boss_matador_pays_once_per_matador(void) {
     score = boss_score_pair_case(BOSS_TYPE_THE_ARM, 1, 2, false, 0);
     assert(score == 28.0); /* base 10/2 + 4 chips = 28 */
     assert(g_game_state.economy.wealth == 0);
+    /* The Flint's modify_hand always triggers the Boss Blind ability. */
+    g_game_state.economy.wealth = 0;
+    score = boss_score_pair_case(BOSS_TYPE_THE_FLINT, 1, 2, false, 0);
+    assert(score == 9.0); /* floor(10*.5+.5)=5 chips, floor(2*.5+.5)=1 mult, +4 = 9 */
+    assert(g_game_state.economy.wealth == 16);
     printf("  PASS: Matador pays $8 per copy when the boss triggers and not when it doesn't\n");
 }
 
