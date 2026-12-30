@@ -767,6 +767,18 @@ earlier today. Discriminators for the owner: different cable,
 different host port (true rear, not hub), or another host — the
 install completes in seconds once `/dev/sda1` appears.
 
+## Session 25 (parked: no enumeration in ~25 min poll)
+
+Host SSH auth OK (`pve1`). Polled `lsusb` for `054c` (either mode) at
+~20 s cadence for ~25 min: **never enumerated**. Last kernel USB
+activity remains the session-24 disconnect (180135). Nothing to
+harvest or capture. Parked per instructions.
+
+Relaunch instruction for next window: connect PSP (direct rear port
+preferred, known data cable), either launch PSPalatro (PSPLink mode)
+or select USB Connection in XMB (storage mode), leave plugged in and
+awake — harvests/captures resume the moment `054c` appears.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
