@@ -644,6 +644,44 @@ unmount, device still enumerated after.
 Rows unchanged pending worker drafts (perf mining + R-row audit both
 running; integration as session 20).
 
+## Session 20 (perf mining, full _9 log: 23,498 frames)
+
+Read-only mining of gitignored `build/debug9-full.log` (session-12
+harvest; 118,793 events). All prior banked numbers cross-check MATCH
+(callback 1024/1024, stock 333/166/166, memory flat). New findings:
+
+- **Prefix ≠ full log launch:** `debug9.log` (416 KB) is NOT a prefix of
+  `debug9-full.log` — first-event `t` differs by 42,433,079 (≈11.8 h),
+  first-frame values differ, first-928 spike counts differ (132 vs 157).
+  They are different launches; prefix stats (draw med 1004.5 µs) need
+  not match full-log values (draw med 1353 µs) — cross-run difference,
+  not a within-log trend.
+- **#65 by sub-stage (stage 0 only; zero game-stage transitions):**
+  menu sub-stage switches ARE present — splash→default (~f240), run
+  setup, options, settings (8 press-driven + splash auto). Per-bucket
+  `update_us` med/p95/max: splash(240f) 90/5463/9550; menu-default
+  (22,684f) 95/5650/150991; run-setup(429f) 180/6342/79633;
+  options(50f) 94/5593/6526; settings(95f) 94/14490/384565.
+  Largest updates cluster in settings f3220–3243 (376–385 ms) —
+  menu-navigation spikes, not game transitions. **#65 game-transition
+  measurement remains unpopulated** (session 19's 648-frame log has
+  the first stage samples but is far too short for percentiles).
+- **#66 cadence confirmed stable, no drift:** 3,491/23,498 spikes
+  (14.86%); gaps: 7×2397, 8×406, 6×351, 5×120, 4×128, 3×80, ≤2×8
+  (prefix's "never consecutive" does NOT hold full-log: 6 gap-1 pairs,
+  clustered f2597–3245). Halves 15.02% vs 14.69%; quarters
+  14.64–15.34% — stable. Underruns all 4: f58/run424, f2638/run2,
+  f3238/run11, f3298/run10 (none itself a spike frame). Spike-frame
+  `fps` field median 13.83 vs normal 441.89.
+- **#67 draw:** overall med 1353/p95 1643/p99 2086/max 10270 µs,
+  0/23,498 >16.7 ms. By sub-stage draw med: splash 663, menu-default
+  1351, run-setup 1999, options 1946.5, settings 4290 µs (settings
+  draw_work 760 quads/106 batches/103 binds vs menu steady
+  217/28/30). Correlation draw↔audio: none (Pearson 0.0024; top-10
+  draw overlap 2/10 vs 1.486 chance, p=0.45).
+- **Memory:** `free_kb` 16476 and `max_block_kb` 16416 at all 391
+  samples — slope exactly 0, fragmentation exactly 60 KiB throughout.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
