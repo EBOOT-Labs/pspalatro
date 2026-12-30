@@ -475,6 +475,33 @@ device still enumerated):
 Rows: R1/R6 unchanged in verdict, now evidenced on the full log rather
 than the prefix. No row moves to closable (see session-10 audit).
 
+## Session 13 (R5 official compare, Mac clone): s6/s7/s10/s11 all ~78% FAIL
+
+Official `compare_frames.py` on the Mac frame-holding clone (tolerance 8,
+ratio 0.005), captures converted to raw RGBA8888 alpha=0 (conversion
+byte-verified in earlier sessions), results written only to the Mac
+clone's gitignored `build/` — no fixtures touched or committed:
+
+| Capture | px over tol / 130,560 | ratio | mean_abs | verdict |
+|---|---|---|---|---|
+| screen-session6 (BMP) | 102,253 | 0.783188 | 13.8493 | FAIL |
+| screen-session7 (PNG) | 102,253 | 0.783188 | 13.8493 | FAIL |
+| screen-session10 (BMP) | 101,620 | 0.778339 | 11.8782 | FAIL |
+| screen-session11 (BMP) | 101,559 | 0.777872 | 11.9033 | FAIL |
+
+s6 and s7 are the *same capture file* (identical md5 `f350885e…`) decoded
+two ways — identical results confirm decode equivalence. s10/s11 (later
+menu scrshots) land within 0.6 pp of s6/s7: the ~78% figure is a stable
+property of live-menu-vs-deterministic-frame-120 comparison, consistent
+with the Worker A phase-delta verdict (session 11 wave). Scoped screens
+(booster:9, booster_hand:14, ingame:2, runinfo:8): **HOLD** — frames
+exist on the Mac clone but no captures exist; owner navigates + `scrshot`
+per screen. No re-record is indicated by this evidence; documenting the
+owner commands only: on Mac, `make golden-update GOLDEN_UPDATE_ARGS='--screens "menu:0 ..."'`
+per `tests/integration/golden/README.md` **iff** a same-condition
+deterministic recapture is ever commissioned — not recommended on
+live-capture evidence alone.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
