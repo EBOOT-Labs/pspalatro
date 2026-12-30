@@ -28,11 +28,13 @@ int draw_shop_order[16];
 int draw_shop_order_n;
 int draw_shop_owned_calls;
 int draw_shop_owned_sell_price_calls;
+int draw_shop_deck_calls;
 
 void draw_shop_reset(void) {
     draw_shop_order_n = 0;
     draw_shop_owned_calls = 0;
     draw_shop_owned_sell_price_calls = 0;
+    draw_shop_deck_calls = 0;
 }
 
 static void draw_shop_note(int slot) {
@@ -111,6 +113,7 @@ void game_draw_booster_hint(struct BoosterPack *b) {
     (void)b;
 }
 void game_draw_deck(void) {
+    draw_shop_deck_calls++;
 }
 void game_draw_focused_consumable(struct ConsumableItem *c, float x, float y) {
     (void)c;

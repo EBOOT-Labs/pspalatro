@@ -42,6 +42,7 @@ int draw_shop_chrome_precedes_substage(void);
 const char *draw_shop_order_str(void);
 extern int draw_shop_owned_calls;
 extern int draw_shop_owned_sell_price_calls;
+extern int draw_shop_deck_calls;
 
 static int failures;
 
@@ -158,6 +159,9 @@ int main(void) {
             CHECK(draw_shop_owned_calls == 1 && draw_shop_owned_sell_price_calls == 0,
                   "pack substage %d must draw the owned-card tray once without sell prices (calls=%d, sell=%d)",
                   (int)substages[i], draw_shop_owned_calls, draw_shop_owned_sell_price_calls);
+            CHECK(draw_shop_deck_calls == 1,
+                  "pack substage %d must draw the deck once while a pack is open (calls=%d)", (int)substages[i],
+                  draw_shop_deck_calls);
         }
     }
 

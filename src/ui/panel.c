@@ -70,14 +70,26 @@ _Static_assert(PANEL_DECK_CARD_X >= PANEL_DECK_X &&
 // not (panel.md §1, "its zones carry the shadow"). Painting it on the region
 // node keeps one owner in every phase: the run, the shop and blind select all
 // see the same tray, and the direct-drawn cards sit on top of it.
-static void draw_zone_tray(struct UINode *n) {
-    if (n->w <= 0.0f || n->h <= 0.0f)
+static void draw_zone_tray_rect(float x, float y, float w, float h) {
+    if (w <= 0.0f || h <= 0.0f)
         return;
     // #2746: the zone has ONE surface — the shared shadow. The fill is gone:
     // a black box over the felt was the dark mass the owner saw, and the 2 px
     // shadow behind it never read. Offset 0, so the shadow IS the tray.
-    graphics_draw_rounded_solid_quad_true(n->x + panel_shadow.offset, n->y + panel_shadow.offset, n->w, n->h,
+    graphics_draw_rounded_solid_quad_true(x + panel_shadow.offset, y + panel_shadow.offset, w, h,
                                           panel_shadow.radius, panel_shadow.color);
+}
+
+static void draw_zone_tray(struct UINode *n) { draw_zone_tray_rect(n->x, n->y, n->w, n->h); }
+
+// Pack-opening screens draw the owned cards directly over the booster scrim
+// instead of walking the shop tree, so the tray shadows need a direct entry
+// point. Same two rects, same shared shadow as the region paint hooks above.
+void panel_draw_owned_tray_shadows(void) {
+    draw_zone_tray_rect((float)PANEL_JOKER_TRAY_X, (float)PANEL_JOKER_TRAY_Y, (float)PANEL_JOKER_TRAY_W,
+                        (float)PANEL_OWNED_TRAY_H);
+    draw_zone_tray_rect((float)PANEL_CONSUMABLE_TRAY_X, (float)PANEL_JOKER_TRAY_Y, (float)PANEL_CONSUMABLE_TRAY_W,
+                        (float)PANEL_OWNED_TRAY_H);
 }
 
 // ── The play area's bands (#2744), judged against the region they sit in ────

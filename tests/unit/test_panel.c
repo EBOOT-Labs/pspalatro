@@ -923,6 +923,22 @@ static void test_the_bands_follow_the_phase_without_rebuilding(void) {
     printf("PASS: the bands follow the phase without losing the rail (#2744)\n");
 }
 
+/* Pack-opening screens draw owned cards directly over the booster scrim rather
+ * than walking the shop tree, so they call panel_draw_owned_tray_shadows() to
+ * keep the same two tray shadows underneath. Pin both rects and the colour. */
+static void test_direct_owned_tray_shadows_match_the_tray_hooks(void) {
+    rec_reset();
+    panel_draw_owned_tray_shadows();
+    assert(g_rec_n == 2);
+    assert(rec_find(panel_shadow.color, (float)PANEL_JOKER_TRAY_X + panel_shadow.offset,
+                    (float)PANEL_JOKER_TRAY_Y + panel_shadow.offset, (float)PANEL_JOKER_TRAY_W,
+                    (float)PANEL_OWNED_TRAY_H) >= 0);
+    assert(rec_find(panel_shadow.color, (float)PANEL_CONSUMABLE_TRAY_X + panel_shadow.offset,
+                    (float)PANEL_JOKER_TRAY_Y + panel_shadow.offset, (float)PANEL_CONSUMABLE_TRAY_W,
+                    (float)PANEL_OWNED_TRAY_H) >= 0);
+    printf("PASS: direct tray-shadow draw paints both owned trays with the shared shadow\n");
+}
+
 int main(void) {
     printf("Running panel skeleton tests (#2547/#2744)...\n");
     test_registry_rows_match_the_spec();
@@ -931,6 +947,7 @@ int main(void) {
     test_locks_are_two_records();
     test_frame_visible_in_shop_and_cashout_only();
     test_built_tree_rects_match_the_registry();
+    test_direct_owned_tray_shadows_match_the_tray_hooks();
     test_frame_paints_a_rounded_ring();
     test_contents_meets_the_frame_top();
     test_element_outside_32_is_rejected();

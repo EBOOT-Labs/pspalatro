@@ -1045,6 +1045,53 @@ static void test_shop_goods_zones_have_no_dead_ends(void)
     printf("PASS: voucher UP reaches the first live single when no packs remain\n");
 }
 
+/* The deck column must be reachable from an open pack: RIGHT past the last pack
+ * card focuses DECK, CROSS opens deck info from that zone, and LEFT returns
+ * to the pack row. Both pack substages share the same handler. */
+static void test_pack_deck_is_reachable_and_opens_deck_info(void)
+{
+    printf("── test_pack_deck_is_reachable_and_opens_deck_info ──\n");
+    const enum GameSubstage packs[2] = {
+        GAME_SUBSTAGE_SHOP_BOOSTER_HAND,
+        GAME_SUBSTAGE_SHOP_BOOSTER_NO_HAND,
+    };
+    for (int p = 0; p < 2; p++) {
+        g_game_state.stage_state.stage = GAME_STAGE_SHOP;
+        g_game_state.stage_state.sub_stage = packs[p];
+        g_game_state.shop.booster_reveal_tick = BOOSTER_BEAT_COMPLETE_TICK;
+        g_game_state.shop.booster_total_items = 3;
+        for (int i = 0; i < 3; i++)
+            g_game_state.shop.booster_items[i].available = true;
+        g_game_state.ui_anim.highlighted_item = 2; /* last pack card */
+        g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_BOOSTER_ITEMS;
+
+        clear_buttons();
+        press_button(INPUT_BUTTON_RIGHT);
+        game_input_update_booster_items(false);
+        clear_buttons();
+        assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_DECK);
+        printf("PASS: RIGHT past the last pack card reaches DECK (sub=%d)\n", (int)packs[p]);
+
+        g_goto_count = 0;
+        g_last_stage = -1;
+        g_last_sub = -1;
+        press_button(INPUT_BUTTON_CROSS);
+        game_input_update_deck(false);
+        clear_buttons();
+        assert(g_goto_count == 1);
+        assert(g_last_stage == GAME_STAGE_SHOP);
+        assert(g_last_sub == GAME_SUBSTAGE_DECK_INFO);
+        printf("PASS: CROSS on DECK opens deck info over the pack (sub=%d)\n", (int)packs[p]);
+
+        g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_DECK;
+        press_button(INPUT_BUTTON_LEFT);
+        game_input_update_deck(false);
+        clear_buttons();
+        assert(g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BOOSTER_ITEMS);
+        printf("PASS: LEFT from DECK returns to the pack row (sub=%d)\n", (int)packs[p]);
+    }
+}
+
 /* Strong override of the weak test_stubs no-op: actually cycles the speed on
  * the focused settings node, so the pause→Settings forwarding is observable. */
 static int g_speed_cycle_calls = 0;
@@ -1471,6 +1518,7 @@ int main(void)
 
     test_shop_exit_runs_ending_shop_jokers();
     test_shop_down_never_dead_ends();
+    test_pack_deck_is_reachable_and_opens_deck_info();
     test_shop_goods_zones_have_no_dead_ends();
     test_shop_dpad_repeat_nav();
 

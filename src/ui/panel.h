@@ -71,6 +71,11 @@ typedef struct {
 
 extern const PanelShadow panel_shadow;
 
+// Paint the owned joker/consumable tray shadows directly (pack-opening
+// screens draw the owned cards over the booster scrim without walking the
+// shop tree). Uses the same rects and shadow config as the tray hooks.
+void panel_draw_owned_tray_shadows(void);
+
 // ── The play area (53) — ingame.md §8, #2744 ───────────────────────────────
 // The fold: 54 is gone and the play area is the whole panel. Occupancy is still
 // a STATE, but the bands coexist — while a hand scores the scored row and the
