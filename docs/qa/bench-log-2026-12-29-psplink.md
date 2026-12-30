@@ -617,6 +617,31 @@ Rows unchanged. Next window needs an actual run start (menu → blinds →
 hand/shop) inside one launch for #65, plus SELECT+SQUARE at a
 gameplay moment for the on-stick `screen.tga`.
 
+## Session 19 (USB harvest #3: first stage transitions in log)
+
+Owner relaunched, played briefly (first window this series to leave the
+menu in-log), exited to XMB → USB Connection. Read-only harvest, clean
+unmount, device still enumerated after.
+
+- `_9` now **305,734 B (2026-12-30 13:46)** — the file restarts/shrinks
+  across launches (10.86 MB @s12 → 3.76 MB @s18 → 0.31 MB now); each
+  launch's copy is banked in gitignored `build/` before the next
+  overwrites it. The s12 full log (23,498 frames) remains the largest
+  banked sample.
+- New log: 3,433 events, **648 frames (~11 s)**. R1 `audio_callback_len
+  1024/1024` PASS; R6 stock 333/166/166 (report's 222 expectation is
+  the OC-test default). Audio spikes **116/648 (17.9%)**, 2 underruns
+  in this short window — spike rate at/above the banked 14–15% band.
+- **Stage samples: MENU(0)×7, BLINDS(1)×3, stage-2×8** — first
+  non-menu evidence in any harvested log: the menu→blinds→run
+  transition executed. Too brief (648 frames) for #65 percentiles;
+  the perf-mining subagent's by-stage table (running) will quantify
+  what this window allows.
+- `screen.tga` still absent on stick (SELECT+SQUARE not triggered).
+
+Rows unchanged pending worker drafts (perf mining + R-row audit both
+running; integration as session 20).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
