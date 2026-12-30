@@ -389,6 +389,23 @@ worktree `.chief-report.md`; PR #75 merge pending):
   unconfirmed in this log (`pspver` gave 6.6.0 in session 3; model text
   not captured — do not assert PSP-3000 until captured).
 
+## Independent verification reruns (Workers W1/W2, 2026-12-30)
+
+- **W1 (Mac R5 compare rerun)**: menu capture vs `menu_frame_120.raw`
+  reproduced **exactly** — 102,253/130,560 px over tolerance, ratio
+  0.783188, mean_abs 13.8493, max 255, full-frame bbox, FAIL; conversion
+  byte-verified again (golden PNG→RGBA0 == golden raw, 0 differing bytes);
+  all five scoped `.raw` frames present and sha256-match `golden.json`.
+  No delta vs session 9. No commits from the Mac clone.
+- **W2 (perf parse rerun)**: every Worker C number **MATCH** — total med
+  1,934/max 163,187 µs; audio spikes 132/928 (14.22%, gaps 7×112/8×16/
+  6×2/2×1); spike medians audio 69,534/total 71,440 µs; update med 92/
+  max 10,059; draw med 1,005/max 4,710, 0/928 >16.7 ms; 1 underrun f58;
+  callback 1024/1024; no transition events (#65 absent). Added: draw_work
+  steady-state 208 quads/27 batches/30 binds; memory cross-check —
+  `free_kb 16476/max_block_kb 16416` in-log matches `meminfo` to <300 B,
+  fragmentation exactly 60.00 KiB, no growth over 928 frames. No deltas.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
