@@ -779,6 +779,22 @@ preferred, known data cable), either launch PSPalatro (PSPLink mode)
 or select USB Connection in XMB (storage mode), leave plugged in and
 awake — harvests/captures resume the moment `054c` appears.
 
+## Session 26 (parked: cable swap to rear port, still no enumeration)
+
+Owner swapped to a direct rear port and relaunched PSPalatro during
+this window. Polled `lsusb` for `054c` (either mode) every ~15 s for
+~25 min (host commands bounded with host-side `timeout` per the
+pve1-overload note; load itself measured low, 0.39–1.33): **never
+enumerated**. Kernel tail evidence: zero new USB activity — last
+`usb 1-2.2` lines remain the session-24 resets/disconnect
+(180049–180135); the only recent dmesg is unrelated VM networking.
+The PSP has not appeared on the bus at all since session 24, on
+either hub port or the claimed rear port — pointing upstream of the
+hub theory (cable, PSP USB connector/transceiver, or PSP not
+actually entering USB/PSPLink mode). Parked; bench log and chief
+gates updated. Stick EBOOT state remains unknown (session 22); the
+install completes in seconds once enumeration + block device appear.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
