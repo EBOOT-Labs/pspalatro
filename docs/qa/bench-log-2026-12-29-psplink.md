@@ -805,6 +805,14 @@ enumerated**. Kernel tail unchanged — last USB lines remain session
 activity at all. Same signature as session 26: the PSP is not
 reaching the bus in either mode since session 24. Parked.
 
+## Session 28 (parked: third consecutive no-enumeration window)
+
+~25 min poll (either mode, ~15 s cadence, bounded probes; load low
+0.48): never enumerated. Kernel tail still ends at session 24's
+`usb 1-2.2` disconnect (180135) — the PSP has not appeared on the bus
+since the install-attempt window (sessions 26–28, three windows).
+Parked; no usbhostfs restart was needed (nothing to serve).
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
