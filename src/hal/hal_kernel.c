@@ -41,7 +41,8 @@ static int exit_callback_shim(int arg1, int arg2, void *common) {
 void hal_kernel_register_exit_callback(hal_kernel_exit_callback_fn fn) {
     g_user_exit_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Exit Callback", exit_callback_shim, NULL);
-    sceKernelRegisterExitCallback(cbid);
+    if (cbid >= 0)
+        sceKernelRegisterExitCallback(cbid);
 }
 
 // ─── Thread create/start/sleep ─────────────────────────────────────────────

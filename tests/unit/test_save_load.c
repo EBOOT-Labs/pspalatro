@@ -28,6 +28,20 @@ int scePowerUnlock(int lock_type) {
         g_test_power_lock_count--;
     return 0;
 }
+/* Interrupt-mask counters: hal_power's refcount RMW is cross-thread
+ * (save guard on main, callback on its own thread), so each lock/unlock
+ * must bracket the RMW with exactly one Suspend/Resume pair or a lost
+ * update can drop the kernel lock mid-write. */
+int g_test_intr_suspend_count = 0;
+int g_test_intr_resume_count = 0;
+unsigned int sceKernelCpuSuspendIntr(void) {
+    g_test_intr_suspend_count++;
+    return 0;
+}
+void sceKernelCpuResumeIntr(unsigned int flags) {
+    (void)flags;
+    g_test_intr_resume_count++;
+}
 int scePowerSetClockFrequency(int cpu_mhz, int bus_mhz, int mem_mhz) {
     (void)cpu_mhz;
     (void)bus_mhz;
@@ -535,12 +549,19 @@ static void test_suspend_guard(void)
  * NOT release the kernel lock while the guard's write is still in flight. */
 static void test_suspend_lock_refcount_interleave(void) {
     assert(g_sce_power_lock_count == 0);
+    int intr_before = g_test_intr_suspend_count;
     hal_power_lock_suspend(); /* callback arms (sce lock #1) */
     assert(g_sce_power_lock_count == 1);
+    /* RMW bracketed: exactly one suspend/resume pair per lock call. */
+    assert(g_test_intr_suspend_count == intr_before + 1);
+    assert(g_test_intr_resume_count == g_test_intr_suspend_count);
     save_guard_begin();                  /* main thread starts a write between test and drain */
     assert(g_sce_power_lock_count == 1); /* refcounted: still one sce lock */
+    intr_before = g_test_intr_suspend_count;
     hal_power_unlock_suspend();          /* drain */
     assert(g_sce_power_lock_count == 1); /* guard still holds it */
+    assert(g_test_intr_suspend_count == intr_before + 1);
+    assert(g_test_intr_resume_count == g_test_intr_suspend_count);
     save_guard_end();
     assert(g_sce_power_lock_count == 0);
     printf("  PASS: suspend lock refcount survives callback/guard interleave\n");

@@ -2,6 +2,7 @@
 #include "hal_power.h"
 #include <psppower.h>
 #include <pspkernel.h>
+#include <pspintrman.h>
 
 void hal_power_set_clock(int cpu_mhz, int bus_mhz, int mem_mhz) {
     scePowerSetClockFrequency(cpu_mhz, bus_mhz, mem_mhz);
@@ -37,17 +38,28 @@ hal_power_clock hal_power_get_clock(void) {
 // drain-unlock leaves the kernel lock held (ref 1) until the guard ends. A
 // spurious unlock at ref 0 is a no-op instead of releasing someone else's
 // lock. The counter is a plain int like the existing save.c/callbacks.c
-// flags it now joins (single-core PSP; the race window is the increment
-// itself, same discipline as g_save_io_in_flight).
+// flags it now joins, but the two owners run on different threads, so
+// every RMW below is interrupt-masked (sweep #4): an unmasked increment
+// preempted between read and write loses an update and can drop the
+// kernel lock while a write is still in flight.
 static int g_suspend_lock_ref = 0;
 
 void hal_power_lock_suspend(void) {
-    if (g_suspend_lock_ref++ == 0)
+    /* Cross-thread RMW (main thread guard vs callback thread): mask
+     * interrupts so a preemption between read and write cannot lose an
+     * increment and drop the kernel lock mid-write. */
+    unsigned int flags = sceKernelCpuSuspendIntr();
+    int first = (g_suspend_lock_ref++ == 0);
+    sceKernelCpuResumeIntr(flags);
+    if (first)
         scePowerLock(0);
 }
 
 void hal_power_unlock_suspend(void) {
-    if (g_suspend_lock_ref > 0 && --g_suspend_lock_ref == 0)
+    unsigned int flags = sceKernelCpuSuspendIntr();
+    int last = (g_suspend_lock_ref > 0 && --g_suspend_lock_ref == 0);
+    sceKernelCpuResumeIntr(flags);
+    if (last)
         scePowerUnlock(0);
 }
 
