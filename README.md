@@ -40,7 +40,9 @@ Fresh 480×272 captures from the v0.17.0 build, rendered in PPSSPP:
 </table>
 
 More captures (including booster hand) are attached to the
-[v0.17.0 release](https://github.com/EBOOT-Labs/pspalatro/releases/tag/v0.17.0).
+[v0.17.0 release](https://github.com/EBOOT-Labs/pspalatro/releases/tag/v0.17.0), along with a
+[46-second gameplay clip](https://github.com/EBOOT-Labs/pspalatro/releases/download/v0.17.0/pspalatro-v0.17.0-gameplay.mp4)
+(1920×1080, 60 fps).
 
 ---
 
