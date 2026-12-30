@@ -795,6 +795,16 @@ actually entering USB/PSPLink mode). Parked; bench log and chief
 gates updated. Stick EBOOT state remains unknown (session 22); the
 install completes in seconds once enumeration + block device appear.
 
+## Session 27 (parked: no enumeration in ~25 min, either mode)
+
+Owner launched PSPalatro during this window. Auth OK (host-side
+`timeout`-bounded probes). Polled `lsusb` for `054c` (01c9 PSPLink,
+then either mode on re-check) every ~15 s for ~25 min: **never
+enumerated**. Kernel tail unchanged — last USB lines remain session
+24's `usb 1-2.2` resets/disconnect (180049–180135); no new USB
+activity at all. Same signature as session 26: the PSP is not
+reaching the bus in either mode since session 24. Parked.
+
 ## Failures
 
 | Row | Observed | Expected | Issue |
