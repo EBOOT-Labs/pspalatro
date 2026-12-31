@@ -15,6 +15,10 @@
 #   rounded_rect*.png          drawn procedurally in memory, files unused
 #   felt_*.png, splash_square.png  only the palettised .t8 twins are loaded
 #   font_3x6.*                 the loaded 3x6 font is font_atarismall.*
+#   eboot_icon.png, eboot_bg.png   already embedded inside EBOOT.PBP at build
+#   shop_panel.png, sidebar_blind_select.png, sidebar_ingame.png,
+#   sidebar_shop.png           retired bakes — only sidebar_bg.png loads
+#   settings.ini               the game reads/writes its own in the save dir
 # Balatro.exe (the renamed game.love) is removed if present and replaced by
 # PUT-YOUR-GAME.LOVE-HERE.txt — never ship the licensed archive itself.
 set -euo pipefail
@@ -48,7 +52,11 @@ fi
 # Strip files nothing loads, and the licensed archive itself.
 rm -f "$STAGE"/rounded_rect.png "$STAGE"/rounded_rect_border.png "$STAGE"/rounded_rect_white.png \
       "$STAGE"/felt_paint.png "$STAGE"/splash_square.png "$STAGE"/felt_boss.png "$STAGE"/felt_pack.png \
-      "$STAGE"/font_3x6.fnt "$STAGE"/font_3x6.png "$STAGE"/Balatro.exe
+      "$STAGE"/font_3x6.fnt "$STAGE"/font_3x6.png "$STAGE"/Balatro.exe \
+      "$STAGE"/eboot_icon.png "$STAGE"/eboot_bg.png \
+      "$STAGE"/shop_panel.png "$STAGE"/sidebar_blind_select.png \
+      "$STAGE"/sidebar_ingame.png "$STAGE"/sidebar_shop.png \
+      "$STAGE"/settings.ini
 cat > "$STAGE/PUT-YOUR-GAME.LOVE-HERE.txt" <<'TXT'
 Almost done — one file to add:
 Copy your own Balatro "game.love" into this folder and rename it to:
