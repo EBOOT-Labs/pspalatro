@@ -33,6 +33,7 @@ re-verified: where a document cites its own verification date, it says so itself
 | Document | What it is |
 |---|---|
 | [`AGENTS.md`](../AGENTS.md) | Agent instructions: roles, delegation, tooling, and the claim/lease and mainline rules |
+| [`install-psp.md`](install-psp.md) | Installing on a real PSP: plain-English build-and-copy walkthrough |
 | [`STATUS.md`](STATUS.md) | Where the port stands, what is left, and why — the one state page |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Build system, the 9 layers, the main loop, state machine, memory layout |
 | [`project/CONTEXT.md`](project/CONTEXT.md) | Identity, platform constraints, conventions, key files |
