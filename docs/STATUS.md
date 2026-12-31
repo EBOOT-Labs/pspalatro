@@ -12,14 +12,14 @@ part a player notices has moved slowly. It points at the documents that own the 
 restating them.
 
 <!-- BEGIN generated: make status -->
-**Verified:** 2026-12-24, `origin/main` at `402432a9` (build `v4709`). Generated — `make status` rewrites this block; the commands are in the appendix.
+**Verified:** 2026-12-31, `public/main` at `9fe196cf` (build `v252`). Generated — `make status` rewrites this block; the commands are in the appendix.
 
 | | |
 |---|---|
-| Build | `v4709` — `git rev-list --count`, not a semver release |
-| History | 4709 commits, 1607 merges, since 2025-09-27 |
+| Build | `v252` — `git rev-list --count`, not a semver release |
+| History | 252 commits, 76 merges, since 2026-12-12 |
 | Queue | 6 open issues, 1548 closed, 1435 merged PRs |
-| Code | 67k lines of C in `src/`, 62k in `tests/`, 31k shell, 120k docs |
+| Code | 68k lines of C in `src/`, 63k in `tests/`, 31k shell, 121k docs |
 <!-- END generated: make status -->
 
 ---
