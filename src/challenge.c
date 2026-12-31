@@ -98,6 +98,8 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "The Omelette",
         .id = "c_omelette_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .modifiers = { .dollars = -1, .hands = -1, .discards = -1, .hand_size = -1, .joker_slots = -1, .consumable_slots = -1, .reroll_cost = -1 },
         .jokers = {
             { .type = JOKER_TYPE_EGG, .edition = 0, .eternal = false },
@@ -127,6 +129,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "15 Minute City",
         .id = "c_city_1",
+        .bans = { B_END },
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_RIDE_THE_BUS, .edition = 0, .eternal = true },
             { .type = JOKER_TYPE_SHORTCUT, .edition = 0, .eternal = true },
@@ -143,6 +149,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Rich get Richer",
         .id = "c_rich_1",
+        .bans = { B_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .modifiers = { .dollars = 100 },
         .vouchers = {
             { .type = VOUCHER_TYPE_SEED_MONEY },
@@ -158,6 +167,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "On a Knife's Edge",
         .id = "c_knife_1",
+        .bans = { B_END },
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_CEREMONIAL_DAGGER, .edition = 0, .eternal = true },
             J_END
@@ -168,6 +181,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "X-ray Vision",
         .id = "c_xray_1",
+        .bans = { B_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .rules = {
             { .id = CHALLENGE_RULE_FLIPPED_CARDS, .value = 4 },
             R_END
@@ -178,6 +195,8 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Mad World",
         .id = "c_mad_world_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_PAREIDOLIA, .edition = 4, .eternal = true },
             { .type = JOKER_TYPE_BUSINESS_CARD, .edition = 0, .eternal = true },
@@ -203,6 +222,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Luxury Tax",
         .id = "c_luxury_1",
+        .bans = { B_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .modifiers = { .hand_size = 10 },
         .rules = {
             { .id = CHALLENGE_RULE_MINUS_HAND_SIZE_PER_X, .value = 5 },
@@ -214,6 +237,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Non-Perishable",
         .id = "c_non_perishable_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .rules = {
             { .id = CHALLENGE_RULE_ALL_ETERNAL, .value = 0 },
             R_END
@@ -236,6 +262,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Medusa",
         .id = "c_medusa_1",
+        .bans = { B_END },
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_MARBLE_JOKER, .edition = 0, .eternal = true },
             J_END
@@ -251,6 +281,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Double or Nothing",
         .id = "c_double_nothing_1",
+        .bans = { B_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .rules = {
             { .id = CHALLENGE_RULE_DEBUFF_PLAYED_CARDS, .value = 0 },
             R_END
@@ -268,6 +302,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Typecast",
         .id = "c_typecast_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .rules = {
             { .id = CHALLENGE_RULE_SET_ETERNAL_ANTE, .value = 4 },
             { .id = CHALLENGE_RULE_SET_JOKER_SLOTS_ANTE, .value = 4 },
@@ -283,6 +320,8 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Inflation",
         .id = "c_inflation_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_CREDIT_CARD, .edition = 0, .eternal = false },
             J_END
@@ -301,6 +340,7 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Bram Poker",
         .id = "c_bram_poker_1",
+        .bans = { B_END },
         .jokers = {
             { .type = JOKER_TYPE_VAMPIRE, .edition = 0, .eternal = true },
             J_END
@@ -324,6 +364,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Fragile",
         .id = "c_fragile_1",
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_OOPS_ALL_6S, .edition = 4, .eternal = true },
             { .type = JOKER_TYPE_OOPS_ALL_6S, .edition = 4, .eternal = true },
@@ -346,6 +389,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Monolith",
         .id = "c_monolith_1",
+        .bans = { B_END },
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .jokers = {
             { .type = JOKER_TYPE_OBELISK, .edition = 0, .eternal = true },
             { .type = JOKER_TYPE_MARBLE_JOKER, .edition = 4, .eternal = true },
@@ -357,6 +404,8 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Blast Off",
         .id = "c_blast_off_1",
+        .rules = { R_END },
+        .consumables = { C_END },
         .modifiers = { .hands = 2, .discards = 2, .joker_slots = 4 },
         .jokers = {
             { .type = JOKER_TYPE_CONSTELLATION, .edition = 0, .eternal = true },
@@ -378,6 +427,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Five-Card Draw",
         .id = "c_five_card_1",
+        .rules = { R_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .modifiers = { .hand_size = 5, .joker_slots = 7, .discards = 6 },
         .jokers = {
             { .type = JOKER_TYPE_CARD_SHARP, .edition = 0, .eternal = false },
@@ -396,6 +448,8 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Golden Needle",
         .id = "c_golden_needle_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
         .modifiers = { .hands = 1, .discards = 6, .dollars = 10 },
         .jokers = {
             { .type = JOKER_TYPE_CREDIT_CARD, .edition = 0, .eternal = false },
@@ -416,6 +470,10 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Cruelty",
         .id = "c_cruelty_1",
+        .bans = { B_END },
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .modifiers = { .joker_slots = 3 },
         .rules = {
             { .id = CHALLENGE_RULE_NO_REWARD_SPECIFIC, .value = 0, .blind_type = 0 },  // Small
@@ -428,6 +486,9 @@ const struct Challenge g_challenges[CHALLENGE_COUNT] = {
     {
         .name = "Jokerless",
         .id = "c_jokerless_1",
+        .vouchers = { V_END },
+        .consumables = { C_END },
+        .jokers = { J_END },
         .modifiers = { .joker_slots = 0 },
         .rules = {
             { .id = CHALLENGE_RULE_NO_SHOP_JOKERS, .value = 0 },

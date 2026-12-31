@@ -954,6 +954,31 @@ static void test_challenge_blind_bans(void)
 }
 
 /* ─── main ──────────────────────────────────────────────────────────────── */
+/* Sweep 7: EVERY challenge array must carry its -1 terminator.
+ * Loops everywhere stop at the first negative entry; a missing array
+ * zero-initialises to all-zeros, which reads as phantom entries
+ * (rule id 0 = NO_REWARD, ban (0,0) = Joker banned, type 0 = free
+ * starting Joker/Tarot/voucher). Data-level invariant, no run needed. */
+static void test_all_arrays_terminated(void) {
+    int bad = 0;
+    for (int i = 0; i < CHALLENGE_COUNT; i++) {
+        const struct Challenge *ch = &g_challenges[i];
+        int n;
+        for (n = 0; n < 8 && ch->jokers[n].type >= 0; n++) {}
+        if (n == 8) { printf("  FAIL: '%s' jokers unterminated\n", ch->name); bad++; }
+        for (n = 0; n < 8 && ch->consumables[n].type >= 0; n++) {}
+        if (n == 8) { printf("  FAIL: '%s' consumables unterminated\n", ch->name); bad++; }
+        for (n = 0; n < 8 && ch->vouchers[n].type >= 0; n++) {}
+        if (n == 8) { printf("  FAIL: '%s' vouchers unterminated\n", ch->name); bad++; }
+        for (n = 0; n < 8 && ch->rules[n].id >= 0; n++) {}
+        if (n == 8) { printf("  FAIL: '%s' rules unterminated ids=%d,%d,%d,%d\n", ch->name, (int)ch->rules[0].id, (int)ch->rules[1].id, (int)ch->rules[2].id, (int)ch->rules[3].id); bad++; }
+        for (n = 0; n < 16 && ch->bans[n].type >= 0; n++) {}
+        if (n == 16) { printf("  FAIL: '%s' bans unterminated\n", ch->name); bad++; }
+    }
+    assert(bad == 0);
+    printf("PASS: all %d challenges terminate every array (no phantom entries)\n", CHALLENGE_COUNT);
+}
+
 int main(void)
 {
     /* Reset game state before all tests */
@@ -1011,6 +1036,7 @@ int main(void)
 
     /* Test 17: Blind bans */
     test_challenge_blind_bans();
+    test_all_arrays_terminated();
 
     printf("\n=== All tests completed ===\n");
     return 0;

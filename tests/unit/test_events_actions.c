@@ -1638,6 +1638,9 @@ static void test_temperance_sell_cost_and_payout(void) {
     g_game_state.modifiers.voucher_flags = 0;
     g_game_state.modifiers.upgraded_voucher_flags = 0;
     g_game_state.modifiers.challenge_active = true;
+    /* Sweep 7: inflation applies only under the INFLATION rule. */
+    g_game_state.modifiers.challenge_rules[0].id = CHALLENGE_RULE_INFLATION;
+    g_game_state.modifiers.challenge_rules[1].id = CHALLENGE_RULE_END;
     g_game_state.modifiers.challenge_inflation_counter = 2;
     assert(game_util_get_joker_sell_price(j) == 4);
 
@@ -1668,6 +1671,59 @@ static void test_temperance_sell_cost_and_payout(void) {
     run_event(AUTOMATED_EVENT_USE_TAROT);
     assert(g_game_state.economy.wealth == 50);
     printf("  PASS: Temperance sell-cost formula and $50 cap\n");
+}
+
+/* Sweep 7: inflation must apply only under CHALLENGE_RULE_INFLATION.
+ * A non-inflation challenge with a nonzero counter (set by hand here;
+ * game.c increments it on ante wrap for any active challenge) must not
+ * raise shop prices. Differential: same joker, counter 5, rule absent
+ * vs present. */
+static void test_inflation_only_with_rule(void) {
+    reset_state();
+    int idx = add_joker(JOKER_TYPE_JOKER);
+    struct Joker *j = &g_game_state.jokers.jokers[idx];
+    g_game_state.modifiers.challenge_active = true;
+    g_game_state.modifiers.challenge_rules[0].id = CHALLENGE_RULE_NO_REWARD;
+    g_game_state.modifiers.challenge_rules[0].value = 0;
+    g_game_state.modifiers.challenge_rules[1].id = CHALLENGE_RULE_END;
+    g_game_state.modifiers.challenge_inflation_counter = 0;
+    int no_inflation = game_util_get_joker_buy_price(j);
+    g_game_state.modifiers.challenge_inflation_counter = 5;
+    assert(game_util_get_joker_buy_price(j) == no_inflation);
+
+    g_game_state.modifiers.challenge_rules[0].id = CHALLENGE_RULE_INFLATION;
+    assert(game_util_get_joker_buy_price(j) > no_inflation);
+    printf("  PASS: inflation counter applies only with INFLATION rule\n");
+}
+
+/* Sweep 7: To The Moon must respect no_interest (Mad World bans only
+ * The Plant, so Moon is buyable there). Differential cashout: Moon
+ * interest appears only when interest is allowed. */
+static double cashout_with_moon(bool no_interest) {
+    reset_state();
+    g_game_state.economy.wealth = 25;
+    g_game_state.modifiers.no_interest = no_interest;
+    add_joker(JOKER_TYPE_TO_THE_MOON);
+    g_game_state.run.blind = GAME_BLIND_SMALL;
+    /* Bounded drain: cashout stages WAIT on frame counts; run_event's
+     * unguarded loop can spin if a wait never elapses in this harness. */
+    automated_event_push(AUTOMATED_EVENT_CASH_OUT, 0);
+    int guard = 0;
+    while (g_automated_event_stack_pos >= 0 && guard++ < 200000)
+        automated_event_run();
+    /* Cashout WAIT stages never elapse in this harness (guard exhausts
+     * with the event still on the stack), but cash_out_value is fully
+     * computed by then — assert on it, not on paid-out wealth. */
+    return g_game_state.cashout.cash_out_value;
+}
+
+static void test_moon_respects_no_interest(void) {
+    double allowed = cashout_with_moon(false);
+    double suppressed = cashout_with_moon(true);
+    /* $25 wealth: base interest $5 + Moon $5 when allowed; both gated
+     * by no_interest → diff 10 (blind reward $3 in both). */
+    assert(allowed - suppressed == 10);
+    printf("  PASS: To The Moon interest gated by no_interest (allowed=%.0f suppressed=%.0f)\n", allowed, suppressed);
 }
 
 /* #2929: The Hermit adds min(dollars, 20) when positive, no change otherwise. */
@@ -2385,6 +2441,8 @@ int main(void)
     test_wheel_name_buckets_and_oops();
     test_judgement_fresh_joker();
     test_temperance_sell_cost_and_payout();
+    test_inflation_only_with_rule();
+    test_moon_respects_no_interest();
     test_hermit_money();
     test_hanged_debuff_and_death_facing();
     test_fortune_teller_global_and_blueprint();

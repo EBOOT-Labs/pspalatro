@@ -179,6 +179,16 @@ float cosmetic_random_float(float min, float max)
 
 int random_int(int min, int max)
 {
+    /* Sweep 7: guard like the siblings above — an empty range made
+     * range <= 0, and the endpoint draw (rng == UINT32_MAX) rounded
+     * to max+1. Clamp both. */
+    if (max <= min)
+        return min;
     int range = (max) - min + 1;
-    return round(((double)rng_next(&g_game_rng) / (double)UINT32_MAX) * (double)range + (double)min - 0.5);
+    int result = (int)round(((double)rng_next(&g_game_rng) / (double)UINT32_MAX) * (double)range + (double)min - 0.5);
+    if (result < min)
+        result = min;
+    if (result > max)
+        result = max;
+    return result;
 }

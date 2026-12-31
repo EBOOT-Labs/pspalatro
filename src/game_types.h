@@ -434,6 +434,12 @@ struct Voucher {
 #define CHALLENGE_ID_LEN 32
 
 enum ChallengeCustomRule {
+    /* Sweep 7: this -1 enumerator is load-bearing. Without a negative
+     * value GCC picks an UNSIGNED underlying type for the enum, making
+     * every `id >= 0` terminator guard in the codebase always-true —
+     * R_END sentinels never stopped any loop. Subsequent values still
+     * start at 0. */
+    CHALLENGE_RULE_END = -1,
     CHALLENGE_RULE_NO_REWARD,             // blind rewards removed
     CHALLENGE_RULE_NO_REWARD_SPECIFIC,    // reward removed for specific blind size
     CHALLENGE_RULE_NO_EXTRA_HAND_MONEY,   // no $ per remaining hand

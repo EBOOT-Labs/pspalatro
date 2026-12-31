@@ -490,6 +490,20 @@ int main(void)
         teardown();
     }
 
+    /* Sweep 7: editions category total must be reachable — counting
+     * excludes BASE, so total must exclude it too (was COUNT incl.
+     * base: button stuck at 4/5, completion dot lit forever). */
+    {
+        clear_state();
+        for (int e = CARD_EDITION_BASE + 1; e < CARD_EDITION_COUNT; e++)
+            g_game_state.discovered_editions |= (uint8_t)(1u << e);
+        extern int coll_discovered_count(int cat);
+        extern int coll_total_count(int cat);
+        assert(coll_discovered_count(8) == coll_total_count(8));
+        printf("  editions category completable: %d/%d\n", coll_discovered_count(8), coll_total_count(8));
+        teardown();
+    }
+
     printf("PSP-166 host checks passed (buffoon 2 · standard 3 · standard-mega 5"
            " · focus reaches a slot)\n");
     return 0;

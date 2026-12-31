@@ -1,4 +1,5 @@
 #include "global.h"
+#include "challenge.h" // challenge_has_rule (sweep 7 inflation gate)
 #include <time.h>
 #include <math.h>
 #include <float.h> // DBL_MAX (#1071 endless overflow cap)
@@ -993,7 +994,10 @@ void game_go_to_next_blind() {
     if (g_game_state.run.blind > GAME_BLIND_BOSS) {
         g_game_state.run.blind = GAME_BLIND_SMALL;
         g_game_state.run.ante++;
-        if (g_game_state.modifiers.challenge_active)
+        /* Sweep 7: only the INFLATION challenge escalates prices;
+         * every active challenge used to increment this counter. */
+        if (g_game_state.modifiers.challenge_active &&
+            challenge_has_rule(CHALLENGE_RULE_INFLATION))
             g_game_state.modifiers.challenge_inflation_counter++;
         // Pick boss for this ante immediately (so name shows on boss card from start)
         // Effects are applied later when reaching the boss blind position.

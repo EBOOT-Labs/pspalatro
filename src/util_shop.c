@@ -3,6 +3,7 @@
 // Unity build: included by main.c, all types from global.h.
 
 #include "global.h"
+#include "challenge.h" // challenge_has_rule (sweep 7 inflation gate)
 
 // #2927: reference find_joker(name) matches raw ability.name and skips
 // debuffed jokers; blueprint compatibility is false for e.g. Astronomer.
@@ -120,7 +121,7 @@ static int shop_discount_percent(void) {
 // Reference cost = max(1, floor((base + extra_cost + 0.5)*(100-discount)/100)).
 static int shop_card_cost(int base_cost, int edition, bool rental) {
     int extra_cost = shop_edition_extra_cost(edition);
-    if (g_game_state.modifiers.challenge_active)
+    if (g_game_state.modifiers.challenge_active && challenge_has_rule(CHALLENGE_RULE_INFLATION))
         extra_cost += g_game_state.modifiers.challenge_inflation_counter;
     int cost = (base_cost + extra_cost) * 1000 + 500;
     cost = cost * (100 - shop_discount_percent()) / 100000;
@@ -468,8 +469,8 @@ int game_util_get_reroll_cost(void) {
     // not just a free first reroll at the normal $5 base.
     int base = g_game_state.modifiers.d6_free_reroll ? 0 : g_game_state.shop.reroll_cost;
     int cost = g_game_state.shop.rerolls + base;
-    // Challenge: inflation
-    if (g_game_state.modifiers.challenge_active)
+    // Challenge: inflation (only under the INFLATION rule, sweep 7)
+    if (g_game_state.modifiers.challenge_active && challenge_has_rule(CHALLENGE_RULE_INFLATION))
     {
         int inf = g_game_state.modifiers.challenge_inflation_counter;
         if (inf > 0) { cost = cost * (10 + inf) / 10; if (cost < 1) cost = 1; }

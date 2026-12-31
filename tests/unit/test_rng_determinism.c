@@ -185,6 +185,16 @@ int main(void)
         printf("PASS 7: 80 wheel rolls leave the shared stream bit-identical\n");
     }
 
+    /* Sweep 7: random_int contract — endpoint draw (next==UINT32_MAX,
+     * state precomputed by inverting xorshift32) must clamp to max,
+     * and an empty range returns min like its siblings. */
+    {
+        g_game_rng.state = 0x5e6cfce7u; /* next rng_next() == UINT32_MAX */
+        assert(random_int(0, 99999) == 99999);
+        assert(random_int(5, 4) == 5);
+        printf("PASS 8: random_int endpoint clamps to max; empty range returns min\n");
+    }
+
     printf("OK: rng determinism tests passed\n");
     return 0;
 }

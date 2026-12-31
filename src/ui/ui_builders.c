@@ -370,7 +370,7 @@ int coll_total_count(int cat) {
     case 7:
         return 4; // seal types (Gold, Red, Blue, Purple)
     case 8:
-        return CARD_EDITION_COUNT; // Base, Foil, Holographic, Polychrome, Negative
+        return CARD_EDITION_COUNT - 1; // Foil..Negative (Base is not discoverable; counted in game_discovery_count excl. base)
     case 9:
         return 32; // reference Booster pool: distinct pack art variants
     case 10:

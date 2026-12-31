@@ -760,8 +760,10 @@ bool automated_event_cash_out(void) {
         case JOKER_TYPE_TO_THE_MOON: {
             if (g_game_state.cashout.cash_out_jokers < 0)
                 g_game_state.cashout.cash_out_jokers = 0;
+            /* Sweep 7: no_interest runs (Mad World) suppress Moon too —
+             * it bans only The Plant, so Moon was buyable free interest. */
             int value_to_consider = CLAMP(g_game_state.economy.wealth, 0, cashout_interest_cap());
-            int extra_interest = value_to_consider / 5;
+            int extra_interest = g_game_state.modifiers.no_interest ? 0 : value_to_consider / 5;
             g_game_state.cashout.cash_out_jokers += extra_interest;
             g_game_state.cashout.cash_out_moon += extra_interest;
             g_game_state.cashout.cash_out_value += extra_interest;
