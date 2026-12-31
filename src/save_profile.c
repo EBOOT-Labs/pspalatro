@@ -243,8 +243,14 @@ void profile_sync_from_run(void) {
             decks_done++;
     p->decks_completed = decks_done;
 
-    // Save to disk
+    // Save to disk. Also flush collection.dat: joker/tarot/planet/spectral
+    // discoveries live in g_game_state.discoveries and were previously only
+    // written opportunistically via game_save_settings() — a run that ended
+    // without opening Settings lost every discovery made during it, which
+    // also starved game_discovery_total() and locked the DISCOVER_AMOUNT
+    // decks. Run end (won or lost) is the reliable flush point.
     profile_save(slot);
+    game_save_collection();
 }
 
 // ─── #823: per-card usage + joker win stickers ─────────────────────────────

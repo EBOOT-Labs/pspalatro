@@ -484,6 +484,11 @@ bool game_save_checkpoint(void) {
         return false; // coroutine mid-flight — state is transient
 
     bool settings_ok = game_save_settings(); // settings.ini + collection + highscores
+    // Flush the profile too: career counters bumped in memory during a run
+    // (hands played, jokers sold, ...) otherwise survive only until the next
+    // run-end sync, and a mid-run quit/restart reloads stale values. This
+    // does not credit deck/stake wins — that stays in profile_sync_from_run.
+    profile_save(g_settings.profile);
     enum GameStage stage = g_game_state.stage_state.stage;
     // #2793: only stable checkpoints are written. A mid-round INGAME snapshot
     // would persist hands/discards already spent and a half-played round; the
