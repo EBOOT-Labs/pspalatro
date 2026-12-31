@@ -183,6 +183,39 @@ __attribute__((weak)) void hal_audio_stop_channel(int channel) {
  * suite never drives. */
 struct DebugInfo g_debug_info;
 
+/* Sweep 5: the ring indices (read_pos/write_pos/written) are updated by
+ * BOTH the mixer (main thread) and audio_callback (audiolib thread) with
+ * plain RMWs. A preemption between the load and store of `written`
+ * loses an update (producer then overwrites the chunk being read, or
+ * the ring overcounts and starves). Each side must bracket its RMW pair
+ * with one Suspend/ResumeIntr pair. Counters pin the consumer side. */
+int g_test_intr_suspend_count = 0;
+int g_test_intr_resume_count = 0;
+unsigned int sceKernelCpuSuspendIntr(void) {
+    g_test_intr_suspend_count++;
+    return 0;
+}
+void sceKernelCpuResumeIntr(unsigned int flags) {
+    (void)flags;
+    g_test_intr_resume_count++;
+}
+
+extern void audio_callback(void *buf, unsigned int length, void *userdata);
+
+static void test_callback_masks_ring_index_update(void) {
+    memset(&g_audio_buffer, 0, sizeof(g_audio_buffer));
+    g_audio_buffer.written = 1;
+    g_audio_buffer.read_pos = 0;
+    g_audio_buffer.ogg_id = -1;
+    int susp_before = g_test_intr_suspend_count;
+    static short out_buf[2048];
+    audio_callback(out_buf, 1024, NULL);
+    assert(g_audio_buffer.written == 0);
+    assert(g_test_intr_suspend_count == susp_before + 1);
+    assert(g_test_intr_resume_count == g_test_intr_suspend_count);
+    printf("PASS: audio_callback masks ring-index RMW (one intr pair)\n");
+}
+
 /* ═══════════════════════════════════════════════════════════════════
  *  Tests
  * ═══════════════════════════════════════════════════════════════════ */
@@ -721,6 +754,7 @@ int main(void) {
     test_music_fade_ramps_gain_to_zero();
     test_play_ogg_speed();
     test_play_ogg_scales_src_buffer_size();
+    test_callback_masks_ring_index_update();
     printf("OK: audio mixer + sfx + buffer state (against the real src/audio.c)\n");
     return 0;
 }

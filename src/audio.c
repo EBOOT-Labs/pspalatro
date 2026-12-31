@@ -5,6 +5,7 @@
 #include "sfx_emitter.h" // #1964 — the emitter-label format, shared with its host test
 
 #include <vorbis/vorbisfile.h>
+#include <pspintrman.h> /* sceKernelCpuSuspendIntr: ring RMW masking (sweep 5) */
 
 // PSP-110: Double ring buffer to 16 chunks (≈370 ms at 44.1 kHz) so
 // audio_update() decodes less frequently — the main-thread decode cost
@@ -191,8 +192,14 @@ void audio_callback(void *buf, unsigned int length, void *userdata) {
                                        AUDIO_BUFFER_SIZE);
 #endif
         memcpy((void *)buf, (void *)(g_audio_buffer.chunks[g_audio_buffer.read_pos].data), copy_len);
+        /* Sweep 5: producer (main thread) increments `written` while this
+         * callback decrements it; an unmasked RMW preempted mid-update
+         * loses an update. Mask both sides' index RMWs (memcpy stays
+         * outside — the chunk is ours until read_pos advances). */
+        unsigned int iflags = sceKernelCpuSuspendIntr();
         g_audio_buffer.read_pos = (g_audio_buffer.read_pos + 1) % AUDIO_BUFFER_CHUNKS;
         g_audio_buffer.written--;
+        sceKernelCpuResumeIntr(iflags);
     } else {
         memset(buf, 0, copy_len);
         g_debug_info.audio_wait_read++;
@@ -462,8 +469,12 @@ void audio_update(void) {
                                                     AUDIO_BUFFER_SIZE);
 #endif
 
-            g_audio_buffer.write_pos = (g_audio_buffer.write_pos + 1) % AUDIO_BUFFER_CHUNKS;
-            g_audio_buffer.written++;
+            {
+                unsigned int iflags = sceKernelCpuSuspendIntr();
+                g_audio_buffer.write_pos = (g_audio_buffer.write_pos + 1) % AUDIO_BUFFER_CHUNKS;
+                g_audio_buffer.written++;
+                sceKernelCpuResumeIntr(iflags);
+            }
         }
     } else {
         g_debug_info.audio_wait_write++;
