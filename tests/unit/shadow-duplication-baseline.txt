@@ -16,3 +16,5 @@
 
 tests/unit/test_input_matrix.c::ui_get_focused  # stub for src/ui/ui.c, which the input-matrix link set excludes; body is the production one-line accessor over the test-owned g_focused_node
 tests/unit/test_menu_stubs.c::ui_is_overlay_active  # stub for src/ui/ui_builders.c; the menu-draw suite links only screen/menu.c, so the one-line accessor is restated
+tests/unit/test_input_matrix.c::shop_item_avail  # stub for src/util_shop.c, which drags in challenge.c; the predicate is static there, so the input-matrix suite restates it (see test_input_matrix.c)
+tests/unit/test_input_matrix.c::shop_booster_avail  # stub for src/util_shop.c, which drags in challenge.c; the predicate is static there, so the input-matrix suite restates it (see test_input_matrix.c)

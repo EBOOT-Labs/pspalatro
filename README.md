@@ -111,6 +111,14 @@ hardware evidence it does not have is worse than one that shows nothing.
 
 ---
 
+## Installing on a real PSP
+
+New to this? Start with the plain-English walkthrough:
+**[docs/install-psp.md](docs/install-psp.md)** — easiest is the release zip:
+unzip, add your own `game.love` renamed `Balatro.exe`, copy `PSPalatro/` to
+`PSP/GAME/` on the card. No toolchain needed. (Building it yourself is also
+documented there.)
+
 ## Build it with your own copy
 
 The repository ships no Balatro art, audio or Lua. You bring the archive; the build

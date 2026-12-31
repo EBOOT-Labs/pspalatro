@@ -70,6 +70,20 @@ The v0.16.0 release retro found release-tooling gaps:
 
 - [x] No — change is internal tooling, no architecture/ownership update needed.
 
+## One-zip install for new players (PR #79)
+
+A plain-English install guide (`docs/install-psp.md`, linked from the README)
+and `scripts/package-psp.sh` (`make package-psp`) so a new player downloads one
+zip, copies one `PSP/GAME/PSPalatro/` folder to the memory card, and plays —
+no build, no per-file copying. The packager strips dev-only PNGs baked into the
+EBOOT that the normal build loads from the archive instead.
+
+This branch also repairs two pre-existing red gates on the base it cut from:
+the shadow-duplication baseline gains the two `shop_*_avail` stubs the
+input-matrix suite restates because `util_shop.c` drags in `challenge.c`, and
+`check_asset_derivation_selftest.py` is restored (a clang-format pass on the
+v0.17 branch had collapsed its lines into a SyntaxError).
+
 ## Notes
 
 The public-specific export guards (public AGENTS/WORKFLOWS CI wording,
