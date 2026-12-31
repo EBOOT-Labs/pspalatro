@@ -220,6 +220,13 @@ void game_init_joker(struct Joker *joker, bool poll_stickers) {
 }
 
 void game_sell_consumable(void) {
+    /* Sweep 5: same #1853-style guard as the use path — the event INIT
+     * indexes items[highlighted_item] unguarded, so a stale highlight
+     * (-1 sentinel, or == item_count) sold out of bounds. */
+    if (g_game_state.ui_anim.highlighted_item < 0 ||
+        g_game_state.ui_anim.highlighted_item >= g_game_state.consumables.item_count) {
+        return;
+    }
     automated_event_set(AUTOMATED_EVENT_SELL_CONSUMABLE, 0);
 }
 
@@ -267,12 +274,22 @@ bool game_use_booster_item(void) {
     // highlighted_item with its ITEM_TYPE_TAROT tag intact, and this function
     // would keep returning true for it: one tarot applied at will.
     //
-    // The range check and the available check are both required. The count is
-    // what bounds the index; available is what says the slot is live, since
-    // nothing compacts the array.
-    if (g_game_state.ui_anim.highlighted_item < 0 ||
-        g_game_state.ui_anim.highlighted_item >= g_game_state.shop.booster_item_count) {
-        return false;
+    // The range check and the available check are both required. The
+    // bound is max(count, total): slots never compact and picks only
+    // decrement the count, so bounding by the count alone made every
+    // slot at index >= count unreachable after the first pick of a
+    // multi-pick pack (sweep 5); bounding by total alone breaks the
+    // legacy state where only the count is set (test_1855). The
+    // available check is what marks a spent slot dead either way.
+    {
+        int bound = g_game_state.shop.booster_item_count > g_game_state.shop.booster_total_items
+                        ? g_game_state.shop.booster_item_count
+                        : g_game_state.shop.booster_total_items;
+        if (bound > MAX_ITEM_TYPES)
+            bound = MAX_ITEM_TYPES;
+        if (g_game_state.ui_anim.highlighted_item < 0 || g_game_state.ui_anim.highlighted_item >= bound) {
+            return false;
+        }
     }
     if (!g_game_state.shop.booster_items[g_game_state.ui_anim.highlighted_item].available) {
         return false;
@@ -326,6 +343,13 @@ bool game_use_booster_item(void) {
 }
 
 void game_sell_joker(void) {
+    /* Sweep 5: range guard like game_use_consumable (#1853) — blind
+     * zones park highlighted_item at -1, and a stale == count index
+     * read/wrote out of bounds here. */
+    if (g_game_state.ui_anim.highlighted_item < 0 ||
+        g_game_state.ui_anim.highlighted_item >= g_game_state.jokers.joker_count) {
+        return;
+    }
     struct Joker *sj = &g_game_state.jokers.jokers[g_game_state.ui_anim.highlighted_item];
     const char *sjk_name = (sj->type >= 0 && sj->type < JOKER_TYPE_COUNT) ? g_joker_types[sj->type].name : "?";
     debug_log_joker("sell", g_game_state.ui_anim.highlighted_item, sjk_name, sj->edition, sj->eternal);

@@ -337,7 +337,9 @@ void game_init_booster_items() {
     case BOOSTER_PACK_TYPE_BUFFOON: {
         int excluded_joker_types[200];
         int excluded_joker_types_count = 0;
-        for (int j = 0; j < g_game_state.jokers.joker_count; j++) {
+        /* Sweep 5: owned count can exceed the fixed array (negative
+         * clones; save cap is MAX_JOKERS=1024) — clamp the copy. */
+        for (int j = 0; j < g_game_state.jokers.joker_count && excluded_joker_types_count < 200; j++) {
             excluded_joker_types[excluded_joker_types_count++] = g_game_state.jokers.jokers[j].type;
         }
 
@@ -352,7 +354,8 @@ void game_init_booster_items() {
             g_game_state.shop.booster_items[i].info.joker.edition = game_util_get_shop_joker_edition();
             game_init_joker(&(g_game_state.shop.booster_items[i].info.joker), true);
 
-            excluded_joker_types[excluded_joker_types_count++] = g_game_state.shop.booster_items[i].info.joker.type;
+            if (excluded_joker_types_count < 200)
+                excluded_joker_types[excluded_joker_types_count++] = g_game_state.shop.booster_items[i].info.joker.type;
             g_game_state.shop.booster_items[i].available = true;
         }
         break;

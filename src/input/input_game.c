@@ -664,7 +664,10 @@ void game_input_update_booster_items(bool no_input) {
             if (next >= 0)
                 g_game_state.ui_anim.highlighted_item = next;
 
-            if (!g_game_state.shop.booster_items[g_game_state.ui_anim.highlighted_item].available) {
+            /* Sweep 5: when nothing is available find returns -1 and the
+             * highlight may itself be the -1 sentinel — never deref it. */
+            if (g_game_state.ui_anim.highlighted_item < 0 ||
+                !g_game_state.shop.booster_items[g_game_state.ui_anim.highlighted_item].available) {
                 g_game_state.ui_anim.highlighted_item = last_hightlighted_item;
             }
         } else {

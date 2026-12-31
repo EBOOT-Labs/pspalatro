@@ -208,15 +208,19 @@ bool automated_event_select_blind(void) {
             case JOKER_TYPE_RIFF_RAFF:
             {
                 int joker_types[100];
-                for(int i = 0; i < g_game_state.jokers.joker_count; i++) { joker_types[i] = g_game_state.jokers.jokers[i].type; }
+                /* Sweep 5: owned count can exceed the fixed array (see
+                 * Buffoon in game_shop.c) — clamp copy + appends. */
+                int owned_for_exclusion = g_game_state.jokers.joker_count < 100 ? g_game_state.jokers.joker_count : 100;
+                for(int i = 0; i < owned_for_exclusion; i++) { joker_types[i] = g_game_state.jokers.jokers[i].type; }
                 for(int i = 0; i < 2; i++)
                 {
                     if (!game_util_has_room_in_jokers()) break;
-                    int new_joker_type = game_util_get_new_joker_type(joker_types, g_game_state.jokers.joker_count, true);
+                    int new_joker_type = game_util_get_new_joker_type(joker_types, owned_for_exclusion, true);
                     g_game_state.jokers.jokers[g_game_state.jokers.joker_count].type = new_joker_type;
                     game_init_joker(&(g_game_state.jokers.jokers[g_game_state.jokers.joker_count]), false);
                     game_set_object_off_screen(&(g_game_state.jokers.jokers[g_game_state.jokers.joker_count].draw));
-                    joker_types[g_game_state.jokers.joker_count] = new_joker_type;
+                    if (owned_for_exclusion < 100)
+                        joker_types[owned_for_exclusion++] = new_joker_type;
                     g_game_state.jokers.joker_count++;
                 }
                 event_add(EVENT_ARRANGE_CARDS, 0, EVENT_CARD_LOCATION_JOKER, 0, 0, 0, 10);

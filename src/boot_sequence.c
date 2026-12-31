@@ -15,6 +15,18 @@
 // The EBOOT logo keeps its normal wall-clock timing; Jimbo's typewriter draw is
 // stretched to fill whatever load time remains (finishing as loading completes,
 // with a 2.25 s floor). This keeps the opening brisk and avoids a static hold.
+//
+// Sweep 5: this file is also compiled standalone by `make dev`
+// (DEV_PERFILE_TU), so it must carry its own includes — in the unity build
+// they are pragma-once no-ops. Without them the per-file build fails on
+// uint8_t/RGBA_TO_PSP/graphics_* (which also left game_boot_* undefined
+// at dev link, since dev main.c strips unity #include lines).
+#include "global.h"
+#include "hal/hal_kernel.h"
+#include "hal/hal_rtc.h"
+#include "texture_stats.h"
+#include <stdint.h>
+#include <stdlib.h>
 #define BOOT_LOGO_IN_END 0.30f
 #define BOOT_LOGO_OUT_START 1.00f
 #define BOOT_LOGO_OUT_END 1.42f

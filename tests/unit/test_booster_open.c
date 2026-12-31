@@ -452,6 +452,44 @@ int main(void)
 
     test_arcana_pack_items_have_a_draw_object();
 
+    /* Sweep 5: after the first pick of a mega pack, booster_item_count
+     * drops (4) while slots stay at original indices (total 5). The
+     * last slot must remain pickable — the use guard bound by the
+     * live count made slot 4 unreachable as the second pick. */
+    {
+        clear_state();
+        event_init();
+        g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_STANDARD;
+        g_game_state.shop.opened_booster.size = BOOSTER_PACK_SIZE_MEGA;
+        game_init_booster_items();
+        assert(g_game_state.shop.booster_total_items == 5);
+        g_game_state.shop.booster_items[0].available = false;
+        g_game_state.shop.booster_item_count = 4; /* first pick already spent */
+        g_game_state.ui_anim.highlighted_item = 4; /* last slot, still available */
+        assert(g_game_state.shop.booster_items[4].available);
+        assert(game_use_booster_item() == true);
+        printf("  mega second pick: last slot (index 4) pickable at count 4\n");
+        teardown();
+    }
+
+    /* Sweep 5: Buffoon generation copies owned joker types into a
+     * fixed int[200] exclusion array. >200 owned jokers (reachable via
+     * negative clones: slot math allows past base slots up to the
+     * 1024 save cap) overflowed it. ASan catches the write pre-fix. */
+    {
+        clear_state();
+        event_init();
+        g_game_state.jokers.joker_count = 201;
+        for (int i = 0; i < 201; i++)
+            g_game_state.jokers.jokers[i].type = JOKER_TYPE_JOKER;
+        g_game_state.shop.opened_booster.type = BOOSTER_PACK_TYPE_BUFFOON;
+        g_game_state.shop.opened_booster.size = BOOSTER_PACK_SIZE_NORMAL;
+        game_init_booster_items();
+        assert(g_game_state.shop.booster_total_items == 2);
+        printf("  buffoon generation with 201 owned jokers: no exclusion overflow\n");
+        teardown();
+    }
+
     printf("PSP-166 host checks passed (buffoon 2 · standard 3 · standard-mega 5"
            " · focus reaches a slot)\n");
     return 0;

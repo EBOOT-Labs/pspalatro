@@ -858,6 +858,20 @@ static void test_shop_sell_joker(void)
     assert(g_game_state.jokers.jokers[0].eternal == true);
     printf("  eternal joker cannot be sold: count=%d\n", g_game_state.jokers.joker_count);
 
+    /* Sweep 5: stale highlight (== count, or the -1 sentinel parked by
+     * blind-zone nav) must no-op, never index jokers[] out of range. */
+    clear_state();
+    g_game_state.jokers.joker_count = 1;
+    g_game_state.jokers.jokers[0].type = JOKER_TYPE_JOKER;
+    g_game_state.jokers.jokers[0].eternal = false;
+    g_game_state.ui_anim.highlighted_item = -1;
+    game_sell_joker();
+    assert(g_game_state.jokers.joker_count == 1);
+    g_game_state.ui_anim.highlighted_item = 1; /* == joker_count */
+    game_sell_joker();
+    assert(g_game_state.jokers.joker_count == 1);
+    printf("  sell with stale highlight (-1 / ==count) is a no-op\n");
+
     printf("PASS\n");
 }
 
@@ -877,6 +891,18 @@ static void test_shop_sell_consumable(void)
     // automated_event_set — the stub swallows it. Just verify no crash.
     game_sell_consumable();
     printf("  sell consumable: no crash\n");
+
+    /* Sweep 5: stale highlight must not queue a sell event. */
+    clear_state();
+    g_game_state.consumables.item_count = 1;
+    g_game_state.consumables.items[0].type = ITEM_TYPE_TAROT;
+    g_game_state.ui_anim.highlighted_item = -1;
+    game_sell_consumable();
+    assert(g_game_state.consumables.item_count == 1);
+    g_game_state.ui_anim.highlighted_item = 5; /* > item_count */
+    game_sell_consumable();
+    assert(g_game_state.consumables.item_count == 1);
+    printf("  sell consumable with stale highlight is a no-op\n");
 
     printf("PASS\n");
 }
