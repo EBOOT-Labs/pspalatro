@@ -9,12 +9,29 @@ tags: [install, psp, beginners]
 
 **Current** — a plain-English walkthrough. No programming knowledge assumed.
 
-> **The short version:** there is no ready-made download to copy to your PSP yet.
-> You build the game on a computer (Mac or Linux, a few commands), then copy
-> one folder to your memory card — exactly like other PSP homebrew. The whole
-> thing takes about 15 minutes once the toolchain is installed.
+> **The short version:** download the zip from the
+> [latest release](https://github.com/EBOOT-Labs/pspalatro/releases/latest),
+> unzip it, add **one file** (your own Balatro `game.love`, renamed
+> `Balatro.exe`), and copy the folder to your memory card — like any other PSP
+> homebrew. No building, no terminal. (If a release has no zip yet, fall back
+> to building it yourself below.)
 
-## What you need
+## Easiest way — download it (no building)
+
+1. From the [latest release](https://github.com/EBOOT-Labs/pspalatro/releases/latest)
+   download `PSPalatro-v<version>.zip` and unzip it. You get one folder:
+   `PSPalatro/`.
+2. Add your Balatro file: copy your own `game.love` into that folder and
+   rename it **`Balatro.exe`** (the folder contains a
+   `PUT-YOUR-GAME.LOVE-HERE.txt` reminder). The game cannot boot without it,
+   and the archive itself is never distributed by this project.
+3. Copy the whole `PSPalatro` folder to your memory card at `PSP/GAME/`
+   (so the card reads `PSP/GAME/PSPalatro/EBOOT.PBP`), eject properly, and
+   launch **Game → Memory Stick → PSPalatro**. Done.
+
+## Build it yourself (developers)
+
+What you need
 
 1. **A PSP with custom firmware (CFW)** that can run homebrew — the same setup
    you used for Vice City / NFS Underground 2. (Tested on a PSP-3000, firmware
@@ -103,6 +120,18 @@ be named exactly `PSPalatro`.
 2. On the PSP: **Game → Memory Stick → PSPalatro**, press **X**.
 3. First run is the same as Balatro on any platform: new run, pick a blind,
    play hands. Controls are on screen; **HOME** (the PSP button) exits.
+
+## Maintainers — making the download zip
+
+```bash
+make package-psp   # scripts/package-psp.sh: deploy + strip files nothing
+                   # loads + zip build/PSPalatro-v<version>.zip
+```
+
+Attach that zip to the GitHub release. It contains no `Balatro.exe` — players
+add their own `game.love` (see above). Stripped as redundant: `rounded_rect*.png`
+(drawn procedurally), the felt/splash source PNGs (only their `.t8` twins load),
+and `font_3x6.*` (the loaded 3x6 font is `font_atarismall.*`).
 
 ## Troubleshooting
 

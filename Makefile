@@ -1008,6 +1008,10 @@ deploy-card:
 	@if [ -z "$(CARD)" ]; then echo "deploy-card: CARD= is required (e.g. CARD=/Volumes/LOGIK)" >&2; exit 2; fi
 	@bash scripts/deploy-card.sh CARD="$(CARD)" NAME="$(or $(NAME),PSGame)" $(DEPLOY_CARD_ARGS)
 
+# Ready-to-copy zip for non-technical players: one PSPalatro/ folder, no toolchain needed on their side.
+package-psp:
+	@bash scripts/package-psp.sh $(PACKAGE_PSP_ARGS)
+
 # ============================================================================
 # DEV BUILD — Phase B hybrid (issue #950)
 # Per-file .o at -O0 -g for fast incremental dev loop; release path above is
@@ -1399,7 +1403,7 @@ watch:
 watch-restart:
 	./scripts/dev-watch.sh --restart
 
-.PHONY: version bump pre-merge-check pre-merge-fast edit-gate landing-gate release-gate path-map check-path-map check-mainline-checkout check-stale-worktrees check-detached-head-work check-free-space check-hooks-path check-asset-geometry check-host-tests-no-art verify-push check-citation-guard status status-check test test-visual verify lint-lua fmt-lua deploy deploy-assets deploy-ppsspp bake generate-assets regen-ui-assets run check-manifest check-textures check-ui-asset-drift check-reachability verify-assets assets-from-game check-derived-assets check-assets-reproducible check-no-game-assets check-warnings build-info clean-old-builds watch watch-restart golden-test golden-update golden-sweep golden-fast golden-record golden-scope golden-status panel-acceptance playthrough qa-case
+.PHONY: version bump pre-merge-check pre-merge-fast edit-gate landing-gate release-gate path-map check-path-map check-mainline-checkout check-stale-worktrees check-detached-head-work check-free-space check-hooks-path check-asset-geometry check-host-tests-no-art verify-push check-citation-guard status status-check test test-visual verify lint-lua fmt-lua deploy deploy-assets deploy-ppsspp bake generate-assets regen-ui-assets run check-manifest check-textures check-ui-asset-drift check-reachability verify-assets assets-from-game check-derived-assets check-assets-reproducible check-no-game-assets check-warnings build-info clean-old-builds watch watch-restart golden-test golden-update golden-sweep golden-fast golden-record golden-scope golden-status panel-acceptance playthrough qa-case package-psp
 
 # ============================================================================
 # VERIFICATION TIERS (#2573)
