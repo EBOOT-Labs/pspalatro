@@ -108,7 +108,7 @@ EVENTS_CHILDREN = ../../src/joker_effect_table.c ../../src/joker_predicates.c ..
 # game.c + game_poker_eval.c (#985): the Hanged Man coroutine test drives the
 # REAL game_discard_card / game_remove_card_from_full_deck / game_add_card_to_full_deck
 # (weak-stubbed in test_stubs.c); game.c pulls in game_get_selected_poker_hand.
-AE_SRCS = test_automated_events.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
+AE_SRCS = test_automated_events.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
 AE_TARGET = test_automated_events
 
 # #2475: the sequence clock. Drives the REAL scoring coroutine (events_score.c)
@@ -233,7 +233,7 @@ JP_TARGET = test_joker_predicates
 # stubs. Hence the events children, same as ES_SRCS. automated_events.c is
 # required too — joker_predicates.c reads g_automated_event (JP_GLOBAL_HANDS_EQ_0
 # and friends), so the link fails without it.
-JP2138_SRCS = test_joker_parity_2138.c test_stubs.c ../../src/automated_events.c ../../src/game_util.c ../../src/game_data.c ../../src/anim_track.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
+JP2138_SRCS = test_joker_parity_2138.c test_stubs.c ../../src/automated_events.c ../../src/game_util.c ../../src/game_data.c ../../src/anim_track.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
 JP2138_TARGET = test_joker_parity_2138
 
 # #2308: the rank-family branches #2138 did not reach. Same shape as JP2138 — calls
@@ -241,7 +241,7 @@ JP2138_TARGET = test_joker_parity_2138
 # shipped g_joker_effects[] rows, so it needs the real joker_predicates.c /
 # joker_effect_table.c / events_joker_table.c rather than stubs, i.e. the events
 # children and automated_events.c (joker_predicates.c reads g_automated_event).
-JP2308_SRCS = test_joker_parity_2308.c test_stubs.c ../../src/automated_events.c ../../src/game_util.c ../../src/game_data.c ../../src/anim_track.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
+JP2308_SRCS = test_joker_parity_2308.c test_stubs.c ../../src/automated_events.c ../../src/game_util.c ../../src/game_data.c ../../src/anim_track.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
 JP2308_TARGET = test_joker_parity_2308
 
 # #857: joker effect table + independent dispatch — the automated_events unity
@@ -251,7 +251,7 @@ JP2308_TARGET = test_joker_parity_2308
 # END_HAND destroy path). The events files were split out of automated_events.c
 # in #957 (32e884a), so they link as separate TUs via $(EVENTS_CHILDREN) — same
 # unity TU + link set as AE_TARGET (game.c pulls in game_get_selected_poker_hand).
-JE_SRCS = test_joker_effects.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
+JE_SRCS = test_joker_effects.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
 JE_TARGET = test_joker_effects
 
 # #2926: card-effect audit pilot suite — same real-handler link set as JE_TARGET,
@@ -262,7 +262,7 @@ CAE_TARGET = test_card_effect_audit
 # #857: event action handlers (tarot / spectral / shop_buy / events_actions.c)
 # — same unity TU + source set as JE_TARGET; game_items.c provides the REAL
 # game_add_joker / game_remove_joker / game_init_* for buy/sell/spectral flows.
-EACT_SRCS = test_events_actions.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
+EACT_SRCS = test_events_actions.c ../../src/automated_events.c ../../src/anim_track.c ../../src/game_util.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c test_stubs.c ../../src/game_data.c ../../src/game_items.c ../../src/util_shop.c ../../src/util_boss.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c ../../src/game.c ../../src/game_poker_eval.c $(EVENTS_CHILDREN) ../../src/hand_layout.c
 EACT_TARGET = test_events_actions
 
 UILAYOUT_SRCS = test_ui_layout.c ../../src/ui/ui.c test_stubs.c
@@ -661,7 +661,7 @@ $(PARTICLES_TARGET): CFLAGS += -include test_particles_preamble.h
 
 # PSP-166: buffoon pack NO_HAND render — real game_init_booster_items +
 # ui_build/ui_update_booster_open on host; asserts pick-slot nodes visible.
-BOOST_SRCS = test_booster_open.c ../../src/screen/booster.c ../../src/ui/ui_builders.c ../../src/hover_feedback.c ../../src/particles.c ../../src/draw_gameplay.c ../../src/lazy_tex.c ../../src/draw_core.c ../../src/card_render.c ../../src/card_render_atlas.c ../../src/idle_motion.c ../../src/edition_sheen.c ../../src/undiscovered.c ../../src/soul_float.c ../../src/ui/ui.c ../../src/ui/ui_def.c ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/util_shop.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c test_stubs.c ../../src/hand_layout.c
+BOOST_SRCS = test_booster_open.c ../../src/screen/booster.c ../../src/ui/ui_builders.c ../../src/hover_feedback.c ../../src/particles.c ../../src/draw_gameplay.c ../../src/lazy_tex.c ../../src/draw_core.c ../../src/card_render.c ../../src/card_render_atlas.c ../../src/idle_motion.c ../../src/edition_sheen.c ../../src/undiscovered.c ../../src/soul_float.c ../../src/ui/ui.c ../../src/ui/ui_def.c ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/util_shop.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c ../../src/save_profile.c ../../src/save_collection.c test_stubs.c ../../src/hand_layout.c
 BOOST_TARGET = test_booster_open
 $(BOOST_TARGET): CFLAGS += -include test_particles_preamble.h
 

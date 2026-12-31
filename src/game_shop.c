@@ -810,15 +810,26 @@ void game_start_shop(bool init) {
         debug_log_event(DBG_CAT_STAGE, DBG_LVL_EVENT, "shop_trans", "step", "singles_done", NULL);
         game_shop_set_boosters();
         debug_log_event(DBG_CAT_STAGE, DBG_LVL_EVENT, "shop_trans", "step", "boosters_done", NULL);
-        game_shop_set_voucher();
-        debug_log_event(DBG_CAT_STAGE, DBG_LVL_EVENT, "shop_trans", "step", "voucher_done", NULL);
+        // Voucher restocks once per round (ante), after the Boss Blind — not
+        // at every shop entry. Shop entry follows every blind, and at entry
+        // run.blind still names the blind just defeated (the wrap to the next
+        // ante happens later in game_go_to_next_blind). Redraw only after a
+        // Boss Blind, or when no live voucher remains (run start, or the
+        // previous voucher was bought). Ref: docs/design/specs/vouchers.md
+        // restock table. Singles/boosters above do regenerate every shop.
+        bool voucher_due = (g_game_state.run.blind == GAME_BLIND_BOSS) ||
+                           (!g_game_state.shop.voucher_available && !g_game_state.shop.voucher_available2);
+        if (voucher_due) {
+            game_shop_set_voucher();
+            debug_log_event(DBG_CAT_STAGE, DBG_LVL_EVENT, "shop_trans", "step", "voucher_done", NULL);
 
-        // Voucher Tag adds a second purchasable voucher to this shop
-        // (tag.lua:303-317 voucher_add, after the normal voucher is created).
-        tag_process_trigger(TAG_TRIGGER_VOUCHER_ADD);
-        if (g_game_state.modifiers.extra_voucher_slot) {
-            g_game_state.shop.voucher_type2 = shop_pick_voucher_key(g_game_state.shop.voucher_type);
-            g_game_state.shop.voucher_available2 = true;
+            // Voucher Tag adds a second purchasable voucher to this shop
+            // (tag.lua:303-317 voucher_add, after the normal voucher is created).
+            tag_process_trigger(TAG_TRIGGER_VOUCHER_ADD);
+            if (g_game_state.modifiers.extra_voucher_slot) {
+                g_game_state.shop.voucher_type2 = shop_pick_voucher_key(g_game_state.shop.voucher_type);
+                g_game_state.shop.voucher_available2 = true;
+            }
         }
 
         // #1784/#2960: shop-final tags (Coupon) mark the current shop's
