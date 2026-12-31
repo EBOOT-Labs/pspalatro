@@ -98,8 +98,8 @@ it never fails silently deeper in the build.
 Plug the card in, find where your computer mounts it, then:
 
 ```bash
-# macOS example — replace LOGIK with your card's name in Finder
-make deploy PSP_GAME_DIR=/Volumes/LOGIK/PSP/GAME/PSPalatro
+# replace <local> with wherever your computer mounts the card
+make deploy PSP_GAME_DIR=<local>/PSP/GAME/PSPalatro
 
 # Linux example
 make deploy PSP_GAME_DIR=/media/$USER/<CARD>/PSP/GAME/PSPalatro
