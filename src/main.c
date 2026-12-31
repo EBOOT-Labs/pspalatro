@@ -543,18 +543,25 @@ int main(int argc, char **argv) {
         if (_img.data) {
             // Tile 0: ranks 0-6 (7 cards × 71px = 497px → padded to 512×512)
             int tile0_w = 7 * (TEXTURE_CARD_WIDTH + 2);
-            struct Image tile0_img;
-            tile0_img.w = tile0_w;
-            tile0_img.h = _img.h;
-            tile0_img.channels = 4;
-            tile0_img.data = malloc((size_t)tile0_w * _img.h * 4);
-            for (int y = 0; y < _img.h; y++)
-                memcpy(tile0_img.data + (size_t)y * tile0_w * 4, _img.data + (size_t)y * _img.w * 4,
-                       (size_t)tile0_w * 4);
-            g_tex_handles[TEX_8BIT_DECK_LOW] = graphics_load_texture_from_image(&tile0_img, 0, 0);
-            free(tile0_img.data);
+            /* Sweep 6: same narrow-image guard as draw_core.c — never
+             * memcpy tile-width rows out of a narrower source. */
+            if (_img.w >= tile0_w) {
+                struct Image tile0_img;
+                tile0_img.w = tile0_w;
+                tile0_img.h = _img.h;
+                tile0_img.channels = 4;
+                tile0_img.data = malloc((size_t)tile0_w * _img.h * 4);
+                if (tile0_img.data) {
+                    for (int y = 0; y < _img.h; y++)
+                        memcpy(tile0_img.data + (size_t)y * tile0_w * 4, _img.data + (size_t)y * _img.w * 4,
+                               (size_t)tile0_w * 4);
+                    g_tex_handles[TEX_8BIT_DECK_LOW] = graphics_load_texture_from_image(&tile0_img, 0, 0);
+                    free(tile0_img.data);
+                }
+            }
             // Tile 1: ranks 7-12 (start at col 498, 425px → padded to 512×512)
-            g_tex_handles[TEX_8BIT_DECK_HIGH] = graphics_load_texture_from_image(&_img, 498, 0);
+            if (_img.w > 498)
+                g_tex_handles[TEX_8BIT_DECK_HIGH] = graphics_load_texture_from_image(&_img, 498, 0);
             stbi_image_free(_img.data);
         }
     }

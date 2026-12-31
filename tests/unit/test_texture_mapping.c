@@ -29,6 +29,32 @@ extern const int g_stake_chip_tex_index[STAKE_COUNT];
     } \
 } while(0)
 
+/* Sweep 6: a narrow/corrupt 8BitDeck archive image must fall back to
+ * TEX_GEN_MISSING, never memcpy 497px rows out of a 100px-wide buffer.
+ * Strong overrides of the weak test_stubs versions. */
+#include <stdlib.h>
+#include <string.h>
+int graphics_create_missing_texture(void) {
+    return 0;
+}
+struct Image graphics_load_image_from_archive(const char *f) {
+    struct Image img;
+    memset(&img, 0, sizeof(img));
+    if (f && strstr(f, "8BitDeck")) {
+        img.w = 100;
+        img.h = 4;
+        img.channels = 4;
+        img.data = (unsigned char *)calloc(100 * 4, 4);
+    }
+    return img;
+}
+bool game_init_draw(void);
+/* game_init_draw references these; host stubs return failure -> fallbacks. */
+int graphics_load_texture_t8(const char *path) {
+    (void)path;
+    return -1;
+}
+
 int main(void)
 {
     /* ════════════════════════════════════════════════════════════════════
@@ -183,6 +209,17 @@ int main(void)
         ASSERT_COORD(g_stickers_tex_coords, i, ex, ey, "stickers");
     }
     printf("PASS: g_stickers_tex_coords[15] — 5×3 grid formula correct\n");
+
+    /* Sweep 6: narrow 8BitDeck -> both deck handles fall back, no OOB
+     * memcpy (ASan aborts pre-fix). */
+    {
+        extern int g_tex_handles[];
+        memset(&g_game_state, 0, sizeof(g_game_state));
+        game_init_draw();
+        assert(g_tex_handles[TEX_8BIT_DECK_LOW] == g_tex_handles[TEX_GEN_MISSING]);
+        assert(g_tex_handles[TEX_8BIT_DECK_HIGH] == g_tex_handles[TEX_GEN_MISSING]);
+        printf("PASS: narrow 8BitDeck archive falls back to TEX_GEN_MISSING, no OOB memcpy\n");
+    }
 
     printf("\n=== ALL TEXTURE MAPPING TESTS PASSED ===\n");
     return 0;

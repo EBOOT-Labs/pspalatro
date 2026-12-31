@@ -35,6 +35,12 @@ void automated_event_set(int event_id, int num_params, ...)
     if (num_params > AUTO_EVENT_MAX_PARAMS)
         num_params = AUTO_EVENT_MAX_PARAMS;
     memset(g_automated_event->params, 0, sizeof g_automated_event->params);
+    /* Sweep 6: pointer/zone fields are not params — clear them too, or a
+     * reused slot carries the previous event's planet/tarot/zone into a
+     * handler whose default-zone path leaves them untouched. */
+    g_automated_event->planet = NULL;
+    g_automated_event->tarot = NULL;
+    g_automated_event->from_zone = 0;
 
     va_list arguments;
 
@@ -71,6 +77,10 @@ void automated_event_push(int event_id, int num_params, ...)
         num_params = AUTO_EVENT_MAX_PARAMS;
     memset(g_automated_event_stack[g_automated_event_stack_pos].params, 0,
            sizeof g_automated_event_stack[g_automated_event_stack_pos].params);
+    /* Sweep 6: clear pointer/zone fields on slot reuse (see set). */
+    g_automated_event_stack[g_automated_event_stack_pos].planet = NULL;
+    g_automated_event_stack[g_automated_event_stack_pos].tarot = NULL;
+    g_automated_event_stack[g_automated_event_stack_pos].from_zone = 0;
 
     va_list arguments;
 

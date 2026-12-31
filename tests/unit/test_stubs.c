@@ -677,7 +677,7 @@ __attribute__((weak)) int graphics_load_texture_scaled_from_archive(const char *
         *h = 0;
     return -1;
 }
-struct Image graphics_load_image_from_archive(const char *f) {
+__attribute__((weak)) struct Image graphics_load_image_from_archive(const char *f) {
     (void)f;
     struct Image i = {0};
     return i;

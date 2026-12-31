@@ -856,6 +856,30 @@ int main(void) {
     test_can_play_hand_chicot();
     test_can_play_hand_cerulean_bell();
 
+    /* Sweep 6: set/push must clear planet/tarot/from_zone on slot reuse,
+     * or a default-zone handler consumes the previous event's pointers. */
+    {
+        static struct Planet fake_planet;
+        static struct Tarot fake_tarot;
+        g_automated_event_stack[0].planet = &fake_planet;
+        g_automated_event_stack[0].tarot = &fake_tarot;
+        g_automated_event_stack[0].from_zone = 7;
+        automated_event_set(AUTOMATED_EVENT_BUY_VOUCHER, 0);
+        assert(g_automated_event->planet == NULL);
+        assert(g_automated_event->tarot == NULL);
+        assert(g_automated_event->from_zone == 0);
+        g_automated_event_stack_pos = 0;
+        g_automated_event_stack[1].planet = &fake_planet;
+        g_automated_event_stack[1].tarot = &fake_tarot;
+        g_automated_event_stack[1].from_zone = 9;
+        g_automated_event_stack_pos = 0;
+        automated_event_push(AUTOMATED_EVENT_BUY_VOUCHER, 0);
+        assert(g_automated_event_stack[1].planet == NULL);
+        assert(g_automated_event_stack[1].tarot == NULL);
+        assert(g_automated_event_stack[1].from_zone == 0);
+        printf("PASS: event set/push clear planet/tarot/from_zone on slot reuse\n");
+    }
+
     printf("\n=== All automated event tests passed ===\n");
     return 0;
 }

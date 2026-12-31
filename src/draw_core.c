@@ -368,11 +368,31 @@ bool game_init_draw() {
         // Split into two 512-wide tiles due to PSP 512px swizzle limit.
         // Tile 0: ranks 0-6 (7 cards × 71px = 497px → padded to 512×512)
         int tile0_w = 7 * (TEXTURE_CARD_WIDTH + 2); // 497
+        /* Sweep 6: the split assumed the archive image is at least
+         * tile0_w wide — a narrow/corrupt replace read heap OOB per
+         * row. Fall back unless the source provably covers the tile. */
+        if (full_8bit.w < tile0_w) {
+            DEBUG_PRINTF("ERROR: 8BitDeck.png width %d < tile0 %d — using balatro.png fallback\n", full_8bit.w,
+                         tile0_w);
+            g_tex_handles[TEX_8BIT_DECK_LOW] = g_tex_handles[TEX_GEN_MISSING];
+            g_tex_handles[TEX_8BIT_DECK_HIGH] = g_tex_handles[TEX_GEN_MISSING];
+            free(full_8bit.data);
+            game_draw_loading_text("8BitDeck FAILED — hand will use balatro.png fallback", COLOR_TEXT_RED,
+                                   COLOR_BLACK);
+            goto deck_fallback_done;
+        }
         struct Image tile0_img;
         tile0_img.w = tile0_w;
         tile0_img.h = full_8bit.h; // 380
         tile0_img.channels = 4;
         tile0_img.data = malloc((size_t)tile0_w * full_8bit.h * 4);
+        if (!tile0_img.data) {
+            DEBUG_PRINTF("ERROR: 8BitDeck tile0 malloc failed — using balatro.png fallback\n");
+            g_tex_handles[TEX_8BIT_DECK_LOW] = g_tex_handles[TEX_GEN_MISSING];
+            g_tex_handles[TEX_8BIT_DECK_HIGH] = g_tex_handles[TEX_GEN_MISSING];
+            free(full_8bit.data);
+            goto deck_fallback_done;
+        }
         for (int y = 0; y < full_8bit.h; y++)
             memcpy(tile0_img.data + (size_t)y * tile0_w * 4, full_8bit.data + (size_t)y * full_8bit.w * 4,
                    (size_t)tile0_w * 4);
@@ -384,7 +404,9 @@ bool game_init_draw() {
         free(tile0_img.data);
 
         // Tile 1: ranks 7-12 (start at column 498, 923-498=425px → padded to 512×512)
-        g_tex_handles[TEX_8BIT_DECK_HIGH] = graphics_load_texture_from_image(&full_8bit, 498, 0);
+        g_tex_handles[TEX_8BIT_DECK_HIGH] =
+            full_8bit.w > 498 ? graphics_load_texture_from_image(&full_8bit, 498, 0)
+                              : g_tex_handles[TEX_GEN_MISSING];
         if (g_tex_handles[TEX_8BIT_DECK_HIGH] < 0) {
             DEBUG_PRINTF("ERROR: failed to load 8BitDeck.png tile 1 — using balatro.png fallback\n");
             g_tex_handles[TEX_8BIT_DECK_HIGH] = g_tex_handles[TEX_GEN_MISSING];
@@ -394,6 +416,7 @@ bool game_init_draw() {
                  g_tex_handles[TEX_8BIT_DECK_HIGH]);
         game_draw_loading_text(ok, COLOR_WHITE, COLOR_BLACK);
         graphics_destroy_image(&full_8bit);
+    deck_fallback_done:;
     }
 
     // ponytail: direct textures for other Balatro game assets (replaces atlas).
