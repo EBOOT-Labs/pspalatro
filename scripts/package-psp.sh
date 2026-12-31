@@ -19,6 +19,11 @@
 #   shop_panel.png, sidebar_blind_select.png, sidebar_ingame.png,
 #   sidebar_shop.png           retired bakes — only sidebar_bg.png loads
 #   settings.ini               the game reads/writes its own in the save dir
+#   every manifest role=carray PNG (atlases, sidebar tiles, shop panels):
+#                              baked into EBOOT.PBP .rodata and loaded from
+#                              there first (graphics_load_texture_by_key);
+#                              the loose copy is only a fallback/hot-reload
+#                              source, derived from assets/manifest.json
 # Balatro.exe (the renamed game.love) is removed if present and replaced by
 # PUT-YOUR-GAME.LOVE-HERE.txt — never ship the licensed archive itself.
 set -euo pipefail
@@ -57,6 +62,17 @@ rm -f "$STAGE"/rounded_rect.png "$STAGE"/rounded_rect_border.png "$STAGE"/rounde
       "$STAGE"/shop_panel.png "$STAGE"/sidebar_blind_select.png \
       "$STAGE"/sidebar_ingame.png "$STAGE"/sidebar_shop.png \
       "$STAGE"/settings.ini
+# Strip carray-role PNGs (baked into the EBOOT; see header).
+python3 - <<'PY'
+import json, pathlib
+stage = pathlib.Path("build/package/PSPalatro")
+manifest = json.load(open("assets/manifest.json"))["textures"]
+for t in manifest:
+    if t.get("role") == "carray":
+        for f in stage.rglob(pathlib.Path(t["src"]).name):
+            f.unlink()
+PY
+
 cat > "$STAGE/PUT-YOUR-GAME.LOVE-HERE.txt" <<'TXT'
 Almost done — one file to add:
 Copy your own Balatro "game.love" into this folder and rename it to:

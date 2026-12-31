@@ -133,8 +133,12 @@ add their own `game.love` (see above). Stripped as redundant: `rounded_rect*.png
 (drawn procedurally), the felt/splash source PNGs (only their `.t8` twins load),
 `font_3x6.*` (the loaded 3x6 font is `font_atarismall.*`), the EBOOT icon/background
 (already embedded in `EBOOT.PBP`), the retired per-screen sidebar bakes and
-`shop_panel.png` (only `sidebar_bg.png` loads), and `settings.ini` (the game
-writes its own in the save dir). Every other shipped file is loaded by name —
+`shop_panel.png` (only `sidebar_bg.png` loads), `settings.ini` (the game
+writes its own in the save dir), and every `role: carray` PNG in
+`assets/manifest.json` — the 16 atlases, sidebar tiles and shop panels are
+baked into `EBOOT.PBP` and loaded from there first
+(`graphics_load_texture_by_key` in `src/graphics.c`); their loose copies are
+only a fallback. Every other shipped file is loaded by name —
 directly or via the stem list in `src/draw_gameplay.c` — so the folder is the
 minimum the game boots with.
 
