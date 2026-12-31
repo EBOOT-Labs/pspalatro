@@ -134,7 +134,9 @@ add their own `game.love` (see above). Stripped as redundant: `rounded_rect*.png
 `font_3x6.*` (the loaded 3x6 font is `font_atarismall.*`), the EBOOT icon/background
 (already embedded in `EBOOT.PBP`), the retired per-screen sidebar bakes and
 `shop_panel.png` (only `sidebar_bg.png` loads), `settings.ini` (the game
-writes its own in the save dir), and every `role: carray` PNG in
+writes its own in the save dir), `chips.png` (loaded from inside their
+`Balatro.exe` in a normal build; only the separate card-visual test reads the
+loose copy), and every `role: carray` PNG in
 `assets/manifest.json` — the 16 atlases, sidebar tiles and shop panels are
 baked into `EBOOT.PBP` and loaded from there first
 (`graphics_load_texture_by_key` in `src/graphics.c`); their loose copies are
