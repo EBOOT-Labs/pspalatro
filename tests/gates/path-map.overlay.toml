@@ -104,6 +104,7 @@ build = false
 # but don't count as coverage gaps; any new unmapped source stays exit 3.
 [allowlist]
 "src/archive.c" = "archive runtime is exercised by hardware boot, not host stubs"
+"src/boot_sequence.c" = "unity-included from main.c; PSP boot/preview sequence, exercised by hardware boot and PPSSPP probe, not host stubs"
 "src/callbacks.c" = "PSP kernel callbacks only; no host entry point"
 "src/debug_log_cats.c" = "unity-only category logger wrappers"
 "src/debug_log_render.c" = "unity-only render snapshot logger"
