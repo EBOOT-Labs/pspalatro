@@ -15,6 +15,18 @@
 // The EBOOT logo keeps its normal wall-clock timing; Jimbo's typewriter draw is
 // stretched to fill whatever load time remains (finishing as loading completes,
 // with a 2.25 s floor). This keeps the opening brisk and avoids a static hold.
+//
+// Sweep 8 (also sweep 5 batch2 on its branch — merge either): this file is
+// compiled standalone by `make dev` (DEV_PERFILE_TU), so it must carry its
+// own includes; in the unity build they are pragma-once no-ops. Without
+// them make dev fails here and game_boot_* go undefined at dev link.
+#include "global.h"
+#include "hal/hal_kernel.h"
+#include "hal/hal_rtc.h"
+#include "texture_stats.h"
+#include <stdint.h>
+#include <stdlib.h>
+
 #define BOOT_LOGO_IN_END 0.30f
 #define BOOT_LOGO_OUT_START 1.00f
 #define BOOT_LOGO_OUT_END 1.42f
