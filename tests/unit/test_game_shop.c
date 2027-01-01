@@ -1739,6 +1739,20 @@ static void test_start_shop_tags_integration(void) {
     printf("PASS\n");
 }
 
+/* Sweep 8: an unbought extra voucher must not leak into the next shop
+ * (extra slot is per-shop). */
+static void test_extra_voucher_does_not_leak(void) {
+    clear_state();
+    g_game_state.economy.wealth = 20;
+    g_game_state.economy.joker_slots = 5;
+    g_game_state.run.blind = GAME_BLIND_SMALL; /* not boss: no restock due */
+    g_game_state.shop.voucher_available = true;
+    g_game_state.shop.voucher_available2 = true; /* left over from last shop */
+    game_start_shop(true);
+    assert(g_game_state.shop.voucher_available2 == false);
+    printf("  PASS: extra voucher slot cleared at shop entry when not restocked\n");
+}
+
 static void test_omen_globe_and_telescope_packs(void) {
     printf("── test_omen_globe_and_telescope_packs ──\n");
     // Base Crystal Ball must not replace Arcana Pack cards.
@@ -1960,6 +1974,7 @@ int main(void)
     test_shop_coupon_tag();
     test_shop_tag_jokers();
     test_start_shop_tags_integration();
+    test_extra_voucher_does_not_leak();
     printf("\n");
     test_shop_negative_edition_joker();
     printf("\n");

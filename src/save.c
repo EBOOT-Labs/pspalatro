@@ -362,14 +362,25 @@ bool save_read_verified(uint8_t **out_buf, uint32_t *out_size) {
                 continue;
             return false;
         }
+        uint32_t file_magic = 0;
         {
             uint8_t hdr[8];
             if (fread(hdr, 1, 8, f) != 8) {
                 fclose(f);
                 return false;
             }
+            memcpy(&file_magic, hdr, 4);
             memcpy(&file_version, hdr + 4, 4); // magic(4) + version(4)
             fseek(f, 0, SEEK_SET);
+        }
+        /* Sweep 8: a genuine too-new save (magic matches, written by a
+         * newer build) must be preserved untouched — restoring .bak
+         * over it destroyed the newer run irrecoverably on a downgrade
+         * boot. Garbage headers (magic mismatch) still take the
+         * corrupt-file restore path below. */
+        if (file_version > SAVE_VERSION && file_magic == SAVE_MAGIC) {
+            fclose(f);
+            return false;
         }
         size_t struct_size = save_struct_size(file_version);
         if (file_size < (long)struct_size) {

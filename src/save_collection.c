@@ -65,6 +65,10 @@ bool game_load_collection() {
                 break;
             }
         }
+        /* Sweep 8: genuine too-new collection preserved (magic matches;
+         * garbage headers still take the corrupt-restore path below). */
+        if (ver > COLLECTION_VERSION && magic == COLLECTION_MAGIC)
+            break;
         if (magic != COLLECTION_MAGIC) {
             if (attempt == 0 && save_restore_backup(SAVE_PATH "collection.dat"))
                 continue; // foreign/corrupt header — retry with the backup
@@ -88,10 +92,13 @@ bool game_load_collection() {
         memcpy(g_game_state.discoveries.discovered_tarots, buf + 8 + JOKER_TYPE_COUNT, TAROT_TYPE_COUNT);
         memcpy(g_game_state.discoveries.discovered_planets,
                buf + 8 + JOKER_TYPE_COUNT + TAROT_TYPE_COUNT, PLANET_TYPE_COUNT);
-        // v2+ includes spectrals
+        // v2+ includes spectrals; pre-v2 files zero them (sweep 8: stale
+        // in-memory discoveries leaked across a v1 load).
         if (ver >= 2) {
             memcpy(g_game_state.discoveries.discovered_spectrals,
                    buf + 8 + JOKER_TYPE_COUNT + TAROT_TYPE_COUNT + PLANET_TYPE_COUNT, SPECTRAL_TYPE_COUNT);
+        } else {
+            memset(g_game_state.discoveries.discovered_spectrals, 0, SPECTRAL_TYPE_COUNT);
         }
         // v3+ includes edition discovery; older files leave it zeroed
         g_game_state.discovered_editions = (ver >= 3)

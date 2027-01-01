@@ -396,6 +396,8 @@ bool game_load_run() {
     }
     if (save.version >= 12) {
         g_game_state.run.seen_bosses = save.run.seen_bosses;
+    } else {
+        g_game_state.run.seen_bosses = 0; /* sweep 8: no stale leak from prior run */
     }
     for (int i = 0; i < GAME_POKER_HAND_COUNT; i++) {
         g_game_state.poker_hands.poker_hand_level[i] = save.poker_hands.poker_hand_level[i];
@@ -636,6 +638,16 @@ bool game_load_run() {
         g_game_state.flush_five_enabled = save.flush_five_enabled;
         g_game_state.flush_house_enabled = save.flush_house_enabled;
         g_game_state.five_of_a_kind_enabled = save.five_of_a_kind_enabled;
+    } else {
+        /* Sweep 8: pre-v6 saves zero the stats block (was left stale). */
+        g_game_state.stats.cards_played = 0;
+        g_game_state.stats.cards_discarded = 0;
+        g_game_state.stats.max_score = 0;
+        g_game_state.stats.cards_purchased = 0;
+        g_game_state.stats.times_rerolled = 0;
+        g_game_state.flush_five_enabled = false;
+        g_game_state.flush_house_enabled = false;
+        g_game_state.five_of_a_kind_enabled = false;
     }
 
     // v7: load voucher flags

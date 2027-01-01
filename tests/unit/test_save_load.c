@@ -416,6 +416,58 @@ static void test_v20_save_boss_fields_migrate(void) {
 }
 
 /* ═══ #2793: v16 stage + shop snapshot round-trip ═════════════════════ */
+/* Sweep 8: a too-new main save must NOT be destroyed by .bak restore —
+ * downgrade boot preserved the newer file for a newer build. */
+static void test_too_new_save_preserved_over_bak(void) {
+    test_remove_save_files();
+    struct SaveData ok;
+    memset(&ok, 0, sizeof(ok));
+    ok.magic = SAVE_MAGIC;
+    ok.version = SAVE_VERSION;
+    test_write_crafted_save(&ok, NULL, 0);
+    assert(rename("save.dat", "save.dat.bak") == 0);
+    write_too_new_version_save();
+    memset(&g_game_state, 0, sizeof(g_game_state));
+    assert(game_load_run() == false);
+    /* Main still carries version 999 (not replaced by the v22 .bak). */
+    FILE *f = fopen("save.dat", "rb");
+    assert(f);
+    uint8_t hdr[8];
+    assert(fread(hdr, 1, 8, f) == 8);
+    fclose(f);
+    uint32_t ver;
+    memcpy(&ver, hdr + 4, 4);
+    assert(ver == 999);
+    test_remove_save_files();
+    printf("  PASS: too-new save preserved, backup not swapped over it\n");
+}
+
+/* Sweep 8: v1 collection load must zero spectrals (field did not exist
+ * in v1; stale in-memory discoveries leaked across the load). */
+static void test_v1_collection_zeroes_spectrals(void) {
+    remove("collection.dat");
+    remove("collection.dat.bak");
+    memset(g_game_state.discoveries.discovered_spectrals, 1, SPECTRAL_TYPE_COUNT);
+    const size_t payload = JOKER_TYPE_COUNT + TAROT_TYPE_COUNT + PLANET_TYPE_COUNT;
+    uint8_t *buf = (uint8_t *)calloc(1, 8 + payload + 1);
+    assert(buf);
+    uint32_t magic = 0x434F4C00u, ver = 1;
+    memcpy(buf, &magic, 4);
+    memcpy(buf + 4, &ver, 4);
+    buf[8 + payload] = test_xorsum(buf, 8 + payload);
+    FILE *f = fopen("collection.dat", "wb");
+    assert(f);
+    assert(fwrite(buf, 1, 8 + payload + 1, f) == 8 + payload + 1);
+    fclose(f);
+    free(buf);
+    assert(game_load_collection() == true);
+    for (int i = 0; i < SPECTRAL_TYPE_COUNT; i++)
+        assert(g_game_state.discoveries.discovered_spectrals[i] == 0);
+    remove("collection.dat");
+    remove("collection.dat.bak");
+    printf("  PASS: v1 collection load zeroes spectrals\n");
+}
+
 static void test_run_checkpoint_round_trip(void) {
     test_remove_save_files();
     memset(&g_game_state, 0, sizeof(g_game_state));
@@ -1786,6 +1838,8 @@ int main(void)
     test_v18_save_planets_fallback();
     test_v19_save_ecto_minus_default();
     test_v20_save_boss_fields_migrate();
+    test_too_new_save_preserved_over_bak();
+    test_v1_collection_zeroes_spectrals();
     test_run_checkpoint_round_trip();
     test_v12_save_migration();
     test_v2_profile_migration();

@@ -1455,6 +1455,42 @@ int main(void)
     test_scoring_overlay_no_dupes();
     printf("\n");
 
+    /* Sweep 8: FLIPPED_CARDS — first N drawn cards stay face-down (no
+     * flip-reveal event), counter consumed per draw. */
+    {
+        reset_state();
+        static struct Card pool[5];
+        memset(pool, 0, sizeof(pool));
+        for (int i = 0; i < 5; i++) {
+            pool[i].rank = (uint8_t)i;
+            pool[i].suit = 0;
+            game_init_draw_object(&pool[i].draw);
+            g_game_state.current_deck.cards[i] = &pool[i];
+        }
+        g_game_state.current_deck.card_count = 5;
+        g_game_state.hand.card_count = 0;
+        g_game_state.modifiers.challenge_flipped_remaining = 2;
+        extern struct Event g_events[];
+        for (int d = 0; d < 3; d++) {
+            struct Card *before[5];
+            int nb = 0;
+            game_draw_card_into_hand();
+            struct Card *drawn = g_game_state.hand.cards[g_game_state.hand.card_count - 1];
+            bool has_flip = false;
+            for (int i = 0; i < MAX_EVENTS; i++)
+                if (g_events[i].active && g_events[i].type == EVENT_FLIP_CARD && g_events[i].card == drawn)
+                    has_flip = true;
+            if (d < 2)
+                assert(!has_flip);
+            else
+                assert(has_flip);
+            (void)before;
+            (void)nb;
+        }
+        assert(g_game_state.modifiers.challenge_flipped_remaining == 0);
+        printf("PASS: FLIPPED_CARDS keeps first N drawn cards face-down\n");
+    }
+
     printf("\nOK: all game_state tests passed\n");
     return 0;
 }

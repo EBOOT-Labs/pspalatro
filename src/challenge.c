@@ -578,6 +578,7 @@ void game_start_challenge_run(int challenge_idx)
     g_game_state.modifiers.challenge_inflation_counter = 0;
     g_game_state.modifiers.challenge_discard_cost = 0;
     g_game_state.modifiers.challenge_flipped_count = 0;
+    g_game_state.modifiers.challenge_flipped_remaining = 0;
     g_game_state.modifiers.challenge_hand_size_reduction = 0;
     g_game_state.modifiers.challenge_eternal_ante = 0;
     g_game_state.modifiers.challenge_joker_slots_ante = 0;

@@ -246,7 +246,14 @@ void game_draw_card_into_hand() {
         // By pointer, not index: game_sort_hand() may reorder the hand after this.
         struct Card *drawn = g_game_state.hand.cards[g_game_state.hand.card_count - 1];
         drawn->facing = true;
-        if (!game_util_stay_flipped(drawn))
+        bool stay_down = game_util_stay_flipped(drawn);
+        /* Sweep 8: FLIPPED_CARDS challenge — the first N cards drawn in
+         * the round stay face-down (consumed here, per card). */
+        if (!stay_down && g_game_state.modifiers.challenge_flipped_remaining > 0) {
+            g_game_state.modifiers.challenge_flipped_remaining--;
+            stay_down = true;
+        }
+        if (!stay_down)
             event_add_flip_card(drawn);
     }
 
@@ -751,10 +758,11 @@ void game_start_ingame() {
         draw_count = g_game_state.current_deck.card_count;
     automated_event_push(AUTOMATED_EVENT_DRAW, 1, draw_count);
 
-    // Challenge: flipped cards
+    // Challenge: flipped cards — arm the per-round counter; the draw
+    // path (game_draw_card_into_hand) consumes it (sweep 8: FLIPPED_CARDS
+    // was stored but never applied).
     if (g_game_state.modifiers.challenge_flipped_count > 0) {
-        // Flipped cards applied after draw completes (in draw event handler)
-        // For now, mark them — they'll be face-down when drawn
+        g_game_state.modifiers.challenge_flipped_remaining = g_game_state.modifiers.challenge_flipped_count;
     }
 
     debug_log_stage_change(GAME_STAGE_INGAME, g_game_state.stage_state.sub_stage, 0,

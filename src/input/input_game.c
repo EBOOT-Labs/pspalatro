@@ -469,9 +469,14 @@ void game_input_update_blind(bool no_input) {
 
         if (input_was_button_pressed(INPUT_BUTTON_UP)) {
             if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BLIND_REROLL) {
-                g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_BLIND_SKIP;
-                g_game_state.ui_anim.highlighted_item = -1;
-                audio_play_sfx(SFX_HIGHLIGHT, 0.3f);
+                /* Sweep 8: skip is boss-guarded everywhere else (down nav,
+                 * CROSS, hidden button) — UP must not land on the phantom
+                 * skip zone at the Boss blind. */
+                if (g_game_state.run.blind != GAME_BLIND_BOSS) {
+                    g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_BLIND_SKIP;
+                    g_game_state.ui_anim.highlighted_item = -1;
+                    audio_play_sfx(SFX_HIGHLIGHT, 0.3f);
+                }
             } else if (g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BLIND_SKIP ||
                        g_game_state.input_state.input_focused_zone == INPUT_FOCUSED_ZONE_BLIND_TAG) {
                 g_game_state.input_state.input_focused_zone = INPUT_FOCUSED_ZONE_BLIND;
@@ -639,6 +644,12 @@ void game_input_update_hand_discard(bool no_input) {
 // ── Booster items zone ──────────────────────────────────────────────────────
 
 void game_input_update_booster_items(bool no_input) {
+    /* Sweep 8: SQUARE beat-skip must be reachable while the open
+     * coroutine runs (no_input=true for its whole duration) — it was
+     * dead code behind this gate. Check it before the early return. */
+    if (input_was_button_pressed(INPUT_BUTTON_SQUARE))
+        g_game_state.shop.booster_reveal_tick = BOOSTER_BEAT_SKIP_TICK;
+
     if (no_input)
         return;
 

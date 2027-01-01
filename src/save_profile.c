@@ -92,7 +92,11 @@ int profile_load(int slot) {
         // Window policy: accept v3 and newer (last 4 formats at v7). v2 and
         // older are outside the window and reset to defaults (psp-save-load
         // §3.4 — the pre-#823 v2→v3 int→double path is superseded).
-        if (magic != PROFILE_MAGIC || ver < PROFILE_VERSION - 4 || ver > PROFILE_VERSION) {
+        /* Sweep 8: genuine too-new profile (magic matches) preserved,
+         * never overwritten by .bak restore. */
+        if (ver > PROFILE_VERSION && magic == PROFILE_MAGIC)
+            break;
+        if (magic != PROFILE_MAGIC || ver < PROFILE_VERSION - 4) {
             if (attempt == 0 && save_restore_backup(path))
                 continue; // foreign/out-of-window dat — retry with the backup
             break;

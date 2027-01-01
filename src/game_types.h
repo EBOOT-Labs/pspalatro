@@ -1055,6 +1055,7 @@ struct Modifiers {
     int challenge_inflation_counter;   // INFLATION counter
     int challenge_discard_cost;        // DISCARD_COST value
     int challenge_flipped_count;       // FLIPPED_CARDS count
+    int challenge_flipped_remaining;   // FLIPPED_CARDS left to deal face-down this round (sweep 8)
     int challenge_hand_size_reduction; // MINUS_HAND_SIZE_PER_X tracking
     // Tag modifiers
     bool coupon_active;      // Coupon Tag: free shop items

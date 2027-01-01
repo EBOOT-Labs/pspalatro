@@ -43,6 +43,9 @@ bool game_load_high_scores() {
         uint32_t magic, ver;
         memcpy(&magic, buf, 4);
         memcpy(&ver, buf + 4, 4);
+        /* Sweep 8: genuine too-new file preserved (no .bak swap). */
+        if (ver > HIGHSCORES_VERSION && magic == HIGHSCORES_MAGIC)
+            return true;
         if (magic != HIGHSCORES_MAGIC || ver != HIGHSCORES_VERSION) {
             if (attempt == 0 && save_restore_backup(SAVE_PATH "highscores.dat"))
                 continue; // foreign/version-mismatched dat — retry with the backup

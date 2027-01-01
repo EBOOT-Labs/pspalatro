@@ -830,6 +830,12 @@ void game_start_shop(bool init) {
                 g_game_state.shop.voucher_type2 = shop_pick_voucher_key(g_game_state.shop.voucher_type);
                 g_game_state.shop.voucher_available2 = true;
             }
+        } else {
+            /* Sweep 8: the extra voucher slot is per-shop (tag.lua
+             * voucher_add fires per shop entry). Without this, an
+             * unbought extra voucher leaked into every later shop of
+             * the ante while extra_voucher_slot reset each entry. */
+            g_game_state.shop.voucher_available2 = false;
         }
 
         // #1784/#2960: shop-final tags (Coupon) mark the current shop's
