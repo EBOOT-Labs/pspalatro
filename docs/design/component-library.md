@@ -19,11 +19,16 @@ tags: [component,library]
 
 ### Generator palette (`tools/generate_ui_assets.py`)
 
-All generated UI assets use this palette, matching the reference Balatro colours:
+Generated UI assets use this palette, matching the reference Balatro colours. It is
+**not** the live sidebar palette: the sidebar's only live owner is the runtime
+D1/G1 `COLOR_SIDEBAR_*` constants in `src/colors.h` (see "Sidebar panel" in §2).
+The generator's sidebar constants (`SIDEBAR_FILL`, `SIDEBAR_BAND`, `SIDEBAR_FIELD`,
+`SIDEBAR_PILL`, `SIDEBAR_FRAME` — the §6.3 teal values) are dead/historical: they bake
+assets pending retirement in #64 Slice C and do not drive any live sidebar colour.
 
 | Constant | Hex | Usage |
 |----------|-----|-------|
-| `DARK_PANEL` | `#232629` | Shop containers, modal chrome — the sidebar has its own §6.3 palette |
+| `DARK_PANEL` | `#232629` | Shop containers, modal chrome — not the sidebar (see the `src/colors.h` owner above) |
 | `MID_PANEL` | `#2A2E33` | Sub-boxes, score panels |
 | `LIGHT_PANEL` | `#3A3E43` | Borders, highlights |
 | `SCORE_BADGE` | `#1A1A1A` | Score badge |
@@ -37,7 +42,7 @@ All generated UI assets use this palette, matching the reference Balatro colours
 | `SHOP_RED` | `#D2232A` | Next Round button |
 | `SHOP_VOUCHER_PURPLE` | `#A62B6E` | Voucher slot |
 
-Spritesheet assets (block_chips, block_mult, score_value_box, separator) are 4× supersampled at 16×16–62×17 tiles, packed into atlas PNGs. The sidebar overlay draw uses single-tile UVs to render only the first tile.
+Spritesheet assets (block_chips, block_mult, score_value_box, separator) are 4× supersampled at 16×16–62×17 tiles, packed into atlas PNGs. That single-tile-UV overlay draw describes the dead generator/baked path only; the live sidebar is painted by the component path (§2, `sidebar_paint_art()`), not from these spritesheets.
 
 ---
 
@@ -154,26 +159,33 @@ optional `play_button_pos` swap is not ported; the default Play / Sort / Discard
 | **Min width** | not enforced — `280px` is the reference minimum callers use |
 | **Min height** | not enforced — `220px` reference |
 
-### Score badge (sidebar)
+### Score badge (sidebar) — historical generator palette
+
+> The three tables below ("Score badge", "Sub-box", "Money box") record the old
+> generator/component-library greys. They are **not** the live sidebar palette and
+> must not be read as current sidebar colours: the live owner is `src/colors.h`
+> (see "Sidebar panel" below). Their values are kept only as history of what the
+> baked generator art used before the component path.
+
 | Property | Value |
 |----------|-------|
-| **Colour** | `#1A1A1A` |
+| **Colour (historical)** | `#1A1A1A` |
 | **Border radius** | `3` |
 | **Height** | `18px` |
 
-### Sub-box (Hands, Discards, Ante, Round)
+### Sub-box (Hands, Discards, Ante, Round) — historical generator palette
 | Property | Value |
 |----------|-------|
-| **Colour** | `#2A2E33` |
+| **Colour (historical)** | `#2A2E33` |
 | **Border radius** | `2` |
-| **Number container bg** | `#11161B` |
+| **Number container bg (historical)** | `#11161B` |
 
-### Money box
+### Money box — historical generator palette
 | Property | Value |
 |----------|-------|
-| **Colour** | `#1F2326` |
+| **Colour (historical)** | `#1F2326` |
 | **Border radius** | `3` |
-| **Text** | `font 14, #F3C828` |
+| **Text (historical)** | `font 14, #F3C828` |
 
 ### Blind panel (selection)
 | Property | Value |
@@ -187,17 +199,37 @@ optional `play_button_pos` swap is not ported; the default Play / Sort / Discard
 ---
 
 ### Sidebar panel (shared across game phases)
-- **Generation:** `runtime` — containers and elements drawn by the component path: a rounded panel fill with a 1 px frame, the four §6.1 bands, and each element as a **9-slice rounded surface tinted with its node colour**. The old 100×272 baked texture's `SIDEBAR_BAKED=1` fallback was deleted in #2737 Slice A (owner ruling 2026-12-29); its colours were `sidebar.md` §6.3's sampled palette, **not** the component-library greys above.
+- **Generation:** `runtime` — containers and elements drawn by the component path
+  (`sidebar_paint_art()` in `src/ui/sidebar.c`): a rounded panel fill with a 1 px frame,
+  the four §6.1 bands, and each element as a **9-slice rounded surface tinted with its
+  node colour**. The old baked texture's `SIDEBAR_BAKED=1` fallback was deleted in
+  #2737 Slice A (owner ruling 2026-12-29); the remaining baked assets are dead and
+  pending retirement in **#64 Slice C** — they are not a fallback and do not drive
+  live sidebar colour.
+- **Palette owner (only live sidebar palette):** the runtime D1/G1 `COLOR_SIDEBAR_*`
+  constants in **`src/colors.h`** (#84). Every hex below is read from that header.
+  The §6.3 teal sampled palette and the `tools/generate_ui_assets.py` `SIDEBAR_*`
+  generator constants are **dead/historical**, not live alternatives.
 
 | Property | Value |
 |----------|-------|
 | **Width** | `100px` (`SIDEBAR_W`) |
 | **Height** | `272px` |
-| **Bg colour** | `#2C3536` (§6.3 `COLOR_SIDEBAR_FILL`) |
-| **Bands / tiles** | `#1A2123` (`COLOR_SIDEBAR_BAND_BG`), values `#2B3635` (`COLOR_SIDEBAR_FIELD`) |
-| **Frame** | `#3A4E51`, 1 px around the panel and each element (`COLOR_SIDEBAR_FRAME`) |
+| **Rail / panel fill** | `COLOR_SIDEBAR_FILL` `#313A3D` |
+| **Bands** | `COLOR_SIDEBAR_BAND_BG` `#272F32` |
+| **Raised value fields** | `COLOR_SIDEBAR_FIELD` `#4A565A` |
+| **Stat tiles** | `COLOR_SIDEBAR_TILE` `#1F2527` |
+| **Frame / rail rule** | `COLOR_SIDEBAR_FRAME` `#BFC7D5` — 1 px fallback rule in `sidebar_paint_art()` (the live border is blind-tinted via `s_rail_border`) |
+| **Blind name strip** | `COLOR_SIDEBAR_BLIND_TINT` `#173A5E` |
+| **Objectives box** | `COLOR_SIDEBAR_OBJECTIVES_BOX` `#111111` |
+| **Chips / mult accents** | `COLOR_SIDEBAR_CHIPS_TEXT` `#0099FF`; `COLOR_SIDEBAR_MULT_TEXT` `#FF5555` |
+| **Money / label / target / sign text** | `COLOR_SIDEBAR_MONEY_TEXT` `#FFBB55`; `COLOR_SIDEBAR_LABEL` `#A0A0A0`; `COLOR_SIDEBAR_TARGET_RED` `#F24444`; `COLOR_SIDEBAR_SIGN_GOLD` `#F3C828` |
+| **Run Info / Options overlays** | `COLOR_BUTTON_RED` `#FE5F55`; `COLOR_BUTTON_ORANGE` `#FDA200` (both in `src/colors.h`) |
+| **Dead generator palette (not live)** | `tools/generate_ui_assets.py`: `SIDEBAR_FILL` `#2C3536`, `SIDEBAR_BAND` `#1A2123`, `SIDEBAR_FIELD` `#2B3635`, `SIDEBAR_PILL` `#2E3338`, `SIDEBAR_FRAME` `#3A4E51` — §6.3 teal, historical only, pending #64 Slice C retirement |
 
-The four sidebar components above are `hybrid` — a baked box with runtime values overlaid.
+The four sidebar components above were `hybrid` — a baked box with runtime values
+overlaid — in the generator era. Live sidebar components are `runtime` (above);
+editing the generator palette does not recolour the shipped sidebar.
 
 ## 3. Labels
 - **Generation:** `runtime` (dynamic text — always varies)

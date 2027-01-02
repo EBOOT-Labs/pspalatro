@@ -541,3 +541,4 @@ tags: [index]
 | 2470 | CHG-2470-sidebar-anim.md | the sidebar entry animation finally moves what is painted: the band offset is written to the whole subtree instead of a `no_fill` root, every painter goes through `ui_sidebar_painted_x/y()`, and the test asserts the painted rect (panel and values move 17.5 px together) rather than that a field was assigned | build agent | 2026-10-20 |
 | 2433 | CHG-2433-prune-stale-refs.md | prune stale refs | build agent | 2026-12-02 |
 | 80 | CHG-80-flush-collection-voucher-restock.md | Progression collection flush at run end (#80) and voucher restock once per ante (#81) | build agent | 2026-12-31 |
+| 84 | CHG-84-sidebar-palette-single-owner.md | Sidebar palette single owner: align design docs to src/colors.h D1/G1 | build agent | 2027-01-02 |
