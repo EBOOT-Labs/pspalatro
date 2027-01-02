@@ -3,6 +3,7 @@
 #include "hal/hal_kernel.h"
 #include "hal/hal_power.h"
 #include <psppower.h>
+#include <pspkernel.h> // SceSize for callbackThread (HOST_TEST: tests/unit/stubs shim)
 
 static int exitRequest = 0;
 
@@ -24,41 +25,42 @@ void exitCallback(void)
 // while the main loop may be mid-frame, so it only ARMS the request and
 // holds one extra power lock — the actual checkpoint runs on the main
 // thread in save_pending_suspend_drain(), which then releases the lock so
-// the deferred power-off fires.
-static volatile int g_suspend_save_pending = 0;
+// the deferred power-off fires. #88: the pending flag moved to save.c —
+// save_suspend_arm()/save_suspend_claim() own it beside the guard counter, so
+// this thread never tests guard state it cannot act on atomically.
 
-static void suspendCallback(int unknown, int power_info)
-{
-	(void)unknown;
-	// #1077: log every callback fire with the raw power bits so the bench can
-	// confirm PSP_POWER_CB_POWER_SWITCH (+ resume bits) on real hardware.
-	debug_log_event(DBG_CAT_INIT, DBG_LVL_INFO, "suspend_cb",
-		"power_info_i", power_info, NULL);
-	if ((power_info & PSP_POWER_CB_POWER_SWITCH) && save_suspend_blocked())
-		debug_log_event(DBG_CAT_INIT, DBG_LVL_WARN, "suspend_deferred", "reason", "save io in flight", NULL);
-	// #1066: arm the main-thread checkpoint save. The extra power lock keeps
-	// the kernel from powering off until the save lands. Skipped while a
-	// write is already in flight (#855 guard held): that write already holds
-	// the lock, completes atomically, and its unlock fires the deferred
-	// power-off — a second writer would race it.
-	if ((power_info & PSP_POWER_CB_POWER_SWITCH) && !save_suspend_blocked() && !g_suspend_save_pending) {
-		g_suspend_save_pending = 1;
-		hal_power_lock_suspend();
-	}
+// Non-static so the host save suite can drive the real callback (test_save_load).
+void suspendCallback(int unknown, int power_info) {
+    (void)unknown;
+    // #1077: log every callback fire with the raw power bits so the bench can
+    // confirm PSP_POWER_CB_POWER_SWITCH (+ resume bits) on real hardware.
+    debug_log_event(DBG_CAT_INIT, DBG_LVL_INFO, "suspend_cb", "power_info_i", power_info, NULL);
+    if ((power_info & PSP_POWER_CB_POWER_SWITCH) && save_suspend_blocked())
+        debug_log_event(DBG_CAT_INIT, DBG_LVL_WARN, "suspend_deferred", "reason", "save io in flight", NULL);
+    // #1066/#88: arm the main-thread checkpoint save. The extra power lock
+    // keeps the kernel from powering off until the save lands. save_suspend_arm
+    // takes that lock before marking the request pending and never reads the
+    // guard counter, so a press during a write (#855 guard held) arms too: the
+    // HAL refcount keeps the kernel lock until both the write and the drain
+    // finish, and the drain checkpoints only once the write has completed —
+    // never a second writer racing the in-flight one.
+    if ((power_info & PSP_POWER_CB_POWER_SWITCH))
+        save_suspend_arm();
 }
 
 // Called from the main loop every frame (game_run_frame). Drains the suspend
 // save request armed by suspendCallback: runs the checkpoint (best-effort —
 // it self-gates on coroutine/guard/run-active) and releases the extra power
 // lock so the deferred power-off fires. The lock is released even when the
-// checkpoint skips — the power button must never stay locked.
+// checkpoint skips — the power button must never stay locked. #88: claim
+// refuses while a save write is in flight, so the drain neither consumes the
+// request nor unlocks mid-write — it retries next frame, after the write.
 void save_pending_suspend_drain(void)
 {
-	if (!g_suspend_save_pending)
-		return;
-	g_suspend_save_pending = 0;
-	game_save_checkpoint();
-	hal_power_unlock_suspend();
+    if (!save_suspend_claim())
+        return;
+    game_save_checkpoint();
+    hal_power_unlock_suspend();
 }
 
 int callbackThread(SceSize args, void *argp)

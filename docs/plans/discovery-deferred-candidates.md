@@ -14,7 +14,14 @@ param/depth clamps, save-load clamps, font/texture handle guards, scaler 1px cla
 bind-cache invalidation, archive fallback validity, path-map textual closure,
 check-context `--fix` claim, dbg_mem realloc counts.
 
-## 1. Suspend lock race (`src/callbacks.c:44-47` + `src/save.c:65-76`)
+## 1. Suspend lock race (`src/callbacks.c:44-47` + `src/save.c:65-76`) — fixed by #88
+
+**Fixed (#88, CHG-88):** the pending flag moved to `src/save.c` beside the guard
+counter; `save_suspend_arm()` locks first and never reads guard state, and
+`save_suspend_claim()` refuses while a write is in flight, so the drain can
+neither consume a press nor unlock mid-write. Regression test:
+`test_suspend_press_during_guard_survives` in `tests/unit/test_save_load.c`.
+The original finding is kept below for the record.
 
 `suspendCallback` (kernel thread) check-then-act is non-atomic: test
 `!save_suspend_blocked() && !g_suspend_save_pending`, set pending, then

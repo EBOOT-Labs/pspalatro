@@ -6,6 +6,7 @@
 #include <psptypes.h>
 
 typedef int SceUID;
+typedef unsigned int SceSize; /* psptypes.h on PSP; callbacks.c's thread entry */
 /* The real PSPSDK entry type is int (*)(SceSize, void *); the host stub takes
  * the shape hal_kernel_create_thread casts from, so linking it stays
  * warning-free under the host -Wall -Wextra. */

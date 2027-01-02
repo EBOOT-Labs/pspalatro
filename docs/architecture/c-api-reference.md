@@ -786,6 +786,8 @@ Find the module → scan function names → jump to the source file in `src/`.
   void save_guard_begin(void) 
   void save_guard_end(void) 
   bool save_suspend_blocked(void) 
+  bool save_suspend_arm(void) 
+  bool save_suspend_claim(void) 
   uint8_t save_compute_checksum(const uint8_t *data, size_t len) 
   bool save_read_with_cksum(const char *path, void *data, size_t len) 
   bool save_commit_atomic(const char *dst, const char *tmp) 
