@@ -23,8 +23,8 @@ Generated UI assets use this palette, matching the reference Balatro colours. It
 **not** the live sidebar palette: the sidebar's only live owner is the runtime
 D1/G1 `COLOR_SIDEBAR_*` constants in `src/colors.h` (see "Sidebar panel" in §2).
 The generator's sidebar constants (`SIDEBAR_FILL`, `SIDEBAR_BAND`, `SIDEBAR_FIELD`,
-`SIDEBAR_PILL`, `SIDEBAR_FRAME` — the §6.3 teal values) are dead/historical: they bake
-assets pending retirement in #64 Slice C and do not drive any live sidebar colour.
+`SIDEBAR_PILL`, `SIDEBAR_FRAME` — the §6.3 teal values) and the assets they baked
+were deleted in #64 Slice C; the sidebar group is gone from the generator.
 
 | Constant | Hex | Usage |
 |----------|-----|-------|
@@ -33,16 +33,13 @@ assets pending retirement in #64 Slice C and do not drive any live sidebar colou
 | `LIGHT_PANEL` | `#3A3E43` | Borders, highlights |
 | `SCORE_BADGE` | `#1A1A1A` | Score badge |
 | `MONEY_BOX` | `#1F2326` | Money box, shop container |
-| `CHIPS_PILL` | `#0066ee` | Chips pill (blue) |
-| `MULT_PILL` | `#ef233c` | Mult pill (red) |
-| `MULT_PILL_BORDER` | `#643c3c` | Mult pill border |
 | `SHOP_CONTAINER_BG` | `#1F2326` | Shop inner panel |
 | `SHOP_CONTAINER_BORDER` | `#3E4346` | Shop inner border |
 | `SHOP_GREEN` | `#00A859` | Reroll button |
 | `SHOP_RED` | `#D2232A` | Next Round button |
 | `SHOP_VOUCHER_PURPLE` | `#A62B6E` | Voucher slot |
 
-Spritesheet assets (block_chips, block_mult, score_value_box, separator) are 4× supersampled at 16×16–62×17 tiles, packed into atlas PNGs. That single-tile-UV overlay draw describes the dead generator/baked path only; the live sidebar is painted by the component path (§2, `sidebar_paint_art()`), not from these spritesheets.
+The former sidebar spritesheets (block_chips, block_mult, score_value_box, separator) and their single-tile-UV overlay draw were deleted with the baked path (#64 Slice C); the live sidebar is painted by the component path (§2, `sidebar_paint_art()`).
 
 ---
 
@@ -203,13 +200,12 @@ optional `play_button_pos` swap is not ported; the default Play / Sort / Discard
   (`sidebar_paint_art()` in `src/ui/sidebar.c`): a rounded panel fill with a 1 px frame,
   the four §6.1 bands, and each element as a **9-slice rounded surface tinted with its
   node colour**. The old baked texture's `SIDEBAR_BAKED=1` fallback was deleted in
-  #2737 Slice A (owner ruling 2026-12-29); the remaining baked assets are dead and
-  pending retirement in **#64 Slice C** — they are not a fallback and do not drive
-  live sidebar colour.
+  #2737 Slice A (owner ruling 2026-12-29) and its assets retired in **#64 Slice C**
+  — they are not a fallback and do not drive live sidebar colour.
 - **Palette owner (only live sidebar palette):** the runtime D1/G1 `COLOR_SIDEBAR_*`
   constants in **`src/colors.h`** (#84). Every hex below is read from that header.
-  The §6.3 teal sampled palette and the `tools/generate_ui_assets.py` `SIDEBAR_*`
-  generator constants are **dead/historical**, not live alternatives.
+  The §6.3 teal sampled palette is historical provenance only (its generator
+  constants and PNGs are deleted), not a live alternative.
 
 | Property | Value |
 |----------|-------|
@@ -225,11 +221,11 @@ optional `play_button_pos` swap is not ported; the default Play / Sort / Discard
 | **Chips / mult accents** | `COLOR_SIDEBAR_CHIPS_TEXT` `#0099FF`; `COLOR_SIDEBAR_MULT_TEXT` `#FF5555` |
 | **Money / label / target / sign text** | `COLOR_SIDEBAR_MONEY_TEXT` `#FFBB55`; `COLOR_SIDEBAR_LABEL` `#A0A0A0`; `COLOR_SIDEBAR_TARGET_RED` `#F24444`; `COLOR_SIDEBAR_SIGN_GOLD` `#F3C828` |
 | **Run Info / Options overlays** | `COLOR_BUTTON_RED` `#FE5F55`; `COLOR_BUTTON_ORANGE` `#FDA200` (both in `src/colors.h`) |
-| **Dead generator palette (not live)** | `tools/generate_ui_assets.py`: `SIDEBAR_FILL` `#2C3536`, `SIDEBAR_BAND` `#1A2123`, `SIDEBAR_FIELD` `#2B3635`, `SIDEBAR_PILL` `#2E3338`, `SIDEBAR_FRAME` `#3A4E51` — §6.3 teal, historical only, pending #64 Slice C retirement |
+| **Retired generator palette (deleted)** | The §6.3 teal `SIDEBAR_*` constants (`#2C3536`, `#1A2123`, `#2B3635`, `#2E3338`, `#3A4E51`) and their baked PNGs were removed in #64 Slice C; `src/colors.h` above is the only sidebar palette |
 
 The four sidebar components above were `hybrid` — a baked box with runtime values
 overlaid — in the generator era. Live sidebar components are `runtime` (above);
-editing the generator palette does not recolour the shipped sidebar.
+there is no generator palette left to edit.
 
 ## 3. Labels
 - **Generation:** `runtime` (dynamic text — always varies)

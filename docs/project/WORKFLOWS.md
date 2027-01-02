@@ -77,8 +77,8 @@ When only PNG assets change (not C code), PPSSPP no longer needs a restart:
 
 ### Manifest tier split
 `assets/manifest.json` role field: `runtime_png` (reloadable without restart),
-`carray` (needs rebuild + redeploy + restart). Reload surface covers all 4
-runtime_png entries (BlindChips, ShopSignAnimation, editions, shop_info_118x100)
+`carray` (needs rebuild + redeploy + restart). Reload surface covers all 3
+runtime_png entries (BlindChips, ShopSignAnimation, editions)
 plus the svg-out textures. Full details in `docs/project/RUNTIME_PNG_RELOAD.md`.
 
 ### Limitations

@@ -137,7 +137,7 @@ carrying the same name ships from the generator instead. Wiring the SVG in or
 deleting it is still open, so each is named here *and* in
 `scripts/check-asset-pipeline.py`, which fails if an entry stops being real:
 
-- `sidebar_bg` — `assets/generated/ui/sidebar/sidebar_bg.png` ships as a carray (`SIDEBAR_TEX_BG`); the committed `assets/generated/svg-out/sidebar_bg.png` collides on deploy name with the carray source and loses on glob order, but the runtime loads this texture as a carray, not from the deployed svg-out file
+- `sidebar_bg` — `assets/generated/ui/sidebar/sidebar_bg.png` ships as a carray (`SIDEBAR_TEX_BG`); the committed `assets/generated/svg-out/sidebar_bg.png` collides on deploy name with the carray source and loses on glob order, but the runtime loads this texture as a carray, not from the deployed svg-out file — retired and deleted in #64 Slice C
 - `shop_panel`, `sidebar_ingame`, `sidebar_shop`, `sidebar_blind_select` — no consumer in the runtime; each now has a committed `assets/generated/svg-out/*.png` (from its SVG via `tools/svg2psp.sh`), but nothing loads that PNG by name, so the shop/sidebar art still ships as generated carrays
 
 `8BitDeck.png` and `Enhancers.png` are named in `src/main.c` only under

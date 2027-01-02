@@ -288,37 +288,33 @@ static double sidebar_next_blind_target_score(void) {
     return sidebar_ante_base_score(sidebar_next_blind_ante()) * mult;
 }
 
-// ─── Background Overlay Table (SHOP variant) ────────────────
-// Node IDs match ui_set_id() values set by ui_build_sidebar().
-// Order: full sidebar bg FIRST (drawn behind), then individual panels on top.
-// ponytail: filled with Balatro tile PNGs from g_shop_tex[] (TEX_BTN_RUN etc).
-// Drawn at node size — 4x-scaled PNGs (score_value_box, block_chips, block_mult,
-// separator) are down-sampled by GPU. 1x PNGs (btn_*, tile_*) draw at native size.
-static const SidebarBgElement g_sidebar_bg[] = {
-    // The panel's own art. The UV is the geometry record, never a literal, so a
-    // bake at a new width cannot disagree with the quad that samples it (#2514).
-    {509, SIDEBAR_TEX_BG, (float)TEX_GEOM_SIDEBAR_BG_W, (float)TEX_GEOM_SIDEBAR_BG_H},
-    {502, 9, 36.0f, 43.0f},  // Run Info btn     -> btn_run_info_36x43.png
-    {503, 10, 36.0f, 43.0f}, // Options btn      -> btn_options_36x43.png
-    {504, 4, 62.0f, 17.0f},  // Score value box  -> score_value_box_62x17.png (single tile UV)
-    {505, 6, 52.0f, 31.0f},  // Chips block      -> block_chips_52x31.png   (single tile UV)
-    {506, 7, 52.0f, 31.0f},  // Mult block       -> block_mult_52x31.png    (single tile UV)
-    {507, 8, 6.0f, 30.0f},   // × pillar         -> separator_x_16x16.png    (fill in the component path)
-    {520, 11, 42.0f, 28.0f}, // Hands tile       -> tile_hands_42x28.png
-    {521, 12, 42.0f, 28.0f}, // Discards tile    -> tile_discards_42x28.png
-    {523, 13, 42.0f, 28.0f}, // Ante tile        -> tile_ante_42x28.png
-    {524, 14, 42.0f, 28.0f}, // Round tile       -> tile_round_42x28.png
-    {522, 15, 85.0f, 28.0f}, // Wallet tile      -> tile_wallet_85x28.png
+// ─── Widget Overlay Table ───────────────────────────────────────────────────
+// Node IDs match ui_set_id() values set by ui_build_sidebar(). The paint hook
+// fills each of these spacer nodes procedurally in its node colour
+// (draw_sidebar_widget_overlays) — #64 Slice C retired their baked PNGs and
+// the full-panel background row, so no texture index or UV survives here.
+static const int s_sidebar_overlay_ids[] = {
+    502, // Run Info button
+    503, // Options button
+    504, // Score value box
+    505, // Chips block
+    506, // Mult block
+    507, // × pillar
+    520, // Hands tile
+    521, // Discards tile
+    523, // Ante tile
+    524, // Round tile
+    522, // Wallet tile
 };
-#define SIDEBAR_BG_COUNT (sizeof(g_sidebar_bg) / sizeof(g_sidebar_bg[0]))
+#define SIDEBAR_OVERLAY_COUNT (sizeof(s_sidebar_overlay_ids) / sizeof(s_sidebar_overlay_ids[0]))
 
 // ─── Bands (spec §6.1) ────────────────────────────────────────────────────
 // Four bands, fixed in every phase: the panel distributes its leftover height as
 // equal gaps rather than stretching a band, so choosing a blind does not shift the
 // panel (decision 2, 21 Oct). 77 + 20 + 58 + 92 = 247 inside 272 - 8 - 8 = 256
 // leaves 9 over three gaps — 3 each, a remainder and not a gap on the 8/4/2/1
-// scale (§6.1). They are baked into sidebar_bg.png, because "fixed in every
-// phase" is exactly what makes them chrome.
+// scale (§6.1). They are painted by sidebar_paint_art() in every phase,
+// because "fixed in every phase" is exactly what makes them chrome.
 static const SidebarBand s_sidebar_bands[] = {
     {SIDEBAR_BAND_BLIND, {8.0f, 8.0f, 92.0f, 77.0f}},  // 3 blind body — 3.44 units
     {SIDEBAR_BAND_SCORE, {8.0f, 88.0f, 92.0f, 20.0f}}, // 19 score — 0.90 units
@@ -471,11 +467,10 @@ void ui_sidebar_bind_chrome_textures(int *tex, int tex_count) {
     s_art_tex_count = tex_count;
 }
 
-// Draw the widget overlay textures (score box, chips/mult blocks, tiles,
-// buttons, separator — the teal-framed panels that make the sidebar legible)
-// on top of the sidebar background. Single source of truth for the overlay
-// draws, shared by the baked path (skip_bg=true — the baked quad already
-// covers the full bg element) and the fallback path (skip_bg=false).
+// Draw the widget overlays (score box, chips/mult blocks, tiles, buttons,
+// separator) on top of the sidebar background, each as a rounded fill in its
+// node colour from src/colors.h. Single source of truth for the overlay
+// draws (#64 Slice C: procedural only — the baked texture path is retired).
 //
 // The nodes are found in the sidebar's OWN subtree (#2467), not through the
 // screen router: the paint hook is handed its panel and nothing else, and the
@@ -575,20 +570,14 @@ int sidebar_overflow(const struct UINode *panel, SidebarOverflow *out) {
     return 0;
 }
 
-static void draw_sidebar_widget_overlays(struct UINode *panel, int *tex, int tex_count, bool skip_bg) {
-    for (int i = skip_bg ? 1 : 0; i < SIDEBAR_BG_COUNT; i++) {
-        struct UINode *n = ui_find_by_id(panel, g_sidebar_bg[i].node_id);
+static void draw_sidebar_widget_overlays(struct UINode *panel) {
+    for (int i = 0; i < SIDEBAR_OVERLAY_COUNT; i++) {
+        struct UINode *n = ui_find_by_id(panel, s_sidebar_overlay_ids[i]);
         if (!n || !n->visible)
             continue;
-        int ti = (tex == NULL) ? -1 : g_sidebar_bg[i].tex_idx;
-        if (ti >= 0 && ti < tex_count && tex[ti] >= 0) {
-            // Texture available — draw it
-            graphics_set_texture(tex[ti], GRAPHICS_TEXTURE_FILTER_NEAREST);
-            graphics_draw_quad(ui_sidebar_painted_x(n), ui_sidebar_painted_y(n), n->w, n->h, 0, 0,
-                               g_sidebar_bg[i].tex_w, g_sidebar_bg[i].tex_h, 0xFFFFFFFFu);
-            continue;
-        }
-        // E3d: a flat fill is the whole container — no border, no 9-slice frame.
+        // #64 Slice C: a flat procedural fill is the whole container — no
+        // border, no 9-slice frame, no texture. The node's colour (set by
+        // the builder from src/colors.h) is the surface.
         uint32_t color = (n->color != 0) ? n->color : COLOR_SIDEBAR_FILL;
         graphics_draw_rounded_solid_quad_true(ui_sidebar_painted_x(n), ui_sidebar_painted_y(n), n->w, n->h,
                                               UI_RADIUS_CONTROL, color);
@@ -616,11 +605,10 @@ static void sidebar_paint_art(struct UINode *panel) {
         return;
     int *tex = s_art_tex;
     int tex_count = s_art_tex_count;
-    // #2737 Slice A (owner ruling 2026-12-29, before the hardware look): the
-    // panel and its elements are drawn from the component library — the baked
-    // SIDEBAR_BAKED path is deleted. The element node colours are §6.3, and
-    // draw_sidebar_widget_overlays() has a procedural 9-slice fallback —
-    // passing a NULL texture table reaches it.
+    // #2737 Slice A + #64 Slice C: the panel and its elements are drawn from
+    // the component library — the baked path and its assets are deleted. The
+    // element node colours are the src/colors.h D1/G1 constants (§4), painted
+    // procedurally by draw_sidebar_widget_overlays().
     float px = ui_sidebar_painted_x(panel), py = ui_sidebar_painted_y(panel);
     uint32_t fill = panel->color ? panel->color : COLOR_SIDEBAR_FILL;
     // D1 rail: a flat full-height column. It runs off the top and bottom of the
@@ -638,7 +626,7 @@ static void sidebar_paint_art(struct UINode *panel) {
             continue;
         graphics_draw_rounded_solid_quad_true(b->r.x, b->r.y, b->r.w, b->r.h, UI_RADIUS_BAND, COLOR_SIDEBAR_BAND_BG);
     }
-    draw_sidebar_widget_overlays(panel, NULL, 0, true);
+    draw_sidebar_widget_overlays(panel);
     draw_sidebar_sign(&g_active_sidebar_sign, tex, tex_count);
 }
 
@@ -959,6 +947,32 @@ static struct UINode *sidebar_find_userdata(struct UINode *root, int ud) {
     return NULL;
 }
 
+// ── Boss debuff shift, band-derived (#64) ───────────────────────────────────
+// With a boss live, its two debuff lines occupy band 3's insets 21 and 27
+// (element rows 27/28, 6 px each, ending at inset 33), so the blind body's
+// icon/text column drops below them. The boss position is stated as an inset
+// inside band 3 — never as the absolute screen y the old literals carried —
+// and the non-boss position is the element table's own rect, so the two
+// states cannot drift apart from s_sidebar_elements[].
+#define SIDEBAR_BOSS_PANEL_INSET_Y 37.0f  // text panel top (debuff block ends 33, +4 gap)
+#define SIDEBAR_BOSS_ICON_INSET_Y 39.0f   // sprite row / badge top
+#define SIDEBAR_BOSS_LEAST_INSET_Y 40.0f  // "Score at least" row top
+#define SIDEBAR_BOSS_TARGET_INSET_Y 47.0f // target score row top
+#define SIDEBAR_BOSS_REWARD_INSET_Y 60.0f // reward row top
+
+static void sidebar_blind_body_y(struct UINode *n, int userdata, bool boss, float boss_inset_y) {
+    SidebarRect band;
+    SidebarElement el;
+    if (!n || !sidebar_band_rect(SIDEBAR_BAND_BLIND, &band))
+        return;
+    if (boss) {
+        n->y = band.y + boss_inset_y;
+        return;
+    }
+    if (sidebar_element(userdata, -1, &el))
+        n->y = el.r.y;
+}
+
 void ui_update_sidebar_data(struct UINode *root) {
     if (!root)
         return;
@@ -1044,7 +1058,9 @@ void ui_update_sidebar_data(struct UINode *root) {
         // Band 3 is RESERVED and empty on blind select (§6.2 decision 2), and the
         // "Choose your / next Blind" prompt is what occupies it there. It is not a
         // §6.2 element — the band's own content is the blind body — so its two rows
-        // are derived from the band rather than given a second table row.
+        // are derived from the band rather than given a second table row. The
+        // offsets below are band-relative phase insets (top 16, row step 18,
+        // row height 16), not absolute screen rects (#64).
         if (!in_run && (ud == 3 || ud == 4)) {
             SidebarRect band;
             if (sidebar_band_rect(SIDEBAR_BAND_BLIND, &band)) {
@@ -1361,27 +1377,30 @@ void ui_update_sidebar_data(struct UINode *root) {
                 sidebar_blind_shade(2, &c);
                 panel->color = c;
                 bool boss = sidebar_blind_debuff_line(0) != NULL;
+                SidebarRect band3 = {0};
+                sidebar_band_rect(SIDEBAR_BAND_BLIND, &band3);
                 SidebarElement tp = {0};
                 sidebar_element(-1, SIDEBAR_OV_BLIND_TEXT, &tp);
                 panel->x = tp.r.x;
                 panel->w = tp.r.w;
-                panel->y = boss ? 45.0f : tp.r.y;
-                panel->h = boss ? 34.0f : tp.r.h;
-                struct UINode *icon = sidebar_find_userdata(sb, SIDEBAR_UD_SPRITE_ROW);
-                struct UINode *badge = sidebar_find_userdata(sb, SIDEBAR_UD_BADGE);
-                struct UINode *least = sidebar_find_userdata(sb, 25);
-                struct UINode *target = sidebar_find_userdata(sb, 4);
-                struct UINode *reward = sidebar_find_userdata(sb, 26);
-                if (icon)
-                    icon->y = boss ? 47.0f : 43.0f;
-                if (badge)
-                    badge->y = boss ? 47.0f : 43.0f;
-                if (least)
-                    least->y = boss ? 48.0f : 37.0f;
-                if (target)
-                    target->y = boss ? 55.0f : 44.0f;
-                if (reward)
-                    reward->y = boss ? 68.0f : 62.0f;
+                // Band-derived (#64): the boss panel starts at its inset and
+                // keeps the table height minus the inset it moved down, so
+                // its foot stays where the table put it.
+                if (boss) {
+                    float moved = SIDEBAR_BOSS_PANEL_INSET_Y - (tp.r.y - band3.y);
+                    panel->y = band3.y + SIDEBAR_BOSS_PANEL_INSET_Y;
+                    panel->h = tp.r.h - moved;
+                } else {
+                    panel->y = tp.r.y;
+                    panel->h = tp.r.h;
+                }
+                sidebar_blind_body_y(sidebar_find_userdata(sb, SIDEBAR_UD_SPRITE_ROW), SIDEBAR_UD_SPRITE_ROW, boss,
+                                     SIDEBAR_BOSS_ICON_INSET_Y);
+                sidebar_blind_body_y(sidebar_find_userdata(sb, SIDEBAR_UD_BADGE), SIDEBAR_UD_BADGE, boss,
+                                     SIDEBAR_BOSS_ICON_INSET_Y);
+                sidebar_blind_body_y(sidebar_find_userdata(sb, 25), 25, boss, SIDEBAR_BOSS_LEAST_INSET_Y);
+                sidebar_blind_body_y(sidebar_find_userdata(sb, 4), 4, boss, SIDEBAR_BOSS_TARGET_INSET_Y);
+                sidebar_blind_body_y(sidebar_find_userdata(sb, 26), 26, boss, SIDEBAR_BOSS_REWARD_INSET_Y);
             }
         }
     }

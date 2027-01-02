@@ -627,7 +627,7 @@ Root UI trees (`g_menu_root`, `g_blind_root`, `g_run_root`, `g_shop_root`) are d
 |---|---|---|---|
 | **Cards** (face, enhancement, edition) | Atlas (carray) | `game_draw_card` (`src/draw_gameplay.c:212`) via `draw_card` (`src/card_render.c:233`) | Single backend; the procedural path was removed (#2284) |
 | **Jokers, tarots, planets, spectrals, boosters, vouchers, chips** | Atlas (carray) | `graphics_load_texture_by_key(<load_key>)` — tiles resolved in `draw_gameplay.c:669` | |
-| **Sidebar bg + panels** | C arrays + deployed PNGs | `sidebar_paint_art` (the sidebar root's paint hook) reads `g_shop_tex[TEX_SIDEBAR_*]`, bound by `draw_screen_chrome()`; source art is `assets/generated/ui/sidebar/*.png` (loaded by key, `draw_core.c:455`) | PLAIN variant has empty overlay table (procedural only); SHOP variant loads PNGs. Painted from the host tree at the sidebar's layer (#2467) |
+| **Sidebar bg + panels** | `src/colors.h` constants (procedural) | `sidebar_paint_art` (the sidebar root's paint hook) draws the panel, bands and overlays as rounded fills in node colours; the only texture bound by `draw_screen_chrome()` is the animated shop sign (`ShopSignAnimation`) | Painted from the host tree at the sidebar's layer (#2467); baked sidebar PNGs retired (#64 Slice C) |
 | **Shop backgrounds** | Filesystem PNGs | `draw_gameplay.c:620` `g_shop_bg_tex_names[]` | |
 | **Fonts** | Filesystem BMFont | `graphics_load_bmfont_from_file(fnt, png)` via `g_font_config[]` | Fallback chain in `game_init_draw_load_fonts`: BODY→SMALL, TITLE→LARGE, LARGE→`graphics_load_big_font` (8x8) |
 | **Logos** (balatro, localthunk, playstack) | Archive | `graphics_load_texture_from_archive_16bit` | Menu/credits only |

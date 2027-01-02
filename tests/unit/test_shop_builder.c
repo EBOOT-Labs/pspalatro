@@ -260,7 +260,6 @@ int main(void) {
      * frame and that each widget's drawn rect contains its value's drawn rect,
      * through the same build → layout → update sequence the screen runs. */
     {
-        g_tex_handles[TEX_GEN_SIDEBAR] = 7; // the baked path, where the geometry lives
         /* ui_build_shop() already lays out at the production frame; re-running
          * ui_layout() here would lay the tree out a second time, which the
          * draw path never does. The sidebar's height must therefore be right

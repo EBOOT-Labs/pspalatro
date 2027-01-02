@@ -404,7 +404,6 @@ static void test_sidebar_composition(void) {
     printf("test_sidebar_composition ... ");
     reset_state();
     build_all();
-    g_tex_handles[TEX_GEN_SIDEBAR] = 7; // the baked path, where the geometry lives
     struct UINode *root = ui_screen_root(UI_SCREEN_BLINDS);
     check(root != NULL, "blinds root is in its screen slot", -1);
     ui_layout(root, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);

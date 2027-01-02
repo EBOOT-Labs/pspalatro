@@ -1034,9 +1034,7 @@ static void test_sidebar_score_row_glyph_is_the_stake_chip(void) {
         g_chips_tex_coords[i].y = 200 + i;
     }
     int saved_tex_chips = g_tex_handles[TEX_CHIPS];
-    int saved_tex_sidebar = g_tex_handles[TEX_GEN_SIDEBAR];
     g_tex_handles[TEX_CHIPS] = 42;
-    g_tex_handles[TEX_GEN_SIDEBAR] = 7; /* the baked path — where the geometry lives */
     int saved_stake = g_game_state.setup.selected_stake;
 
     struct UINode *root = ui_zstack(480, 272);
@@ -1084,7 +1082,6 @@ static void test_sidebar_score_row_glyph_is_the_stake_chip(void) {
     assert(chip->visible && chip->texture == -1);
 
     g_tex_handles[TEX_CHIPS] = saved_tex_chips;
-    g_tex_handles[TEX_GEN_SIDEBAR] = saved_tex_sidebar;
     g_game_state.setup.selected_stake = saved_stake;
     for (int i = 0; i < CHIPS_TEX_COUNT; i++)
         g_chips_tex_coords[i] = saved[i];
@@ -1108,8 +1105,8 @@ static void test_sidebar_score_row_glyph_is_the_stake_chip(void) {
  * HUD_blind_debuff's collapse does), and the reward line follows the modifier
  * that removes it.
  *
- * The position block only runs on the baked path (`g_tex_handles[TEX_GEN_SIDEBAR]
- * >= 0`, as in the #1642 case), so this sets it and restores it.
+ * Positions come from the element table in every load state (#64: the baked
+ * handle these cases used to set no longer exists).
  */
 /* #1924: the top band is a slot whose occupant changes on the two real
  * transitions (a hand completing, the shop opening), and the entry animation is
@@ -1173,10 +1170,8 @@ static void test_sidebar_ingame_header_is_the_hud_blind_box(void) {
         g_blind_chips_tex_coords[i].y = 80 + i;
     }
     int saved_tex = g_tex_handles[TEX_BLIND_CHIPS];
-    int saved_sidebar = g_tex_handles[TEX_GEN_SIDEBAR];
     int saved_frame = g_blind_chip_frame_size;
     g_tex_handles[TEX_BLIND_CHIPS] = 43;
-    g_tex_handles[TEX_GEN_SIDEBAR] = 7;
     g_blind_chip_frame_size = 34;
 
     struct UINode *root = ui_zstack(480, 272);
@@ -1300,7 +1295,6 @@ static void test_sidebar_ingame_header_is_the_hud_blind_box(void) {
     assert(deb1->visible && !deb2->visible);
 
     g_tex_handles[TEX_BLIND_CHIPS] = saved_tex;
-    g_tex_handles[TEX_GEN_SIDEBAR] = saved_sidebar;
     g_blind_chip_frame_size = saved_frame;
     for (int i = 0; i < 3; i++)
         g_blind_chips_tex_coords[i] = saved[i];
@@ -1636,9 +1630,7 @@ static void test_sidebar_art_and_values_paint_at_one_layer(void) {
     ui_update_sidebar_data(host);
 
     int saved_stage = g_game_state.stage_state.stage;
-    int saved_tex = g_tex_handles[TEX_GEN_SIDEBAR];
     g_game_state.stage_state.stage = GAME_STAGE_INGAME;
-    g_tex_handles[TEX_GEN_SIDEBAR] = 7; /* the baked path: the art is one full-panel quad */
 
     rec_reset();
     ui_draw(host);
@@ -1671,7 +1663,6 @@ static void test_sidebar_art_and_values_paint_at_one_layer(void) {
     printf("PASS: the sidebar's art and its values are painted at one layer (#2467)\n");
 
     g_game_state.stage_state.stage = saved_stage;
-    g_tex_handles[TEX_GEN_SIDEBAR] = saved_tex;
     ui_tree_destroy(&host);
 }
 
@@ -1729,9 +1720,9 @@ static void test_sidebar_sign_has_one_owner_per_frame(void) {
 }
 
 /* Regression: draw_sidebar_sign() bounds-checks tex_idx against tex_count but
- * never NULL-checked tex_array, unlike draw_sidebar_widget_overlays(). The pair
- * (NULL, positive count) is representable through the bind API, so the sign
- * dereferenced NULL. It must return quietly, like the overlays path. */
+ * never NULL-checked tex_array. The pair (NULL, positive count) is
+ * representable through the bind API, so the sign dereferenced NULL. It must
+ * return quietly, like the overlays path. */
 static void test_sidebar_sign_tolerates_null_texture_table(void) {
     struct UINode *root = ui_zstack(SCREEN_WIDTH, SCREEN_HEIGHT);
     assert(root != NULL);

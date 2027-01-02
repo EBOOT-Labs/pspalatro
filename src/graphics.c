@@ -1056,8 +1056,8 @@ int graphics_load_texture(const char *filename, int start_x, int start_y) {
 }
 
 // ── Manifest-driven texture dispatcher ──────────────────────────
-// Resolves a load_key (assets/manifest.json `name`, e.g. "block_chips_52x31",
-// "sidebar_bg") to a texture handle:
+// Resolves a load_key (assets/manifest.json `name`, e.g. "shop_inner_234x150",
+// "ShopSignAnimation") to a texture handle:
 //   1. generated carray table (baked-in .rodata, no copy) — graphics_load_texture_from_carray
 //   2. filesystem PNG {key}.png                               — graphics_load_texture
 //   3. archive PNG {key}.png                                  — graphics_load_texture_from_archive

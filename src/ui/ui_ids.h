@@ -98,7 +98,7 @@
 
 // ── Sidebar widgets ─────────────────────────────────────────────────────────
 // Declared sidebar.c (~168-240); read by draw_sidebar_widget_overlays() via
-// g_sidebar_bg[i].node_id and via the screen seam (sidebar.c, ui_cashout.c).
+// s_sidebar_overlay_ids[] and via the screen seam (sidebar.c, ui_cashout.c).
 #define UI_ID_SIDEBAR_START 500
 #define UI_ID_SIDEBAR_END 525
 #define UI_ID_SIDEBAR_SHARED 509

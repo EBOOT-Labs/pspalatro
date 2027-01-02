@@ -551,17 +551,18 @@ def cmd_headers_only(outdir: Path, include_dev_only: bool = False, only=()) -> i
     """Write the declaration headers without opening a single PNG (#2623).
 
     The host suite needs tex_geometry.h (dimensions) for the nine suites that link
-    src/ui/sidebar.c, and test_sidebar_bake includes one carray whose source is ours.
-    No host link set reads a game-derived pixel: the four #2087 link sets reached
-    tex_manifest.h through two includes that used no symbol from it, and the only
-    reader of g_carray_textures (src/graphics.c:726) is not compiled by any host
-    target. So a manifest-only pass is the whole host requirement, and it keeps
-    working on a tree whose 20 derived files are absent.
+    src/ui/sidebar.c. No host link set reads a game-derived pixel: the four #2087
+    link sets reached tex_manifest.h through two includes that used no symbol from
+    it, and the only reader of g_carray_textures (src/graphics.c:726) is not
+    compiled by any host target. So a manifest-only pass is the whole host
+    requirement, and it keeps working on a tree whose 20 derived files are absent.
+    (#64 Slice C retired the last host-baked carray, so the Makefile no longer
+    passes --only; the option remains for ad-hoc headers-only bakes.)
 
-    --only NAME (repeatable) also bakes those entries, which is how the Makefile
-    produces tex_sidebar_bg.c from assets we ship. Omitted entries are not even
-    validated, so a missing game-derived source is neither read nor reported here:
-    the release bake (--outdir) stays the only path that can fail on absent art.
+    --only NAME (repeatable) also bakes those entries. Omitted entries are not
+    even validated, so a missing game-derived source is neither read nor reported
+    here: the release bake (--outdir) stays the only path that can fail on absent
+    art.
 
     The output is marked PARTIAL_BANNER and must go to its own directory, NOT
     build/generated: the root Makefile treats build/generated/tex_manifest.c as the

@@ -95,7 +95,7 @@ tags: [shop]
 
 #### 2. Sidebar
 - **See:** sidebar.md section 3 (shop variant — `SIDEBAR_SHOP` with marquee sign)
-- **Texture:** Baked PNG overlays, SHOP marquee sign via `SIDEBAR_TEX_SHOP_SIGN`
+- **Texture:** Procedural component overlays (sidebar.md §8), SHOP marquee sign via `SIDEBAR_TEX_SHOP_SIGN`
 - **Data:** Updated via `ui_update_sidebar_data()` — round score (4), hands (9), discards (10), money (11), ante (12), round (13)
 
 #### 3. Content VBOX

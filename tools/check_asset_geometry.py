@@ -4,8 +4,8 @@
 WHY THIS EXISTS (#2513)
 Every visual object is re-described as literal numbers at each hop, and nothing compared
 the descriptions. Colour has one owner, a traceability page and a quantisation rule;
-geometry had none, so `sidebar_bg` was baked at 126, drawn into a 118-wide node and
-sampled with a 126-texel UV while every gate stayed green (#2512).
+geometry had none, so a panel texture was baked at 126, drawn into a 118-wide node
+and sampled with a 126-texel UV while every gate stayed green (#2512).
 
 The manifest already lists all 37 textures with their provenance. This adds the missing
 half — the size — and makes it a fact rather than a comment: a disagreement between what

@@ -261,6 +261,10 @@ ABSENT = {
     "assets/atlases/": "retired — assets/originals/atlases/ (docs/ASSETS.md)",
     "assets/ui_components/": "retired — assets/generated/ui/ (docs/ASSETS.md)",
     "src/ui/ui_card.c": "retired — procedural renderer with no callers, removed (#2284); atlas path only (docs/card_rendering.md §9)",
+    "assets/generated/ui/sidebar/": "retired in #64 Slice C — the baked sidebar PNGs are deleted; the sidebar paints procedurally from src/colors.h (docs/design/specs/sidebar.md Appendix B)",
+    "assets/generated/ui/sidebar/sidebar_bg.png": "retired in #64 Slice C with the baked sidebar set (docs/design/specs/sidebar.md Appendix B)",
+    "assets/generated/ui/shop_info_118x100.png": "retired in #64 Slice C with its sidebar texture slot (docs/texture-mapping.md §4.3)",
+    "tests/unit/test_sidebar_bake.c": "retired in #64 Slice C with the baked sidebar carray it guarded",
     "tools/svg2psp.py": "dead Morton-4x4 swizzle toolchain (docs/ASSETS.md)",
     "tools/prototype/assets/": "game-derived sprite sheets for the collection prototype, "
                                "gitignored and generated outside the repo (#2856)",

@@ -318,10 +318,8 @@ SETTINGS_TARGET = test_settings_load
 COL_SRCS = test_colors.c
 COL_TARGET = test_colors
 
-# #1005: sidebar_bg carray must reproduce the source PNG in the draw region
-# UV(0,0,126,272) — 0x0000 (transparent black) in that region = black render.
-SB_SRCS = test_sidebar_bake.c
-SB_TARGET = test_sidebar_bake
+# #64 Slice C: the sidebar bake suite is retired with the baked sidebar
+# carray it discriminated — no sidebar PNG is left to reproduce texel-for-texel.
 
 # #1285: sidebar build + update data wiring — tree structure + text values
 # #1591: sidebar.c now owns the shared money count-up, so this target needs the
@@ -1174,9 +1172,8 @@ $(COL_TARGET): $(COL_SRCS)
 # #2087 link sets reached tex_manifest.h through two includes that used no symbol
 # from it (deleted in #2623), and the only reader of g_carray_textures
 # (src/graphics.c:726) is not compiled by any host target. The host side needs
-# tex_geometry.h (nine suites link src/ui/sidebar.c) plus the one carray whose
-# source is ours (test_sidebar_bake includes tex_sidebar_bg.c): one PNG, not the
-# 20 derived files or 35 MB of pixels.
+# tex_geometry.h (nine suites link src/ui/sidebar.c, which includes it):
+# manifest sizes only, no PNG is opened and none is retired for it (#64).
 #
 # NOT build/generated: the root Makefile's full-bake target is
 # $(TEX_GEN_DIR)/tex_manifest.c. A partial file written there looks up to date to
@@ -1184,36 +1181,31 @@ $(COL_TARGET): $(COL_SRCS)
 # generator marks headers-only output PARTIAL, and it goes beside that dir.
 #
 # The tex_geometry.h rule owns the single generator run -- it writes
-# tex_manifest.h, tex_geometry.h and the carray together. The other two name it as
-# a prerequisite and only re-run if their file was deleted. A multi-target rule
-# (`a b: prereqs`) is not enough under -j: make 3.81 runs the recipe once per
-# requested target, and #2087 measured three concurrent runs rewriting the headers
-# underneath suites that had already compiled. Grouped targets (`&:`) need make
-# 4.3, which this repo does not have on macOS.
+# tex_manifest.h and tex_geometry.h together (no carray bake: #64 Slice C
+# deleted the last host-baked carray with its bake suite). tex_manifest.h
+# names it as a prerequisite and only re-runs if its file was deleted. A
+# multi-target rule (`a b: prereqs`) is not enough under -j: make 3.81 runs
+# the recipe once per requested target, and #2087 measured three concurrent
+# runs rewriting the headers underneath suites that had already compiled.
+# Grouped targets (`&:`) need make 4.3, which this repo does not have on macOS.
 #
 # Both suite edges are real prerequisites, not order-only: a re-bake that changes a
 # texture size must rebuild the suites that read the number.
-$(SB_TARGET): $(SB_SRCS) $(HOST_GEN)/tex_geometry.h | $(HOST_GEN)/tex_sidebar_bg.c
-	$(CC) $(CFLAGS) -o $(SB_TARGET) $(SB_SRCS) $(LDFLAGS)
-
 $(SBD_TARGET): $(SBD_SRCS) $(HOST_GEN)/tex_geometry.h  # #2627
 	$(CC) $(CFLAGS) -o $(SBD_TARGET) $(SBD_SRCS) $(LDFLAGS)
 
 tex-manifest: $(HOST_GEN)/tex_manifest.h
 tex-geometry: $(HOST_GEN)/tex_geometry.h
 
-# #1247: the sidebar carray is generated, never committed (PSP-47 #1072). #2623:
-# it is produced by the same headers-only pass, which bakes this one ours-only
-# entry and opens no other PNG, so a clean tree with no game-derived art works.
-$(HOST_GEN)/tex_geometry.h: ../../assets/manifest.json ../../tools/build_textures.py ../../tools/texture_quant.py ../../assets/generated/ui/sidebar/sidebar_bg.png
+# #2623/#64: headers-only from the manifest alone (sizes, no pixels), so a
+# clean tree with no game-derived art works. No `--only` bake: nothing on the
+# host side includes a baked carray any more.
+$(HOST_GEN)/tex_geometry.h: ../../assets/manifest.json ../../tools/build_textures.py ../../tools/texture_quant.py
 	mkdir -p $(HOST_GEN)
-	cd ../.. && python3 tools/build_textures.py --headers-only --only sidebar_bg --outdir build/host-gen/generated
+	cd ../.. && python3 tools/build_textures.py --headers-only --outdir build/host-gen/generated
 
 $(HOST_GEN)/tex_manifest.h: $(HOST_GEN)/tex_geometry.h
-	@test -f $@ || (mkdir -p $(HOST_GEN) && cd ../.. && python3 tools/build_textures.py --headers-only --only sidebar_bg --outdir build/host-gen/generated)
-
-$(HOST_GEN)/tex_sidebar_bg.c: $(HOST_GEN)/tex_geometry.h
-	@test -f $@ || (mkdir -p $(HOST_GEN) && cd ../.. && python3 tools/build_textures.py --headers-only --only sidebar_bg --outdir build/host-gen/generated)
+	@test -f $@ || (mkdir -p $(HOST_GEN) && cd ../.. && python3 tools/build_textures.py --headers-only --outdir build/host-gen/generated)
 
 # NOTE for CI: the recipe calls `python3 tools/build_textures.py`, which needs
 # Pillow, and several scripts/ checks need Python 3.10+ (`X | None` syntax).

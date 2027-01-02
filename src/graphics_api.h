@@ -241,7 +241,8 @@ enum TextureID {
 
     // Pre-generated textures (from assets/svg/ via tools/svg2psp.sh)
     TEX_GEN_MISSING, // Universal fallback (magenta/black checkerboard)
-    TEX_GEN_SIDEBAR, // pre-baked sidebar bg (all phases; size from TEX_GEOM_SIDEBAR_BG_W/H)
+    // #64 Slice C: the baked-sidebar slot is gone — no sidebar texture is loaded;
+    // the sidebar paints procedurally from src/colors.h (sidebar_paint_art).
     // #2750: the three baked blind panels (100x220) are gone. The blind card is
     // drawn from its own slots in src/screen/blinds.c, so nothing was left to
     // stretch into the 97.33x190 tile.

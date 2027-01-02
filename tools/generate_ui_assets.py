@@ -19,7 +19,7 @@ ORIG = os.path.join(os.path.dirname(__file__), '..', 'assets', 'originals')
 # These match the reference Balatro colours from docs/design/component-library.md §2.
 # Sidebar bg: #232629, Sub-box: #2A2E33, Money box: #1F2326, Score badge: #1A1A1A
 # Chips pill: #0066ee, Mult pill: #ef233c, Border: #111111
-DARK_PANEL    = (0x23, 0x26, 0x29, 255)   # sidebar bg #232629
+DARK_PANEL    = (0x23, 0x26, 0x29, 255)   # panel bg #232629
 MID_PANEL     = (0x2A, 0x2E, 0x33, 255)   # sub-box #2A2E33
 LIGHT_PANEL   = (0x3A, 0x3E, 0x43, 255)   # border / highlight (derived)
 HIGHLIGHT     = (0x4A, 0x4E, 0x53, 180)   # highlight (derived)
@@ -32,10 +32,6 @@ MID_TEAL      = MID_PANEL
 LIGHT_TEAL    = LIGHT_PANEL
 GOLD          = (224, 180, 40, 255)
 WHITE         = (255, 255, 255, 255)
-ACCENT_TEAL   = (0x00, 0x66, 0xee, 200)   # chips pill #0066ee
-CHIPS_PILL    = (0x00, 0x66, 0xee, 255)    # chips pill solid
-MULT_PILL     = (0xef, 0x23, 0x3c, 255)    # mult pill #ef233c
-MULT_PILL_BORDER = (0x64, 0x3c, 0x3c, 255) # mult border
 CARD_OUTLINE  = (0x3A, 0x3E, 0x43, 180)
 CONSUMABLE_PURPLE = (75, 58, 76, 180)
 # Shop panel colours (docs/design/specs/shop.md §4)
@@ -47,23 +43,6 @@ SHOP_PRICE_BG = (0x11, 0x11, 0x11, 255)  # #111111
 SHOP_VOUCHER_PURPLE = (0xA6, 0x2B, 0x6E, 255)  # #A62B6E
 SHOP_DIM_TEXT = (0x5D, 0x62, 0x65, 255)  # #5D6265
 
-# ── Sidebar bands (#2528, spec §6.3) ────────────────────────────────────
-# The sidebar's own palette, kept apart from DARK_PANEL/MID_PANEL: the shop's art
-# shares those, and #2528 moved the sidebar without moving the shop. The sampled
-# hexes are what is baked; RGBA4444 collapses #2C3536, #2B3635 and #2E3338 onto one
-# (32,48,48) level and #1A2123 onto (16,32,32), which is the two-level shape §6.3
-# records — no constant should be "corrected" toward a level the screen cannot show.
-SIDEBAR_FILL = (0x2C, 0x35, 0x36, 255)  # #2C3536 — the panel
-SIDEBAR_BAND = (0x1A, 0x21, 0x23, 255)  # #1A2123 — bands, tiles, info box
-SIDEBAR_TINT = (0x17, 0x3A, 0x5E, 255)  # #173A5E — elements 2 and 23
-# §6.3's other two sampled surfaces, so the elements stop borrowing the shop's
-# component-library greys (#232629 / #2A2E33) while sitting on a teal panel.
-SIDEBAR_FIELD = (0x2B, 0x36, 0x35, 255)  # #2B3635 — value fields (tiles, buttons)
-SIDEBAR_PILL = (0x2E, 0x33, 0x38, 255)   # #2E3338 — score pill (zone 2)
-SIDEBAR_FRAME = (0x3A, 0x4E, 0x51, 255)  # #3A4E51 — borders, highlights
-# Spec §6.1 band rects, in PANEL space (the panel sits at screen x=4; the bands at
-# screen x=8, so they are 4 wide of the panel's left edge and 92 wide inside 100).
-SIDEBAR_BANDS = [(4, 8, 92, 77), (4, 88, 92, 20), (4, 111, 92, 58), (4, 172, 92, 92)]
 
 # ── Helpers ─────────────────────────────────────────────────────────────
 
@@ -183,21 +162,6 @@ def gen_shop_bg_pattern(outdir):
     print(f"  {path}")
     return path
 
-def gen_shop_info(outdir):
-    """118x100 shop info panel — AA + soft shadow."""
-    path = os.path.join(outdir, 'shop_info_118x100.png')
-    ensure_dir(path)
-    w, h = 118, 100
-    def draw_fn(img, d):
-        w2, h2 = img.width, img.height
-        rounded(d, [0,0,w2-1,h2-1], 12, fill=SHOP_CONTAINER_BG)
-        rounded(d, [0,0,w2-1,h2-1], 12, outline=SHOP_CONTAINER_BORDER, width=2)
-        d.rectangle([0,0,w2-1,8], fill=SHOP_GREEN)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.5)
-    img.save(path)
-    print(f"  {path}")
-    return path
-
 def gen_slot_empty(outdir):
     """136x184 spritesheet (4x4) of empty card outlines with solid fill — AA + soft shadow."""
     bg_fill = SHOP_CONTAINER_BG
@@ -229,177 +193,6 @@ def gen_slot_empty(outdir):
     img2 = render_aa_panel(136, 184, draw_fn2, shadow_blur=1.0)
     img2.save(path2)
     print(f"  {path2}")
-
-def gen_sidebar_bg(outdir):
-    """100x272 sidebar background panel — AA + soft shadow, bands baked in.
-
-    #2514: the frame wins. The panel's documented frame is 4,0,SIDEBAR_W,272
-    (#2528: 100 wide, was 118), and this texture is drawn into a node of that
-    size; baking it at another width means every frame downscales it by a factor
-    nothing compares, which is the squeeze #849 was trying to remove. At 100 the
-    bake, the node, the UV (TEX_GEOM_SIDEBAR_BG_W/H) and the fallback all state
-    the same size.
-
-    #2528: the four bands are baked here because they are chrome — they keep their
-    rect in every phase and only their occupants change (spec §6.1/§6.2 decision 2).
-    Baking them keeps the runtime from re-deriving four rects it already has in the
-    C table, and keeps band pixels in one place.
-    """
-    path = os.path.join(outdir, 'sidebar', 'sidebar_bg.png')
-    ensure_dir(path)
-    w, h = 100, 272
-    def draw_fn(img, d):
-        w2, h2 = img.width, img.height
-        # Fill with the panel colour (§6.3: #2C3536, sampled)
-        d.rectangle([0,0,w2-1,h2-1], fill=SIDEBAR_FILL)
-        # Right edge highlight
-        d.line([(w2-1,0),(w2-1,h2-1)], fill=SIDEBAR_FRAME, width=2)
-        # Very subtle gradient on left
-        for y in range(h2):
-            alpha = max(0, 160 - y//1.5)
-            d.line([(0,y),(1,y)], fill=SIDEBAR_FRAME[:3]+(int(alpha),))
-        # The four bands, at their fixed rects (§6.1). The blur below softens the
-        # corners; the rects themselves are the ones in s_sidebar_bands[].
-        for (bx, by, bw, bh) in SIDEBAR_BANDS:
-            rounded(d, [bx*2, by*2, (bx+bw)*2-1, (by+bh)*2-1], 4*2, fill=SIDEBAR_BAND)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.5)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_sidebar_chips_mult(outdir):
-    """127x35 chips/mult header bar — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'sidebar_chips_mult_127x35.png')
-    ensure_dir(path)
-    w, h = 127, 35
-    def draw_fn(img, d):
-        w2, h2 = img.width, img.height
-        d.rectangle([0,0,w2-1,h2-1], fill=SIDEBAR_BAND)
-        d.rectangle([0,0,w2-1,h2-1], outline=SIDEBAR_FRAME, width=2)
-        # Divider line 
-        d.line([(w2//2,8),(w2//2,h2-10)], fill=SIDEBAR_FRAME, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_sidebar_score_panel(outdir):
-    """127x20 score panel — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'sidebar_score_panel_127x20.png')
-    ensure_dir(path)
-    w, h = 127, 20
-    def draw_fn(img, d):
-        w2, h2 = img.width, img.height
-        d.rectangle([0,0,w2-1,h2-1], fill=SIDEBAR_PILL)
-        d.rectangle([0,0,w2-1,h2-1], outline=SIDEBAR_FRAME, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_score_value_box(outdir):
-    """62x17 score value box (4-column spritesheet = 248x68) — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'score_value_box_62x17.png')
-    ensure_dir(path)
-    cols, rows = 4, 4
-    cw, ch = 62, 17
-    w, h = cw*cols, ch*rows
-    def draw_fn(img, d):
-        for row in range(rows):
-            for col in range(cols):
-                x, y = col*cw*2, row*ch*2
-                d.rectangle([x,y,x+cw*2-1,y+ch*2-1], fill=SIDEBAR_FIELD)
-                d.rectangle([x,y,x+cw*2-1,y+ch*2-1], outline=SIDEBAR_FRAME, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_sidebar_tiles(outdir):
-    """Sidebar stat tiles (42x28 each, plus wallet 85x28) — AA + soft shadow."""
-    tiles = [
-        ('tile_ante_42x28.png', 42, 28),
-        ('tile_hands_42x28.png', 42, 28),
-        ('tile_discards_42x28.png', 42, 28),
-        ('tile_round_42x28.png', 42, 28),
-        ('tile_wallet_85x28.png', 85, 28),
-    ]
-    for name, tw, th in tiles:
-        path = os.path.join(outdir, 'sidebar', name)
-        ensure_dir(path)
-        def draw_fn(img, d):
-            w2, h2 = img.width, img.height
-            d.rectangle([0,0,w2-1,h2-1], fill=SIDEBAR_FIELD)
-            d.rectangle([0,0,w2-1,h2-1], outline=SIDEBAR_FRAME, width=2)
-            # Top accent: the frame colour, not the chips blue — the pill's accent
-            # belongs to the pill, and on a value field a blue stripe reads as art.
-            d.line([(2,2),(w2-3,2)], fill=SIDEBAR_FRAME, width=2)
-        img = render_aa_panel(tw, th, draw_fn, shadow_blur=1.0)
-        img.save(path)
-        print(f"  {path}")
-
-def gen_block_chips(outdir):
-    """52x31 chips block (4x4 spritesheet = 208x124) — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'block_chips_52x31.png')
-    ensure_dir(path)
-    cols, rows = 4, 4
-    cw, ch = 52, 31
-    w, h = cw*cols, ch*rows
-    def draw_fn(img, d):
-        for row in range(rows):
-            for col in range(cols):
-                x, y = col*cw*2, row*ch*2
-                d.rounded_rectangle([x,y,x+cw*2-1,y+ch*2-1], radius=8, fill=CHIPS_PILL)
-                d.rounded_rectangle([x,y,x+cw*2-1,y+ch*2-1], radius=8, outline=SIDEBAR_FRAME, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_block_mult(outdir):
-    """52x31 mult block (4x4 spritesheet = 208x124) — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'block_mult_52x31.png')
-    ensure_dir(path)
-    cols, rows = 4, 4
-    cw, ch = 52, 31
-    w, h = cw*cols, ch*rows
-    def draw_fn(img, d):
-        for row in range(rows):
-            for col in range(cols):
-                x, y = col*cw*2, row*ch*2
-                d.rounded_rectangle([x,y,x+cw*2-1,y+ch*2-1], radius=8, fill=MULT_PILL)
-                d.rounded_rectangle([x,y,x+cw*2-1,y+ch*2-1], radius=8, outline=MULT_PILL_BORDER, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-    img.save(path)
-    print(f"  {path}")
-
-def gen_buttons(outdir):
-    """Options and Run Info buttons (36x43) — AA + soft shadow. #1775: was
-    28 wide, too narrow for the 1.0 TINY labels ("ions" burst it)."""
-    for name in ['btn_options_36x43.png', 'btn_run_info_36x43.png']:
-        path = os.path.join(outdir, 'sidebar', name)
-        ensure_dir(path)
-        w, h = 36, 43
-        def draw_fn(img, d):
-            w2, h2 = img.width, img.height
-            d.rectangle([0,0,w2-1,h2-1], fill=SIDEBAR_FIELD)
-            d.rectangle([0,0,w2-1,h2-1], outline=SIDEBAR_FRAME, width=2)
-        img = render_aa_panel(w, h, draw_fn, shadow_blur=1.0)
-        img.save(path)
-        print(f"  {path}")
-
-def gen_separator(outdir):
-    """16x16 separator (4x4 spritesheet = 64x64) — AA + soft shadow."""
-    path = os.path.join(outdir, 'sidebar', 'separator_x_16x16.png')
-    ensure_dir(path)
-    cols, rows = 4, 4
-    cw, ch = 16, 16
-    w, h = cw*cols, ch*rows
-    def draw_fn(img, d):
-        for row in range(rows):
-            for col in range(cols):
-                x, y = col*cw*2, row*ch*2
-                cx, cy = x + cw, y + ch
-                d.line([(cx-6,cy-6),(cx+6,cy+6)], fill=SIDEBAR_FRAME, width=2)
-                d.line([(cx+6,cy-6),(cx-6,cy+6)], fill=SIDEBAR_FRAME, width=2)
-    img = render_aa_panel(w, h, draw_fn, shadow_blur=0.5)
-    img.save(path)
-    print(f"  {path}")
 
 def gen_editions(outdir):
     """512x256 edition stickers atlas (foil, holo, poly, negative) — pre-dithered."""
@@ -454,17 +247,11 @@ def gen_full_render(outdir):
 
 GROUPS = {
     'rounded':     [gen_rounded_rect, gen_rounded_rect_border],
-    'shop':        [gen_shop_inner, gen_shop_bg_pattern, gen_shop_info],
-    'sidebar':     [gen_sidebar_bg, gen_sidebar_chips_mult, gen_sidebar_score_panel,
-                    gen_score_value_box, gen_sidebar_tiles, gen_block_chips,
-                    gen_block_mult, gen_buttons, gen_separator],
+    'shop':        [gen_shop_inner, gen_shop_bg_pattern],
     'editions':    [gen_editions],
     'full':        [],
     'all':         [gen_rounded_rect, gen_rounded_rect_border,
-                    gen_shop_inner, gen_shop_bg_pattern, gen_shop_info,
-                    gen_sidebar_bg, gen_sidebar_chips_mult, gen_sidebar_score_panel,
-                    gen_score_value_box, gen_sidebar_tiles, gen_block_chips,
-                    gen_block_mult, gen_buttons, gen_separator,
+                    gen_shop_inner, gen_shop_bg_pattern,
                     gen_editions],
 }
 

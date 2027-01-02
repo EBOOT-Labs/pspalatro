@@ -70,14 +70,9 @@ All constants are ABGR format:
 ## Verification
 
 ```bash
-# Check generator palette matches spec (PIL uses RGBA)
-python3 -c "
-from PIL import Image
-img = Image.open('assets/generated/ui/sidebar/block_chips_52x31.png')
-px = img.getpixel((16, 8))
-print(f'Chips pill RGBA: #{px[0]:02x}{px[1]:02x}{px[2]:02x}')
-# Should be #0066ee
-"
+# Check the sidebar runtime palette owner (src/colors.h)
+grep "COLOR_SIDEBAR_CHIPS_TEXT" src/colors.h
+# Should be RGBA_TO_PSP(0, 153, 255, 255) = #0099FF (sidebar.md §6.3 chips)
 
 # Check runtime constant matches spec (ABGR format)
 grep "COLOR_SHOP_RED" src/colors.h

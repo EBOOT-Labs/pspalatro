@@ -245,13 +245,13 @@ def self_test():
         {"name": "dead_runtime", "role": "runtime_png"},
         {"name": "dead_dev", "role": "carray", "dev_only": True},
         {"name": "dangling_key", "role": "carray", "load_key": "TEX_GEN_COIN"},
-        {"name": "live_enum", "role": "carray", "load_key": "TEX_GEN_SIDEBAR"},
+        {"name": "live_enum", "role": "carray", "load_key": "TEX_GEN_SOCIAL_X"},
     ]
     expected_reachable = {"live_key", "arr_key", "direct_key", "editions", "BlindChips",
                           "live_enum"}
     expected_dead = {"tile", "chips", "dead_carray", "dead_runtime", "dangling_key"}
     refs = collect_refs({"synthetic.c": src})
-    refs["identifiers"].add("TEX_GEN_SIDEBAR")  # a live load_key; TEX_GEN_COIN is not in src
+    refs["identifiers"].add("TEX_GEN_SOCIAL_X")  # a live load_key; TEX_GEN_COIN is not in src
 
     failures = []
     for e, ok, how in classify(entries, refs):

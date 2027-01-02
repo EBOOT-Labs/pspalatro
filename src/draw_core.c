@@ -553,10 +553,8 @@ bool game_init_draw() {
     }
 
     // Eager-load pre-generated textures from deployed assets
-    // #837: sidebar bg comes from the baked carray (tex_sidebar_bg.c; authored
-    // size from TEX_GEOM_SIDEBAR_BG_W/H, 100×272 since #2528) — one textured quad,
-    // drawn by the sidebar's own paint hook (ui/sidebar.c, #2467).
-    g_tex_handles[TEX_GEN_SIDEBAR] = graphics_load_texture_by_key("sidebar_bg");
+    // #64 Slice C: no baked sidebar texture is loaded — the panel paints
+    // procedurally from src/colors.h (ui/sidebar.c, sidebar_paint_art).
     // #2750: the three baked blind panels are retired — the card's surfaces and
     // its art (BlindChips, tags.png, the procedural skull) are the whole card.
     g_tex_handles[TEX_GEN_SOCIAL_X] = graphics_load_texture("social_x.png", 0, 0);
@@ -1291,7 +1289,6 @@ void game_draw() {
 // ── Runtime PNG hot-reload helper (per-TU: draw_core owns these handle variables) ──
 void draw_core_reload_runtime_pngs(void) {
     // TEX_GEN_* png array loaded in game_init_draw() via graphics_load_texture("name.png", 0, 0)
-    graphics_reload_runtime_png("sidebar_bg.png", &g_tex_handles[TEX_GEN_SIDEBAR]);
     graphics_reload_runtime_png("social_x.png", &g_tex_handles[TEX_GEN_SOCIAL_X]);
     graphics_reload_runtime_png("language_globe.png", &g_tex_handles[TEX_GEN_LANG_GLOBE]);
     graphics_reload_runtime_png("b_button.png", &g_tex_handles[TEX_GEN_B_BUTTON]);

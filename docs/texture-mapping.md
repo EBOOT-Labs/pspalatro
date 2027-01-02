@@ -83,27 +83,13 @@ Defined in `build/generated/tex_manifest.c` (generated at build time from `asset
 - Supports: JOKER, TAROT, PLANET, SPECTRAL, VOUCHER, BOOSTER types
 - Cell offset formula: `u = 1 + (col % 7) * 71`, `v = 1 + (row % 5) * 95`, tile = `(row / 5) * tiles_wide + (col / 7)`
 
-#### Sidebar Textures (15)
+#### Sidebar Textures — retired (#64 Slice C)
 
-Loaded via `graphics_load_texture_from_carray()` into `g_sidebar_tex[SIDEBAR_TEX_*]` array.
-
-| Name | File | Size (w×h) | Padded (pw×ph) | SIDEBAR_TEX Enum | Used In |
-|------|------|-------------|----------------|-------------------|---------|
-| `sidebar_bg` | `assets/generated/ui/sidebar/sidebar_bg.png` | 126×272 | 128×512 | `SIDEBAR_TEX_BG` | Sidebar background panel (shop variant) |
-| `sidebar_score_panel_127x20` | `assets/generated/ui/sidebar/sidebar_score_panel_127x20.png` | 127×20 | 128×32 | `SIDEBAR_TEX_SCORE_PANEL` | Score panel background |
-| `score_value_box_62x17` | `assets/generated/ui/sidebar/score_value_box_62x17.png` | 62×17 | 256×128 | `SIDEBAR_TEX_SCORE_VAL` | Score value box |
-| `sidebar_chips_mult_127x35` | `assets/generated/ui/sidebar/sidebar_chips_mult_127x35.png` | 127×35 | 128×64 | `SIDEBAR_TEX_CHIPS_MULT` | Chips × Mult badge |
-| `block_chips_52x31` | `assets/generated/ui/sidebar/block_chips_52x31.png` | 52×31 | 256×128 | `SIDEBAR_TEX_BLOCK_CHIPS` | Chips block text background |
-| `block_mult_52x31` | `assets/generated/ui/sidebar/block_mult_52x31.png` | 52×31 | 256×128 | `SIDEBAR_TEX_BLOCK_MULT` | Mult block text background |
-| `separator_x_16x16` | `assets/generated/ui/sidebar/separator_x_16x16.png` | 16×16 | 64×64 | `SIDEBAR_TEX_SEPARATOR` | × separator between chips/mult |
-| `btn_run_info_36x43` | `assets/generated/ui/sidebar/btn_run_info_36x43.png` | 36×43 | 32×64 | `SIDEBAR_TEX_BTN_RUN` | Run info button |
-| `btn_options_36x43` | `assets/generated/ui/sidebar/btn_options_36x43.png` | 36×43 | 32×64 | `SIDEBAR_TEX_BTN_OPT` | Options button |
-| `tile_hands_42x28` | `assets/generated/ui/sidebar/tile_hands_42x28.png` | 42×28 | 64×32 | `SIDEBAR_TEX_TILE_HANDS` | Hands remaining tile |
-| `tile_discards_42x28` | `assets/generated/ui/sidebar/tile_discards_42x28.png` | 42×28 | 64×32 | `SIDEBAR_TEX_TILE_DISCARDS` | Discards remaining tile |
-| `tile_ante_42x28` | `assets/generated/ui/sidebar/tile_ante_42x28.png` | 42×28 | 64×32 | `SIDEBAR_TEX_TILE_ANTE` | Ante indicator tile |
-| `tile_round_42x28` | `assets/generated/ui/sidebar/tile_round_42x28.png` | 42×28 | 64×32 | `SIDEBAR_TEX_TILE_ROUND` | Round indicator tile |
-| `tile_wallet_85x28` | `assets/generated/ui/sidebar/tile_wallet_85x28.png` | 85×28 | 128×32 | `SIDEBAR_TEX_TILE_WALLET` | Wallet/money tile |
-| `shop_info_118x100` | `assets/generated/ui/shop_info_118x100.png` | 118×100 | 256×256 | `SIDEBAR_TEX_SHOP_INFO` (loaded via sidebar carray path) | Shop info popup background |
+The 15 baked sidebar/shop-info carrays that stood here are deleted: PNGs, manifest
+entries, the generator's sidebar group, the `SIDEBAR_TEX_*` slots and the eager load
+are all gone. The sidebar paints procedurally from `src/colors.h`
+(`sidebar_paint_art()`); the only sidebar texture loaded now is the animated shop
+sign (`ShopSignAnimation`, slot 0, a deployed `runtime_png`).
 
 **Shop carray textures (2):**
 
@@ -112,8 +98,7 @@ Loaded via `graphics_load_texture_from_carray()` into `g_sidebar_tex[SIDEBAR_TEX
 | `shop_inner_234x150` | `assets/originals/shop_inner_234x150.png` | 234×150 | 256×256 | Shop inner panel background |
 | `shop_bg_pattern` | `assets/originals/shop_bg_pattern.png` | — | 64×64 | Shop background tile pattern |
 
-**Other carray textures:**
-- `shop_info_118x100` — shop item info popup
+**Other carray textures:** none.
 
 ### 2.3 SVG-Generated Textures (lazy-loaded)
 
@@ -127,7 +112,6 @@ Loaded from filesystem (deployed PNGs). Handles init to -2 (lazy-load sentinel),
 | `TEX_GEN_RARITY_LEGENDARY` | `rarity_legendary.png` | — | Joker rarity badge (purple) | Lazy-loaded |
 | `TEX_GEN_CLOSE_BUTTON` | `close_button.png` | — | Close/back icon on modals | Lazy-loaded |
 | `TEX_GEN_CRT_OVERLAY` | `crt_overlay.png` | 480×272 | CRT scanline overlay | Lazy-loaded |
-| `TEX_GEN_SIDEBAR` | `sidebar_ingame.png` | — | Pre-baked sidebar background | Eager-loaded |
 | `TEX_GEN_BLIND_PANEL_SMALL` | `blind_panel_small.png` | 100×220 | Small Blind selection panel | Eager-loaded |
 | `TEX_GEN_BLIND_PANEL_BIG` | `blind_panel_big.png` | 100×220 | Big Blind selection panel | Eager-loaded |
 | `TEX_GEN_BLIND_PANEL_BOSS` | `blind_panel_boss.png` | 100×220 | Boss Blind selection panel | Eager-loaded |
@@ -548,16 +532,15 @@ from the game directory next to `EBOOT.PBP` (see 4.7); nothing reads this direct
 | `ShopSignAnimation.png` | — | Shop sign animation | `role=runtime_png` — deployed PNG, not a carray |
 | `background.jpg` | — | Stage backgrounds | Scaled to 512w |
 
-### 4.2 `assets/generated/ui/sidebar/` — Sidebar baked PNGs
+### 4.2 `assets/generated/ui/sidebar/` — retired (#64 Slice C)
 
-14 PNGs (2026-09-10), compiled as carray textures via the manifest. The 15th sidebar-list
-entry, `shop_info_118x100.png`, sits in `assets/generated/ui/` (4.3).
+The 14 baked sidebar PNGs were deleted with their manifest entries and generator
+group. The directory no longer exists; the sidebar's only art is procedural.
 
-### 4.3 `assets/generated/ui/` — Other UI components
+### 4.3 `assets/generated/ui/` — other UI components
 
-| File | Size | Usage |
-|------|------|-------|
-| `shop_info_118x100.png` | 118×100 | Shop item info popup |
+None remaining: `shop_info_118x100.png` was retired with the sidebar slot that
+loaded it (#64 Slice C).
 
 ### 4.4 Split atlas tiles (generated into `assets/originals/atlases/`)
 
@@ -619,11 +602,11 @@ over carray data. Assets are **not** deployed to `ms0:/PSP/SAVEDATA/PSPALATRO/` 
 5. Archive (scaled): `BlindChips.png`
 6. Archive (scaled): `localthunk-logo.png`, `playstack-logo.png`
 7. Archive: `icons.png`, `background.jpg`
-8. Filesystem (eager SVG): sidebar, blind panels, social icons
+8. Filesystem (eager SVG): social icons
 9. Lazy-init: remaining SVG textures (rarities, close, CRT)
 10. Archive: `tags.png`, `stickers.png`
 11. Filesystem PNG (tiles): atlas tiles loaded on first `tile_load()` call — tries the game dir `ms0:/PSP/GAME/PSPalatro/<name>.png` first via `graphics_load_texture_from_png_file()`, falls back to carray (lazy via `game_item_tile()`)
-12. Carray: sidebar textures loaded on first sidebar build
+12. Carray: shop sign texture (`ShopSignAnimation`) loaded on first sidebar build
 
 ---
 

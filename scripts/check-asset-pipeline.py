@@ -66,12 +66,11 @@ ROOT = Path(__file__).resolve().parent.parent
 # deleting it is an open decision; until it is made, the exception is named
 # here, named in the document of record (`DOC` below), and checked in both
 # directions.
-SUPERSEDED_SVGS = {
-    "sidebar_bg": {
-        "reason": "same name ships as a manifest carray from the generator; the committed svg-out collides on deploy name with the ui/sidebar carray source and loses on glob order — the runtime loads it as a carray (TEX_GEN_SIDEBAR), not from the deployed svg-out file",
-        "ships_from": "assets/generated/ui/sidebar/sidebar_bg.png",
-    },
-}
+# Empty since #64 Slice C: the baked sidebar carray the sidebar SVG
+# collided with is retired (its svg-out PNG remains a committed design
+# artefact with an output, so parity holds without an exception). An entry
+# reappears here only with its reason, its ships_from path, and its DOC entry.
+SUPERSEDED_SVGS = {}
 
 # Textures the C code loads by name only in a CARD_VISUAL_TEST build. They are
 # not part of the shipped set, so they are not expected in the deploy list.

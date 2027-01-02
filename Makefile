@@ -1507,7 +1507,7 @@ check-hooks-path:
 	./scripts/check-hooks-path.sh
 
 # #2513: every texture is described by literal numbers at each hop and nothing compared
-# them — sidebar_bg was baked at 126 and drawn at 118. The manifest now carries the
+# them — a panel texture was baked at 126 and drawn at 118. The manifest now carries the
 # authored size; this fails when that size and the PNG disagree, naming both numbers.
 check-asset-geometry:
 	python3 tools/check_asset_geometry.py

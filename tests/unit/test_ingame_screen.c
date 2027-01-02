@@ -762,7 +762,6 @@ int main(void) {
 
     /* ---- #2466: sidebar composition on the production frame. ---- */
     {
-        g_tex_handles[TEX_GEN_SIDEBAR] = 7; // the baked path, where the geometry lives
         struct UINode *root = ui_screen_root(UI_SCREEN_RUN);
         CHECK(root != NULL);
         ui_layout(root, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);

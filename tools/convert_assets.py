@@ -3,7 +3,7 @@
 
 Usage:
     python3 tools/convert_assets.py assets/generated/ui/*.png --outdir src/generated/
-    python3 tools/convert_assets.py sidebar_bg.png --outdir src/generated/
+    python3 tools/convert_assets.py shop_inner_234x150.png --outdir src/generated/
 """
 
 import argparse

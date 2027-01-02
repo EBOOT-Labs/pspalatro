@@ -51,7 +51,7 @@ SCRIPT = REPO / "scripts" / "check-asset-pipeline.py"
 
 PROBE = "assets/originals/textures/ShopSignAnimation.png"
 OTHER_DERIVED = "assets/originals/atlases/Jokers_0_0.png"
-OURS = "assets/generated/ui/sidebar/sidebar_bg.png"
+OURS = "assets/originals/shop_bg_pattern.png"
 
 fails: list[str] = []
 

@@ -260,7 +260,6 @@ static void test_cashout_entry_shares_the_20_frame_curve(void) {
 static void test_cashout_sidebar_composition(void) {
     printf("test_cashout_sidebar_composition ...\n");
     fill_cashout_state();
-    g_tex_handles[TEX_GEN_SIDEBAR] = 7; // the baked path, where the geometry lives
     ui_build_cashout();
     struct UINode *root = ui_screen_root(UI_SCREEN_CASHOUT);
     assert(root != NULL);

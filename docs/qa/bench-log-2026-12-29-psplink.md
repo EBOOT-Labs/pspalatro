@@ -363,7 +363,7 @@ No screen-change claim is made (owner navigation state unknown).
 
 **Worker E — Slice C checklist verification vs current tree: NO-GO**
 (prep ~95% accurate; no asset deletion attempted):
-- All 14 sidebar PNGs, manifest entries (`assets/manifest.json:180-332`),
+- All 14 sidebar PNGs, manifest entries (`assets/manifest.json`, the sidebar entries),
   generators, enum, tests and script refs still exist as the prep lists;
   every named make target/script in the verification sequence exists.
 - Two prep defects: `src/draw_core.c` lines drifted +2 (load now `:561`,

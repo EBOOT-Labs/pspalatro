@@ -97,8 +97,8 @@ assets/manifest.json role field:
 | runtime_png | loaded from disk via graphics_load_image | YES — SELECT+START reloads it |
 | carray | baked into ELF .rodata at build time | NO — needs rebuild + redeploy + restart |
 
-Reload surface covers all 4 manifest runtime_png entries:
-BlindChips, ShopSignAnimation, editions, shop_info_118x100.
+Reload surface covers all 3 manifest runtime_png entries:
+BlindChips, ShopSignAnimation, editions.
 
 It also reloads svg-out textures (blind panels, social_x, language_globe,
 b_button, rarity_*, crt_overlay) which are generated artifacts not in the

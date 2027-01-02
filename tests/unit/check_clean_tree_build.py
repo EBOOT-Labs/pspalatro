@@ -87,9 +87,10 @@ def suite_sources(text: str) -> dict[str, list[str]]:
 def needs_header(target: str, srcs: list[str]) -> bool:
     """True when this link set compiles a TU that pulls in the geometry header.
 
-    Two shapes, and both exist in the tree: the suite links `src/ui/sidebar.c`,
-    which #includes "generated/tex_geometry.h", or its own test source #includes
-    "../../build/generated/tex_geometry.h" directly (test_sidebar_bake.c).
+    Two shapes: the suite links `src/ui/sidebar.c`, which #includes
+    "generated/tex_geometry.h", or its own test source #includes the header
+    directly (test_sidebar.c does). #64 Slice C retired the bake suite that
+    was the other direct includer, with the carray it included.
     """
     for src in srcs:
         if "$(" in src:                      # a variable we cannot resolve here
@@ -163,9 +164,6 @@ def main() -> int:
     check(len(candidates) > 0,
           "the derivation finds the suites that need the generated geometry header "
           "(an empty set would make every probe below vacuous)")
-    check("test_sidebar_bake" in candidates,
-          "it finds the suite that #includes the header directly, not only the "
-          "ones that link sidebar.c")
     check(len(candidates) > 1,
           "the edge is not carried by a single suite: every link set that needs the "
           "header declares it, or building that one suite alone still fails")

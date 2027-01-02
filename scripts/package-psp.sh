@@ -17,11 +17,11 @@
 #   font_3x6.*                 the loaded 3x6 font is font_atarismall.*
 #   eboot_icon.png, eboot_bg.png   already embedded inside EBOOT.PBP at build
 #   shop_panel.png, sidebar_blind_select.png, sidebar_ingame.png,
-#   sidebar_shop.png           retired bakes — only sidebar_bg.png loads
+#   sidebar_shop.png           retired bakes — no sidebar PNG loads (#64)
 #   settings.ini               the game reads/writes its own in the save dir
 #   chips.png                  loaded from inside Balatro.exe in a normal
 #                              build; only CARD_VISUAL_TEST reads the loose file
-#   every manifest role=carray PNG (atlases, sidebar tiles, shop panels):
+#   every manifest role=carray PNG (atlases, shop panels):
 #                              baked into EBOOT.PBP .rodata and loaded from
 #                              there first (graphics_load_texture_by_key);
 #                              the loose copy is only a fallback/hot-reload

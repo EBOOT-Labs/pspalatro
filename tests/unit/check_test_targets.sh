@@ -20,7 +20,7 @@
 # NOT named by TEST_TARGETS is a suite that is never built and never run, while
 # this checker and `make test` both stay green. Measured 2026-09-17:
 # `SBD_SRCS`/`SBD_TARGET = test_sidebar` (#1285's twelve cases) sat in exactly
-# that state while a similarly-named `test_sidebar_bake` *was* wired, which is
+# that state while a similarly-named bake suite *was* wired, which is
 # what hid it. The signature when someone runs it directly is make falling
 # through to its built-in `%: %.c` rule and failing to link with undefined
 # symbols naming the OTHER sources in that `*_SRCS` (`_g_game_state`,

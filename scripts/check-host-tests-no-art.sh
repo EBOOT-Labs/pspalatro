@@ -121,7 +121,7 @@ grep -q 'PARTIAL BAKE (#2623' "$HGEN/tex_manifest.c" \
 
 missing=0
 for t in test_draw_gameplay test_motion_budget test_card_batch test_booster_open \
-         test_sidebar test_sidebar_bake; do
+         test_sidebar; do
     if [ ! -x "$TREE/tests/unit/$t" ]; then
         echo "  affected suite not built: $t" >&2
         missing=$((missing + 1))

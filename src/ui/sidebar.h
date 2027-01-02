@@ -4,26 +4,14 @@
 
 #include "ui.h"
 
-// ─── Sidebar Texture Indices (for SHOP variant baked PNGs) ───
+// ─── Sidebar Texture Indices ────────────────────────────────────────────────
+// #64 Slice C: the baked sidebar PNGs are retired — the component path paints
+// every element procedurally (sidebar_paint_art / draw_sidebar_widget_overlays)
+// and the only loaded sidebar texture left is the animated shop sign, slot 0.
 // Prefixed with SIDEBAR_ to avoid collision with global TEX_* enum (graphics_api.h).
 enum {
     SIDEBAR_TEX_SHOP_SIGN = 0,
-    SIDEBAR_TEX_BG,
-    SIDEBAR_TEX_SHOP_INFO,
-    SIDEBAR_TEX_SCORE_PANEL,
-    SIDEBAR_TEX_SCORE_VAL,
-    SIDEBAR_TEX_CHIPS_MULT,
-    SIDEBAR_TEX_BLOCK_CHIPS,
-    SIDEBAR_TEX_BLOCK_MULT,
-    SIDEBAR_TEX_SEPARATOR,
-    SIDEBAR_TEX_BTN_RUN,
-    SIDEBAR_TEX_BTN_OPT,
-    SIDEBAR_TEX_TILE_HANDS,
-    SIDEBAR_TEX_TILE_DISCARDS,
-    SIDEBAR_TEX_TILE_ANTE,
-    SIDEBAR_TEX_TILE_ROUND,
-    SIDEBAR_TEX_TILE_WALLET,
-    SIDEBAR_TEX_COUNT // number of sidebar textures (16)
+    SIDEBAR_TEX_COUNT // number of sidebar textures (1: the shop sign)
 };
 
 // ─── Sign Abstraction ────────────────────────────────────────
@@ -189,13 +177,6 @@ int sidebar_rect_inside(SidebarRect a, SidebarRect b);
 #define SIDEBAR_OV_ANTE_TILE 23     // element 16
 #define SIDEBAR_OV_ROUND_TILE 24    // element 17
 #define SIDEBAR_OV_SHOP_SIGN 10     // the sign animation host inside it
-
-// ─── Background Overlay Element ──────────────────────────────
-typedef struct {
-    int node_id;
-    int tex_idx;
-    float tex_w, tex_h;
-} SidebarBgElement;
 
 // ─── Functions ───────────────────────────────────────────────
 

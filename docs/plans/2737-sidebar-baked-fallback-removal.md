@@ -59,7 +59,7 @@ direction is on throwaway branch `prototype/sidebar-look`, not in main.
 
 Once nothing loads them: remove `sidebar_bg.png` generation (`tools/generate_ui_assets.py`),
 the `TEX_GEN_SIDEBAR` load (`src/draw_core.c:559`), the six element PNGs, and
-`tests/unit/test_sidebar_bake.c`. Host suites link `draw_core.c` only partially, so this
+`tests/unit/test_sidebar_bake.c` (deleted in #64 Slice C). Host suites link `draw_core.c` only partially, so this
 slice needs a PSP build (`make edit-gate` in a PSPSDK environment) to prove the link.
 
 ## Exact decision / hardware needed per slice

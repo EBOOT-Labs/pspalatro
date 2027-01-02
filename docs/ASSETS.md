@@ -298,14 +298,14 @@ authority, and this gate does not restate its answer.
    (#1428) — the comparator is `tools/check_ui_asset_drift.py`
 
 Its exception list is checked in both directions, so an entry that no longer corresponds to anything
-real is itself a failure and the list cannot rot. One entry stands today: `sidebar_bg` — the SVG's
-`svg-out` PNG collides on deploy name with the `assets/generated/ui/sidebar/sidebar_bg.png` carray
-source and loses on glob order, while the runtime loads the texture as a carray (`TEX_GEN_SIDEBAR`),
-never from the deployed file.
+real is itself a failure and the list cannot rot. No entry stands today: the sidebar carray the
+one former exception collided with was retired with its baked assets in #64 Slice C, and the SVG's
+`svg-out` PNG is now simply a committed design artefact with an output.
 
 **This page is that checker's document of record** (`DOC` in `scripts/check-asset-pipeline.py`):
-it fails when this page disappears, when it stops naming the exception above, or when it stops
-naming `tools/check_ui_asset_drift.py`. A sentence here is load-bearing — edit it deliberately.
+it fails when this page disappears, when it stops naming an exception stem that stands in that
+list (currently none), or when it stops naming `tools/check_ui_asset_drift.py`. A sentence here
+is load-bearing — edit it deliberately.
 
 Drift detection is only meaningful against a generated dir the current run did *not*
 just produce, which is why it is gated *before* the clean build rather than as a
@@ -316,8 +316,8 @@ the generator against itself).
 
 ```json
 {"textures":[
-  {"name":"block_chips_52x31","src":"assets/block_chips_52x31.png",
-   "role":"carray","format":"4444","max_dim":512,"atlas":null,"load_key":"TEX_GEN_BLOCK_CHIPS"}
+  {"name":"shop_inner_234x150","src":"assets/originals/shop_inner_234x150.png",
+   "role":"carray","format":"4444","max_dim":512,"atlas":null,"load_key":null}
 ]}
 ```
 

@@ -25,11 +25,11 @@ that is the one scope decision Slice C needs, alongside Slice B's look verdict.
 ## File list (verified on current main)
 
 **Assets & manifest**
-- `assets/generated/ui/sidebar/`: `sidebar_bg.png` + 13 elements (`sidebar_score_panel_127x20`,
+- `assets/generated/ui/sidebar/` (deleted in #64 Slice C): `sidebar_bg.png` + 13 elements (`sidebar_score_panel_127x20`,
   `score_value_box_62x17`, `sidebar_chips_mult_127x35`, `block_chips_52x31`, `block_mult_52x31`,
   `separator_x_16x16`, `btn_run_info_36x43`, `btn_options_36x43`, `tile_hands_42x28`,
   `tile_discards_42x28`, `tile_ante_42x28`, `tile_round_42x28`, `tile_wallet_85x28`)
-- `assets/manifest.json:180-332`: 14 matching carray entries
+- `assets/manifest.json` (the 14 sidebar entries, now removed): 14 matching carray entries
 - `tools/generate_ui_assets.py`: `gen_sidebar_bg` (:233) + 8 element generators
   (:269-388), wired in `GROUPS['sidebar']` (:458) and `GROUPS['all']` (:465) —
   removing the group changes `--list-outputs` consumed by `Makefile:65`
@@ -45,7 +45,7 @@ that is the one scope decision Slice C needs, alongside Slice B's look verdict.
   `test_blinds_builder.c:407`, `test_ingame_screen.c:765`, `test_cashout_components.c:209`
 
 **Tests & scripts**
-- `tests/unit/test_sidebar_bake.c` (whole file) + unwiring: `tests/unit/Makefile`
+- `tests/unit/test_sidebar_bake.c` (whole file, deleted in #64 Slice C) + unwiring: `tests/unit/Makefile`
   `SB_SRCS/SB_TARGET` (:315), build rule + `tex_sidebar_bg.c` prereq (:1172),
   `--only sidebar_bg` header rules (:1184-1192, incl. `tex_geometry.h` generation other
   suites ride on — rework, don't just delete)

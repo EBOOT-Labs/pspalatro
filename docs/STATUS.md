@@ -12,14 +12,14 @@ part a player notices has moved slowly. It points at the documents that own the 
 restating them.
 
 <!-- BEGIN generated: make status -->
-**Verified:** 2026-12-31, `origin/main` at `e431705` (build `v258`). Generated — `make status` rewrites this block; the commands are in the appendix.
+**Verified:** 2027-01-02, `origin/main` at `f10aaa5` (build `v266`). Generated — `make status` rewrites this block; the commands are in the appendix.
 
 | | |
 |---|---|
-| Build | `v258` — `git rev-list --count`, not a semver release |
-| History | 258 commits, 77 merges, since 2026-12-12 |
-| Queue | 8 open issues, 2 closed, 73 merged PRs |
-| Code | 68k lines of C in `src/`, 63k in `tests/`, 31k shell, 121k docs |
+| Build | `v266` — `git rev-list --count`, not a semver release |
+| History | 266 commits, 77 merges, since 2026-12-12 |
+| Queue | 17 open issues, 2 closed, 81 merged PRs |
+| Code | 68k lines of C in `src/`, 64k in `tests/`, 31k shell, 122k docs |
 <!-- END generated: make status -->
 
 ---
@@ -58,9 +58,9 @@ than typed:
 
 <!-- BEGIN generated: make status issues -->
 
-- **untagged** — #62, #63, #64, #65, #66, #67, #83, #84
+- **untagged** — #62, #63, #64, #65, #66, #67, #83, #84, #87, #88, #89, #90, #91, #92, #93, #94, #95
 
-8 open issues, grouped by the tag on each title; `gh issue list --state open` has the titles.
+17 open issues, grouped by the tag on each title; `gh issue list --state open` has the titles.
 <!-- END generated: make status issues -->
 
 The framing of each area is a judgement and is argued below:

@@ -39,11 +39,11 @@ footprint ends at x=104 and the play area starts there)
 >   and elements procedurally from `src/colors.h` (rects resolved by
 >   `sidebar_resolve_element()`), and text/pill accents are the named `COLOR_SIDEBAR_*`
 >   constants. No baked PNG drives a live sidebar colour.
-> - **Dead / historical** — `tools/generate_ui_assets.py` → `assets/generated/ui/sidebar/`
->   and its `SIDEBAR_*` constants (§6.3 teal), plus the `assets/generated/svg/sidebar_*.svg`
->   art. The `SIDEBAR_BAKED=1` fallback was deleted in #2737 Slice A; the remaining baked
->   assets are pending retirement in **#64 Slice C**. Editing the generator palette does
->   not recolour the shipped sidebar.
+> - **Retired / historical** — the baked generator output is deleted (#64 Slice C):
+>   `tools/generate_ui_assets.py` no longer has a sidebar group or its `SIDEBAR_*`
+>   constants (§6.3 teal), and `assets/generated/ui/sidebar/` is deleted. The
+>   `assets/generated/svg/sidebar_*.svg` art remains as a design artefact only.
+>   The `SIDEBAR_BAKED=1` fallback was deleted in #2737 Slice A.
 >
 > **The hexes in sections 1–3 are historical/reference colours and no longer describe
 > what ships. §4 (the `src/colors.h` owner) is authoritative.** Grepping a §§1–3
@@ -98,7 +98,7 @@ footprint ends at x=104 and the play area starts there)
 > §6.1/§8, painted by `sidebar_paint_art()` from `src/colors.h` (§4 is the live
 > palette table); no panel, pill or button in the shipped draw is a PNG from
 > `tools/generate_ui_assets.py`. The single-tile texture description below belongs to
-> that dead baked era (pending retirement, #64 Slice C).
+> that retired baked era (#64 Slice C deleted it).
 
 ---
 
@@ -275,16 +275,14 @@ live sidebar colour. Every hex in the table below is read from `src/colors.h`.
 | Shop sign gold | `#F3C828` | `COLOR_SIDEBAR_SIGN_GOLD` — marquee subtitle (§3) |
 | Stake glyph | `#FFFFFF` | chips atlas cell, no tint (`CHG-1642`) — sprite, not a palette surface |
 
-> **Dead generator palette — not live (#84, #64 Slice C).** `tools/generate_ui_assets.py`
-> still carries the §6.3 teal art constants `SIDEBAR_FILL` `#2C3536`, `SIDEBAR_BAND`
-> `#1A2123`, `SIDEBAR_FIELD` `#2B3635`, `SIDEBAR_PILL` `#2E3338`, `SIDEBAR_FRAME`
-> `#3A4E51` (and the `CHIPS_PILL`/`MULT_PILL` accents). They bake the dead
-> `assets/generated/ui/sidebar/` PNGs, whose single-tile-UV overlay draw belonged to
-> the deleted baked era; the assets are pending retirement in #64 Slice C. Do not edit
-> the generator to recolour the sidebar — edit `src/colors.h`. (History: #2736 moved
-> the baked elements off the shop greys onto §6.3 values so the value fields kept
-> contrast against the band in `4444`; that bake-era rationale no longer describes a
-> live draw.) `test_sidebar.c` asserts the accents on the built nodes, not on the
+> **Generator palette — retired (#84 owner ruling, #64 Slice C executed).** The
+> §6.3 teal constants (`SIDEBAR_FILL` `#2C3536`, `SIDEBAR_BAND` `#1A2123`,
+> `SIDEBAR_FIELD` `#2B3635`, `SIDEBAR_PILL` `#2E3338`, `SIDEBAR_FRAME` `#3A4E51`)
+> and the baked PNGs they produced are deleted; the generator's sidebar group is
+> gone. Recolour the sidebar in `src/colors.h` only. (History: #2736 moved the
+> baked elements off the shop greys onto §6.3 values so the value fields kept
+> contrast against the band in `4444`; that bake-era rationale no longer describes
+> a live draw.) `test_sidebar.c` asserts the accents on the built nodes, not on the
 > constants.
 
 ---
@@ -457,14 +455,17 @@ was closed because it did not reproduce the approved drawings.
   element are drawn at runtime — a rounded fill with a 1 px frame, each element a 9-slice surface
   in its node colour (the D1/G1 `COLOR_SIDEBAR_*` constants in `src/colors.h`, §4 — the only
   live sidebar palette owner). The baked `SIDEBAR_BAKED=1` fallback was deleted in Slice A
-  (owner ruling 2026-12-29, before the hardware look); the baked texture/assets are dead and
-  pending retirement in #64 Slice C.
+  (owner ruling 2026-12-29, before the hardware look); the baked texture/assets were
+  retired in #64 Slice C.
 - **Layout is container-sized (#2737, #3019):** every row in `s_sidebar_elements[]` stores an
   inset inside its §6.1 band, and the accessors resolve it against `sidebar_band_rect()` to the
   absolute rect in `Appendix A`. No row stores an absolute screen coordinate, so a band and its
-  occupants move together, via `sidebar_resolve_element()`.
+  occupants move together, via `sidebar_resolve_element()`. The boss-debuff shift
+  in `ui_update_sidebar_data()` is likewise stated as band-3 insets
+  (`SIDEBAR_BOSS_*_INSET_Y`, #64), and the blind-select prompt rows are
+  band-relative phase offsets, not absolute rects.
 - The baked texture was shared across ALL phases (blind select, in-game, shop, cashout)
-  while the fallback existed — dead history, pending #64 Slice C retirement.
+  while the fallback existed — dead history, retired in #64 Slice C.
 - Zone 1 was empty in the baked texture (dead) — phase-specific text renders at runtime
   in the component path.
 - Shop phase: draw_sidebar_sign() draws SHOP marquee ON TOP of the panel
@@ -472,14 +473,13 @@ was closed because it did not reproduce the approved drawings.
 - Blind select phase: "Choose your" / "next Blind" tree nodes render header
 - All game metrics update via `g_game_state` struct in `ui_update_sidebar_data()`
 - Text uses BMFont with double-draw shadow (#111111 at [+1,+1]) for readability
-- There is no `TEX_GEN_SIDEBAR` fallback: `sidebar_paint_art()` always paints the panel
-  procedurally and calls `draw_sidebar_widget_overlays(panel, NULL, 0, true)` for the
-  elements. The `TEX_GEN_SIDEBAR` handle may still load the dead baked art (`draw_core.c`)
-  pending #64 Slice C; it does not drive the shipped sidebar.
-- Recolour the live sidebar in `src/colors.h` (`COLOR_SIDEBAR_*`), never in
-  `tools/generate_ui_assets.py`: its `SIDEBAR_*` generator constants are dead §6.3 teal
-  (§4), and `make regen-ui-assets` rewrites only the dead baked PNGs. Editing an SVG
-  under `assets/generated/svg/` likewise does **not** reach the sidebar — Appendix B.
+- There is no baked-sidebar fallback or handle: `sidebar_paint_art()` always paints
+  the panel procedurally and calls `draw_sidebar_widget_overlays(panel)` for the
+  elements (#64 Slice C removed the enum, the load/reload, and the assets).
+- Recolour the live sidebar in `src/colors.h` (`COLOR_SIDEBAR_*`) only: the
+  generator's `SIDEBAR_*` constants and sidebar group are deleted (§4). Editing an
+  SVG under `assets/generated/svg/` likewise does **not** reach the sidebar —
+  Appendix B.
 
 ## Appendix A — Runtime overlay coordinates (component path)
 
@@ -492,8 +492,8 @@ element rect below is resolved at runtime from its band-relative inset by
 `sidebar_resolve_element()` against `sidebar_band_rect()` (#3019) — no row stores an
 absolute screen coordinate. The table is kept as the resolved legacy-overlay
 geometry (zone boundaries); where it and the code disagree, the code is the port
-(see the note below). The baked 126×272 art (`TEX_GEN_SIDEBAR` / `sidebar_bg.png`,
-Appendix B) is dead and pending retirement in #64 Slice C.
+(see the note below). The baked 126×272 art (Appendix B) was retired and deleted
+in #64 Slice C.
 
 ```
 Zone 1 header:  x=4, y=8, w=118, h=50    → runtime "Choose your / next Blind" labels
@@ -517,26 +517,26 @@ Zone 5 Round: x=88, y=228, w=32, h=20  → "0" value; tile w=34 (x=86-120)
 > where the two disagree the code is the port — e.g. the chips/mult values are at x=23 and x=83,
 > y=137 (centred in the pills at y=128-158), not at y=102.
 
-## Appendix B — Baked vs runtime split (component path shipped; baked dead)
+## Appendix B — Baked vs runtime split (component path shipped; baked retired)
 
-> Which layer draws what in the build that exists today. **Design is §6.** The baked
-> layer below is dead history pending retirement in #64 Slice C (#84); it draws
-> nothing live.
+> Which layer draws what in the build that exists today. **Design is §6.** The
+> baked layer was retired and deleted in #64 Slice C (#84); nothing below it in
+> the retired rows exists in the tree any more.
 
 | Layer | Content | Source |
 |-------|---------|--------|
-| **Runtime — component path (live)** — `sidebar_paint_art()` | The sidebar panel fill, 1 px frame, §6.1 bands and every element surface, tinted from `src/colors.h` (§4) | `src/ui/sidebar.c` (`sidebar_paint_art()` → `draw_sidebar_widget_overlays(panel, NULL, 0, true)`, the procedural 9-slice fallback with no texture table); §6.3 teal generator constants are not read |
-| **Dead baked** — full-sidebar quad (`TEX_GEN_SIDEBAR`, 126×272) | Formerly the sidebar background (fill, right edge, left gradient — no widgets, no text); now unused by the shipped draw, pending #64 Slice C retirement | `assets/generated/ui/sidebar/sidebar_bg.png`, written by `tools/generate_ui_assets.py` (`gen_sidebar_bg`, dead `SIDEBAR_*` constants); manifest role `carray`, `load_key` `sidebar_bg`; handle loaded in `src/draw_core.c` |
-| **Dead baked** — widget overlay quads | Formerly score badge, chips/mult pills, `X` separator, stat/wallet tiles, Run Info/Options buttons as PNGs; now painted procedurally by the component path above | the sibling PNGs in `assets/generated/ui/sidebar/` (dead generator output, #64 Slice C) |
+| **Runtime — component path (live)** — `sidebar_paint_art()` | The sidebar panel fill, 1 px frame, §6.1 bands and every element surface, tinted from `src/colors.h` (§4) | `src/ui/sidebar.c` (`sidebar_paint_art()` → `draw_sidebar_widget_overlays(panel)`, procedural rounded fills with no texture table) |
+| **Retired baked** — full-sidebar quad (126×272) | Formerly the sidebar background (fill, right edge, left gradient — no widgets, no text) | Deleted in #64 Slice C: PNG, manifest entry, generator function, enum and load/reload all removed |
+| **Retired baked** — widget overlay quads | Formerly score badge, chips/mult pills, `X` separator, stat/wallet tiles, Run Info/Options buttons as PNGs; now painted procedurally by the component path above | Deleted in #64 Slice C with the sidebar generator group |
 | **Runtime** (tree nodes via `ui_update_sidebar_data()`) | All text: header, score values, hand/discard counts, money, ante, round | `src/ui/sidebar.c` |
 | **Runtime** (sign overlay via `draw_sidebar_sign()`) | SHOP marquee sign texture | `sidebar.c` |
 | **Runtime** (stake glyph) | The run's stake sprite in the score capsule (zone 2), from the chips atlas | `src/ui/sidebar.c`, `TEX_CHIPS` (`CHG-1642`) |
 
 `assets/generated/svg/sidebar_ingame.svg` (with `sidebar_bg.svg`, `sidebar_shop.svg`,
 `sidebar_blind_select.svg`) is a design artefact: it is converted to `assets/generated/svg-out/*.png`
-by the build, but no runtime path loads those PNGs — and neither does the generator's baked
-output reach the live sidebar any more. The shipped sidebar is the `sidebar_paint_art()`
-component path above.
+by the build, but no runtime path loads those PNGs — and the generator's baked
+sidebar output no longer exists (#64 Slice C). The shipped sidebar is the
+`sidebar_paint_art()` component path above.
 
 ## See Also
 - [[docs/design/specs/_template|Spec Template]]

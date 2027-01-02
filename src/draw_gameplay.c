@@ -564,18 +564,14 @@ void game_draw_deck() {
 
 // DELETED: game_draw_left_info() — legacy sidebar renderer (138 lines, #if 0)
 
-// ── Sidebar texture list (used by SHOP variant) ────────────────────
-// Manifest load_keys (assets/manifest.json `name`). graphics_load_texture_by_key()
-// resolves each: carray → filesystem → archive. Order matches SIDEBAR_TEX_* enum.
+// ── Sidebar texture list ─────────────────────────────────────────────────
+// #64 Slice C: only the animated shop sign remains. Every other sidebar
+// texture (the baked panel and its element PNGs, plus shop_info) was retired
+// with the component path — sidebar_paint_art() paints those surfaces
+// procedurally from src/colors.h and loads nothing. Order/index matches
+// SIDEBAR_TEX_* (src/ui/sidebar.h); slot 0 is the sign and stays.
 static const char *g_shop_tex_names[] = {
-    "ShopSignAnimation",     "sidebar_bg",
-    "shop_info_118x100",     "sidebar_score_panel_127x20",
-    "score_value_box_62x17", "sidebar_chips_mult_127x35",
-    "block_chips_52x31",     "block_mult_52x31",
-    "separator_x_16x16",     "btn_run_info_36x43",
-    "btn_options_36x43",     "tile_hands_42x28",
-    "tile_discards_42x28",   "tile_ante_42x28",
-    "tile_round_42x28",      "tile_wallet_85x28",
+    "ShopSignAnimation",
 };
 static int g_shop_tex[SIDEBAR_TEX_COUNT] = {[0 ... SIDEBAR_TEX_COUNT - 1] = -1};
 
@@ -897,9 +893,9 @@ void draw_screen_chrome(struct UINode *root) {
 
 // ── SHOP_ID_*, ShopBgElement, g_shop_bg[], draw_shop_bg() moved to screen/shop.c ──
 
-// DELETED: g_sidebar_bg[], draw_sidebar_bg(), sidebar_format_text(),
-// elem_draw(), sidebar_draw macro, draw_shop_sign() — moved to sidebar.c
-// as the panel's paint hook (sidebar_paint_art, #2467) and draw_sidebar_sign()
+// DELETED here: the old sidebar background/overlay draws and format helpers
+// — moved to sidebar.c as the panel's paint hook (sidebar_paint_art, #2467)
+// and draw_sidebar_sign()
 
 // ── Booster item draw dispatch table ──
 // Wrapper for booster dispatch table — draw_card handles face + overlays
