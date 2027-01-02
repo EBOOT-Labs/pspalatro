@@ -20,6 +20,7 @@ int sceKernelExitGame(void);
 SceSize sceKernelTotalFreeMemSize(void);
 SceSize sceKernelMaxFreeMemSize(void);
 int sceKernelDelayThread(SceSize usec);
-int sceKernelCreateThread(const char *name, SceKernelThreadEntry entry, int priority, int stack_size, unsigned int attr, void *opt);
+int sceKernelCreateThread(const char *name, SceKernelThreadEntry entry, int priority, int stack_size, unsigned int attr,
+                          void *opt);
 int sceKernelStartThread(int thid, SceSize argsize, void *argp);
 int sceKernelSleepThreadCB(void);

@@ -62,33 +62,70 @@ int sceKernelRegisterExitCallback(SceUID cbid) {
 }
 
 /* Remaining sce* symbols the linked HAL files reference; inert here. */
-int scePowerLock(int lock_type) { (void)lock_type; return 0; }
-int scePowerUnlock(int lock_type) { (void)lock_type; return 0; }
-int scePowerSetClockFrequency(int cpu_mhz, int bus_mhz, int mem_mhz) {
-    (void)cpu_mhz; (void)bus_mhz; (void)mem_mhz;
+int scePowerLock(int lock_type) {
+    (void)lock_type;
     return 0;
 }
-int scePowerGetCpuClockFrequencyInt(void) { return 222; }
-int scePowerGetBusClockFrequencyInt(void) { return 111; }
-void sceKernelDcacheWritebackInvalidateAll(void) {}
-void sceKernelDcacheWritebackAll(void) {}
-void sceKernelDcacheWritebackRange(const void *ptr, SceSize size) { (void)ptr; (void)size; }
-int sceKernelExitGame(void) { return 0; }
-SceSize sceKernelTotalFreeMemSize(void) { return 0; }
-SceSize sceKernelMaxFreeMemSize(void) { return 0; }
-int sceKernelDelayThread(SceSize usec) { (void)usec; return 0; }
-int sceKernelCreateThread(const char *name, SceKernelThreadEntry entry, int priority, int stack_size, unsigned int attr, void *opt) {
-    (void)name; (void)entry; (void)priority; (void)stack_size; (void)attr; (void)opt;
+int scePowerUnlock(int lock_type) {
+    (void)lock_type;
+    return 0;
+}
+int scePowerSetClockFrequency(int cpu_mhz, int bus_mhz, int mem_mhz) {
+    (void)cpu_mhz;
+    (void)bus_mhz;
+    (void)mem_mhz;
+    return 0;
+}
+int scePowerGetCpuClockFrequencyInt(void) {
+    return 222;
+}
+int scePowerGetBusClockFrequencyInt(void) {
+    return 111;
+}
+void sceKernelDcacheWritebackInvalidateAll(void) {
+}
+void sceKernelDcacheWritebackAll(void) {
+}
+void sceKernelDcacheWritebackRange(const void *ptr, SceSize size) {
+    (void)ptr;
+    (void)size;
+}
+int sceKernelExitGame(void) {
+    return 0;
+}
+SceSize sceKernelTotalFreeMemSize(void) {
+    return 0;
+}
+SceSize sceKernelMaxFreeMemSize(void) {
+    return 0;
+}
+int sceKernelDelayThread(SceSize usec) {
+    (void)usec;
+    return 0;
+}
+int sceKernelCreateThread(const char *name, SceKernelThreadEntry entry, int priority, int stack_size, unsigned int attr,
+                          void *opt) {
+    (void)name;
+    (void)entry;
+    (void)priority;
+    (void)stack_size;
+    (void)attr;
+    (void)opt;
     return -1;
 }
 int sceKernelStartThread(int thid, SceSize argsize, void *argp) {
-    (void)thid; (void)argsize; (void)argp;
+    (void)thid;
+    (void)argsize;
+    (void)argp;
     return 0;
 }
-int sceKernelSleepThreadCB(void) { return 0; }
+int sceKernelSleepThreadCB(void) {
+    return 0;
+}
 
 /* hal_kernel.c's exit route flushes the log first; inert on the host. */
-void debug_log_shutdown(void) {}
+void debug_log_shutdown(void) {
+}
 
 /* ── user callbacks ──────────────────────────────────────────────────────── */
 
@@ -102,13 +139,21 @@ static void power_cb_a(int arg1, int arg2) {
 }
 
 static int g_power_b_calls = 0;
-static void power_cb_b(int arg1, int arg2) { (void)arg1; (void)arg2; g_power_b_calls++; }
+static void power_cb_b(int arg1, int arg2) {
+    (void)arg1;
+    (void)arg2;
+    g_power_b_calls++;
+}
 
 static int g_exit_a_calls = 0;
-static void exit_cb_a(void) { g_exit_a_calls++; }
+static void exit_cb_a(void) {
+    g_exit_a_calls++;
+}
 
 static int g_exit_b_calls = 0;
-static void exit_cb_b(void) { g_exit_b_calls++; }
+static void exit_cb_b(void) {
+    g_exit_b_calls++;
+}
 
 /* ── checks ──────────────────────────────────────────────────────────────── */
 
