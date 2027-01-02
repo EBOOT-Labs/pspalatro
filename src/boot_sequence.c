@@ -10,7 +10,14 @@
 // game_boot_finish() fades it out for the game hand-off.
 // See docs/design/wireframes/boot-sequence.html for the timing reference.
 //
-// Included from src/main.c after graphics.c (unity build).
+// Included from src/main.c after graphics.c (unity build), and also compiled
+// as its own translation unit by the per-file dev build (DEV_PERFILE_TU), so
+// it carries the includes it needs itself; every header below is guarded
+// (#pragma once / include guard), making the unity re-inclusion a no-op.
+#include "global.h"         // types, SCREEN_*, graphics/boot declarations, g_textures
+#include "texture_stats.h"  // texture_stats_slot_add
+#include "hal/hal_rtc.h"    // hal_rtc_get_tick*
+#include "hal/hal_kernel.h" // hal_kernel_dcache_* / hal_kernel_delay_thread
 
 // The EBOOT logo keeps its normal wall-clock timing; Jimbo's typewriter draw is
 // stretched to fill whatever load time remains (finishing as loading completes,
