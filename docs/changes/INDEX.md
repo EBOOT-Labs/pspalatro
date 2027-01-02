@@ -544,3 +544,4 @@ tags: [index]
 | 84 | CHG-84-sidebar-palette-single-owner.md | Sidebar palette single owner: align design docs to src/colors.h D1/G1 | build agent | 2027-01-02 |
 | 88 | CHG-88-suspend-lock-race.md | fix suspend lock race between suspendCallback and save_guard_begin | build agent | 2027-01-02 |
 | 90 | CHG-90-deck-info-index-guards.md | Complete #90 bounds audit of draw_deck_info.c | build agent | 2027-01-02 |
+| 92 | CHG-92-graphics-bind-cache-harness.md | regression harness for graphics bind-cache invalidation through real graphics.c | build agent | 2027-01-02 |
