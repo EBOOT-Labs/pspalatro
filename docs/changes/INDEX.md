@@ -545,4 +545,5 @@ tags: [index]
 | 88 | CHG-88-suspend-lock-race.md | fix suspend lock race between suspendCallback and save_guard_begin | build agent | 2027-01-02 |
 | 90 | CHG-90-deck-info-index-guards.md | Complete #90 bounds audit of draw_deck_info.c | build agent | 2027-01-02 |
 | 94 | CHG-94-merge-gate-seven-ci-jobs.md | Merge-gate docs say seven CI jobs (host lanes plus PSP-compile and PPSSPP-probe) | build agent | 2027-01-02 |
+| 93 | CHG-93-landing-gate-ci-state-enabled.md | Landing gate Stage C asserts Actions enabled (--expect enabled) instead of the stale disabled state | build agent | 2027-01-02 |
 | 92 | CHG-92-graphics-bind-cache-harness.md | regression harness for graphics bind-cache invalidation through real graphics.c | build agent | 2027-01-02 |

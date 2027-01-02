@@ -47,8 +47,11 @@ USAGE
 
     --expect disabled|enabled|any
                 assert the repository's Actions STATE instead of inspecting runs.
-                With Actions off by decision (#2577) a PR's zero checks is the
-                expected state, and NO RUNS is not a symptom of anything.
+                'enabled' is the current expectation for this repository: PR CI
+                runs on every pull request, so an empty check list means the
+                workflow did not run — nothing judged. 'disabled' asserts the
+                opposite state, where a PR's zero checks is the expected state
+                and NO RUNS is not a symptom of anything.
 
     --pr N      resolve the branch and head sha from PR N
     --branch B  the branch to inspect (default: the current branch)
@@ -141,7 +144,7 @@ def actions_permissions(repo):
     `repos/<o>/<r>/actions/permissions` is the state, not the symptom: a disabled
     repository creates no run objects, so every branch reports `NO RUNS` and the
     checks UI shows nothing. Asked here so a caller can say WHICH of those two
-    worlds it is looking at (#2577, #2589).
+    worlds it is looking at.
     """
     rc, out, err = run_gh(["api", f"repos/{repo}/actions/permissions"])
     if rc != 0:
@@ -261,7 +264,8 @@ def main(argv):
         choices=("any", "enabled", "disabled"),
         default="any",
         help="assert the repository's Actions state instead of inspecting runs; "
-             "'disabled' is the #2577 decision, and a PR's zero checks is then expected",
+             "'enabled' is the current expectation for this repository, and an "
+             "empty check list is then nothing judged, never pending or green",
     )
     args = ap.parse_args(argv[1:])
 
@@ -284,20 +288,26 @@ def main(argv):
         print(f"check-ci-runs: repo={repo} actions={found}")
         if found == args.expect:
             if found == "disabled":
-                print("  ✅ DISABLED — Actions is off by decision (#2577).")
+                print("  ✅ DISABLED — Actions is off.")
                 print("     A PR showing zero checks is the EXPECTED state: not pending,")
                 print("     not green, not red. The merge authority is the local gate.")
             else:
                 print("  ✅ ENABLED — Actions is on, so runs are expected on every PR.")
+                print("     An empty check list is nothing judged, never pending or green.")
             return EXIT_PASS
         if args.expect == "disabled":
             print(f"  ❌ EXPECTED disabled, found {found.upper()}.")
-            print("     The corpus says Actions is off (#2577: ci.yml, AGENTS.md,")
-            print("     WORKFLOWS). Either the decision changed and those documents are")
-            print("     now wrong, or something re-enabled it. Fix whichever is untrue.")
+            print("     The corpus says Actions is enabled (ci.yml, AGENTS.md,")
+            print("     WORKFLOWS): runs are expected on every PR. Either the decision")
+            print("     changed and those documents are now wrong, or Actions was")
+            print("     re-enabled unexpectedly. Fix whichever is untrue.")
         else:
             print(f"  ❌ EXPECTED enabled, found {found.upper()}.")
-            print("     No run will ever appear for any PR; `NO RUNS` is not a wait.")
+            print("     The corpus says Actions is enabled (ci.yml, AGENTS.md,")
+            print("     WORKFLOWS), and with Actions off no run will ever appear for")
+            print("     any PR; `NO RUNS` is not a wait. Either the decision changed")
+            print("     and those documents are now wrong, or something disabled")
+            print("     Actions. Fix whichever is untrue.")
         return EXIT_FAIL
 
     branch = args.branch

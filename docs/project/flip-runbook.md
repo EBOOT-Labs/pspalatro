@@ -417,7 +417,9 @@ ones, all older than the flip: `check-golden-json-style` fails the host suite un
 clang-format when a record is present (#2605, and the unit job does not install clang-format);
 `make landing-gate` cannot pass in a public clone — it needs a deployed runtime for pixels, and
 stage C asserts Actions is *disabled* (#2589); and `check-ci-runs --expect disabled` is now wrong
-by construction. They are one small PR each; none is a reason to unpublish.
+by construction. They are one small PR each; none is a reason to unpublish. The stage C /
+`--expect disabled` finding was fixed in #93: the landing gate now asserts
+`--expect enabled`.
 
 **Rollback:** close the PR. The empty commit stays in the public history, where it is harmless and
 visible; a force-push after publication would not remove it from anyone who already fetched.
