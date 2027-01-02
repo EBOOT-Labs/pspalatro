@@ -415,7 +415,7 @@ make bake
 
 ## CI triggers (policy)
 
-**Public CI runs on pull requests** on `PSPalatro/pspalatro`. Actions is enabled and
+**Public CI runs on pull requests** on `EBOOT-Labs/pspalatro`. Actions is enabled and
 `.github/workflows/ci.yml` runs five host-only jobs: Code Style (git clang-format),
 Docs Gate, Unit Tests (`make -C tests/unit run PUBLIC_CI=1`), Test shadow guards,
 and Cold clone. PSP toolchain builds and hardware/PPSSPP smoke stay local; CI does

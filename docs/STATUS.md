@@ -12,13 +12,13 @@ part a player notices has moved slowly. It points at the documents that own the 
 restating them.
 
 <!-- BEGIN generated: make status -->
-**Verified:** 2026-12-31, `public/main` at `9fe196cf` (build `v252`). Generated — `make status` rewrites this block; the commands are in the appendix.
+**Verified:** 2026-12-31, `origin/main` at `e431705` (build `v258`). Generated — `make status` rewrites this block; the commands are in the appendix.
 
 | | |
 |---|---|
-| Build | `v252` — `git rev-list --count`, not a semver release |
-| History | 252 commits, 76 merges, since 2026-12-12 |
-| Queue | 6 open issues, 1548 closed, 1435 merged PRs |
+| Build | `v258` — `git rev-list --count`, not a semver release |
+| History | 258 commits, 77 merges, since 2026-12-12 |
+| Queue | 8 open issues, 2 closed, 73 merged PRs |
 | Code | 68k lines of C in `src/`, 63k in `tests/`, 31k shell, 121k docs |
 <!-- END generated: make status -->
 
@@ -27,7 +27,7 @@ restating them.
 ## The short version
 
 The port is **content-complete and release-incomplete**. Both planned roadmaps are worked off
-(v1.5 34/34, v1.6 23/24 — the exception is #1063, hardware), the content audit reports no verified parity gaps **beyond the four fixed
+(v1.5 34/34, v1.6 23/24 — the exception is #62, hardware), the content audit reports no verified parity gaps **beyond the four fixed
 in #2138**, and what remains open is polish, hygiene and one hardware pass.
 
 The part a player notices — animation and UI feel — is the part with the weakest evidence. The
@@ -43,9 +43,9 @@ judgements.
 | | |
 |---|---|
 | Content parity | 150/150 jokers, 22/22 tarots, 12/12 planets, 18/18 spectrals, 32/32 vouchers, 5×3 boosters, 20 challenges, 24/24 tags, 28 boss blinds — *"No verified parity gaps remain as of 2026-08-14"* — superseded by #2138, which found and fixed four joker predicate defects the claim did not cover — plus a named register of deliberate deviations. Detail: `docs/feature-parity.md` |
-| Roadmaps | `docs/roadmaps/v1.5.md` — 34/34 stories closed. `docs/roadmaps/v1.6.md` — 23/24 closed; the exception is #1063 (hardware) |
+| Roadmaps | `docs/roadmaps/v1.5.md` — 34/34 stories closed. `docs/roadmaps/v1.6.md` — 23/24 closed; the exception is #62 (hardware) |
 | Verification | frame sequences per animated flow (`make golden-seq`) alongside the per-screen sweep (`make golden-sweep`), `make release-gate`, a scripted-input QA driver with stage markers (`docs/qa/README.md`), a Docker Linux mirror for the sanitizer run. The committed pixel golden baseline is frozen/known-red (#2585): run `make golden-status` before any sweep and use `LANDING_GATE_ARGS=--no-pixels` for handoff until a deliberate all-25 refresh |
-| Hardware | **never run on a real PSP.** Every verdict the project holds is PPSSPP plus host tests (#1063) |
+| Hardware | **never run on a real PSP.** Every verdict the project holds is PPSSPP plus host tests (#62) |
 
 Both roadmaps still read as live plans although their stories are closed — treat them as the
 *record of what was planned*, not as a to-do list. New work is filed as issues.
@@ -58,17 +58,17 @@ than typed:
 
 <!-- BEGIN generated: make status issues -->
 
-- **untagged** — #1063, #2684, #2737, #2922, #2923, #2924
+- **untagged** — #62, #63, #64, #65, #66, #67, #83, #84
 
-6 open issues, grouped by the tag on each title; `gh issue list --state open` has the titles.
+8 open issues, grouped by the tag on each title; `gh issue list --state open` has the titles.
 <!-- END generated: make status issues -->
 
 The framing of each area is a judgement and is argued below:
 
-- **Animation and feel** — the front that was tracked by #1482 (closed 2026-10-02); its shape is the section that follows. The remaining player-visible item is the sidebar rebuild, #2737.
-- **Hygiene and architecture** — the items that occupied this area have landed and closed: #1334, #1336, #1525, #1536. What remains open here is toolchain, not architecture: #2684 (the psp-gcc 15.2 SLP/fast-math miscompile behind #2667).
-- **Evidence and process** — #1534 and #1532 are both closed; the CI ruling below (from #1966, also closed) is now the standing record rather than an open question. The remaining process item is the public-repo wayfinder: #2606, with #2613 and #2618.
-- **Hardware** — #1063, which the animation front depends on (see the third structural reason); its bench findings have since been filed as #2922–#2924.
+- **Animation and feel** — the front that was tracked by #1482 (closed 2026-10-02); its shape is the section that follows. The remaining player-visible item is the sidebar rebuild, #64.
+- **Hygiene and architecture** — the items that occupied this area have landed and closed: #1334, #1336, #1525, #1536. What remains open here is toolchain, not architecture: #63 (the psp-gcc 15.2 SLP/fast-math miscompile behind ex-private #2667).
+- **Evidence and process** — #1534 and #1532 are both closed; the CI ruling below (from #1966, also closed) is now the standing record rather than an open question. The public-repo wayfinder (#2606, with #2613 and #2618) is settled and closed — decisions made 2026-12-29 in `docs/plans/2606-wayfinder-decision-briefs.md` — so no process item remains open here.
+- **Hardware** — #62, which the animation front depends on (see the third structural reason); its bench findings have since been filed as #65–#67.
 
 ## The animation front
 
@@ -114,7 +114,7 @@ Every primitive the reference uses has a port equivalent: `juice_math.c`, `move_
    `draw_work` counters give a *work* comparison where *time* is not measurable — on the played-hand
    flow `blend_px` moves with motion (160,921 vs 127,365 idle max) while the submitted-quad count
    stays flat.
-3. **Smoothness and cost exist only on hardware.** #1063 is load-bearing for this front rather than
+3. **Smoothness and cost exist only on hardware.** #62 is load-bearing for this front rather than
    a completeness checkbox — it is the only instrument that can answer "does this animate acceptably
    on a PSP".
 
@@ -159,7 +159,7 @@ Steps 2 and 4 still stand.
    look at.
 3. ~~**#1522 to a decision**~~ — **closed.** Was: an options page with the reference's intent and
    the 480×272 overlap constraints, then implement what is chosen.
-4. **#1063** — the measuring instrument for 2. Until it exists, no motion change can be shown to
+4. **#62** — the measuring instrument for 2. Until it exists, no motion change can be shown to
    be affordable on hardware.
 
 ## Standing operational facts

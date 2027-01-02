@@ -1,27 +1,30 @@
 ---
 type: doc
-status: proposed
+status: done
 area: project
 tags: [tracker, github, migration]
 ---
 
-# Tracker re-filing drafts — 6 open items from the archived private repo
+# Tracker re-filing drafts — 6 items filed as public issues #62–#67
 
-**Proposed** — ready-to-file public issue bodies, drafted 2026-12-29, **not filed**
-(owner approval required). Public repo labels verified: only `accessibility, bug,
+**Historical** — public issue bodies drafted 2026-12-29 and filed in
+`EBOOT-Labs/pspalatro` as #62, #63, #64, and #65–#67 (each draft below carries its
+**Filed as:** line). At drafting time public repo labels verified: only `accessibility, bug,
 documentation, duplicate, enhancement, good first issue, help wanted, invalid, question,
-wontfix` exist — private labels (`task`, `hardware`, `performance`, `ready-for-*`,
-`needs-triage`, `in-progress`) must be dropped or created first. Private repo
+wontfix` existed — private labels (`task`, `hardware`, `performance`, `ready-for-*`,
+`needs-triage`, `in-progress`) had to be dropped or created first; `hardware` and
+`ready-for-human` were created for the filing. Private repo
 `scotthawes/PSP-latro` is archived read-only since 2026-12-29 (#2613 disposition); its
 6 open issues are frozen there and invisible to anyone following
-`docs/agents/issue-tracker.md`, which names `PSPalatro/pspalatro`.
+`docs/agents/issue-tracker.md`, which names `EBOOT-Labs/pspalatro`.
 
-File each with `gh issue create -R PSPalatro/pspalatro --title … --label … --body-file …`
-after owner approval of wording (and label creation if fidelity is wanted).
+Filed with `gh issue create -R EBOOT-Labs/pspalatro --title … --label … --body-file …`.
+The bodies below are the drafts as filed.
 
 ## 1. ex-#1063 — Real-hardware verification bench pass R1–R7
 
 - **Title:** Real-hardware verification bench pass R1–R7 (ex-private #1063)
+- **Filed as:** #62
 - **Labels:** enhancement, help wanted
 - **Summary:** Real-PSP bench pass for subsystems only ever measured under PPSSPP:
   audio-on init, power/suspend, save-during-power-loss, Memory Stick FAT,
@@ -37,6 +40,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## 2. ex-#2684 — psp-gcc 15.2 SLP/fast-math miscompile behind ex-#2667
 
 - **Title:** Find psp-gcc 15.2 SLP/fast-math miscompile behind ex-private #2667, then recover flags (ex-private #2684)
+- **Filed as:** #63
 - **Labels:** bug
 - **Summary:** Shipped flags `-O3 -fno-tree-vectorize -fno-tree-slp-vectorize` are a
   workaround: above -O2 the console powers off at run start. Two independent hardware-
@@ -53,6 +57,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## 3. ex-#2737 — Sidebar rebuild, remaining slices B/C
 
 - **Title:** Rebuild in-game sidebar from §6.2 bands + component library — remaining slices B/C (ex-private #2737)
+- **Filed as:** #64
 - **Labels:** enhancement
 - **Summary:** Sidebar was one baked 100×272 texture plus absolute text nodes; rebuild
   as node tree (bands 3/19/20/21 containers, elements leaves, UI_BUTTON buttons).
@@ -66,6 +71,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## 4. ex-#2922 — Transition stalls (update_us 150–285 ms)
 
 - **Title:** Real hardware: transition stalls — update_us spikes 150–285 ms on blind/shop/restart (ex-private #2922)
+- **Filed as:** #65
 - **Labels:** bug
 - **Summary:** PSP-3000 capture (v4468, 6,446 frames): slow frames dominated by
   `update_us` at transitions (f1211 284ms total; 11 frames >20ms in update).
@@ -77,6 +83,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## 5. ex-#2923 — Audio stalls (~210 ms, ~4.5 fps stretch)
 
 - **Title:** Real hardware: audio_us stalls up to ~210 ms; sustained ~4.5 fps stretch (ex-private #2923)
+- **Filed as:** #66
 - **Labels:** bug
 - **Summary:** Same capture as ex-#2922: frames 6028–6044 at `audio_us` ~160–210ms
   (draw/update small — almost entirely audio); p95 ~72ms against ~80µs median.
@@ -88,6 +95,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## 6. ex-#2924 — Draw consumes ~80% of frame (headroom)
 
 - **Title:** Real hardware: draw ~80% of median frame, ~4–5 ms 60 fps headroom (ex-private #2924)
+- **Filed as:** #67
 - **Labels:** bug
 - **Summary:** Same capture: median ~82fps steady-state but draw averages 9.6ms of a
   12.15ms frame; >16.7ms draw on ~2.8% of frames (transitions worst).
@@ -99,6 +107,7 @@ after owner approval of wording (and label creation if fidelity is wanted).
 ## Provenance (all six)
 
 Originally filed on private `scotthawes/PSP-latro`, archived read-only 2026-12-29
-(#2613 disposition). #2922–#2924 share one capture/log — cross-reference the three
-public issues once filed. #1063's private dependents (#2038 discharged privately,
-#2058 answered in source) do not transfer.
+(#2613 disposition). Filed in `EBOOT-Labs/pspalatro` as #62 (ex-#1063), #63
+(ex-#2684), #64 (ex-#2737), and #65–#67 (ex-#2922–#2924); #65–#67 share one
+capture/log — cross-reference the three public issues. #62's private dependents
+(#2038 discharged privately, #2058 answered in source) do not transfer.
