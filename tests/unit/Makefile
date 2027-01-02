@@ -426,9 +426,22 @@ DSBG_SRCS = test_draw_stage_bg.c ../../src/draw_stage_bg.c ../../src/bg_tune.c .
 DSBG_TARGET = test_draw_stage_bg
 
 # Bind-cache discipline, against the real graphics_bind_cache.inc (the seam
-# graphics.c includes; graphics.c itself is not host-linkable).
+# graphics.c includes). Pins the cache helpers in isolation; GBC below pins
+# the production wiring that calls them.
 BCT_SRCS = test_bind_cache.c test_stubs.c
 BCT_TARGET = test_bind_cache
+
+# #92: bind-cache invalidation through the REAL graphics.c. Links the shipping
+# TU plus texture_stats.c (its host-linkable release path); the GE is stubbed
+# (stubs/pspgu.h force-included, since types.h's HOST_TEST branch does not pull
+# in <pspgu.h>) and sceGuTexImage is the bind counter, so deleting the
+# bind_cache_invalidate_for() call in graphics_destroy_texture() fails this
+# suite. The two -Wno-* are for 32-bit-PSP idioms in graphics.c /
+# graphics_text.inc that are meaningless on a 64-bit host pointer (the EDRAM
+# cast, and a < TTF_MAX_CP test on a byte-sized codepoint).
+GBC_SRCS = test_graphics_bind_cache.c ../../src/graphics.c ../../src/texture_stats.c
+GBC_TARGET = test_graphics_bind_cache
+$(GBC_TARGET): CFLAGS += -Istubs -include stubs/pspgu.h -Wno-pointer-to-int-cast -Wno-type-limits
 
 # Deck-info index guards (suit/y bounds): links the real draw_deck_info.c, which
 # no suite linked before — its bucket loop trusted card->suit blindly.
@@ -1229,6 +1242,9 @@ $(DSBG_TARGET): $(DSBG_SRCS)
 
 $(BCT_TARGET): $(BCT_SRCS)
 	$(CC) $(CFLAGS) -o $(BCT_TARGET) $(BCT_SRCS) $(LDFLAGS) -lm
+
+$(GBC_TARGET): $(GBC_SRCS) $(HOST_GEN)/tex_manifest.h
+	$(CC) $(CFLAGS) -o $(GBC_TARGET) $(GBC_SRCS) $(LDFLAGS) -lm
 
 $(DDI_TARGET): $(DDI_SRCS)
 	$(CC) $(CFLAGS) -o $(DDI_TARGET) $(DDI_SRCS) $(LDFLAGS) -lm
