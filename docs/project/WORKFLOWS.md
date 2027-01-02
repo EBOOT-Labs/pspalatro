@@ -416,10 +416,12 @@ make bake
 ## CI triggers (policy)
 
 **Public CI runs on pull requests** on `EBOOT-Labs/pspalatro`. Actions is enabled and
-`.github/workflows/ci.yml` runs five host-only jobs: Code Style (git clang-format),
-Docs Gate, Unit Tests (`make -C tests/unit run PUBLIC_CI=1`), Test shadow guards,
-and Cold clone. PSP toolchain builds and hardware/PPSSPP smoke stay local; CI does
-not produce an EBOOT.
+`.github/workflows/ci.yml` runs seven jobs: Code Style (git clang-format), Docs Gate,
+Unit Tests (`make -C tests/unit run PUBLIC_CI=1`), PSP Compile (unity TU, no link),
+PPSSPP Probe (binary only, no game boot), Test shadow guards, and Cold clone. The
+PSP lane is compile-only (object file, no EBOOT link) and the PPSSPP lane only
+probes that the pinned binary executes — it boots no game. EBOOT linking and
+hardware/PPSSPP game smoke stay local; the PR workflow does not produce an EBOOT.
 
 The per-edit gate is `make edit-gate`; the local release authority is
 `make release-gate` — the script formerly called `pre-merge-check` (#2573) — and
@@ -430,7 +432,7 @@ the suite is release-only.
 ### Integration merge checklist
 
 Before merging a PR into `main`, report mergeability, the public CI result on the PR
-head, and the local gate that judged the branch. All five public CI jobs must be
+head, and the local gate that judged the branch. All seven public CI jobs must be
 `SUCCESS`; an empty check list means the workflow did not run — nothing was judged.
 
 ```bash

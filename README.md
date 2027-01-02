@@ -13,10 +13,12 @@ all — content-complete, release-incomplete, and no hardware pass yet.
 
 [![Target: PSP](https://img.shields.io/badge/target-PSP-9013fe)](https://pspdev.github.io/pspsdk/)
 
-*CI runs on pull requests (`.github/workflows/ci.yml`, five host jobs; Actions verified
-enabled 2026-12-29). The local gates still run alongside it — `make edit-gate` after an
-edit, and `make landing-gate` on handoff (`LANDING_GATE_ARGS=--no-pixels` is an explicit
-skip when no emulator runtime is available).*
+*CI runs on pull requests (`.github/workflows/ci.yml`, seven PR jobs — five host jobs
+plus PSP Compile (object-only, no EBOOT link) and PPSSPP Probe (binary only, no game
+boot); Actions verified enabled 2026-12-29). The local gates still run alongside it —
+`make edit-gate` after an edit, and `make landing-gate` on handoff
+(`LANDING_GATE_ARGS=--no-pixels` is an explicit skip when no emulator runtime is
+available).*
 
 ---
 

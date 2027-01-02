@@ -4,7 +4,8 @@
 # The public tree is exported from the private development tree. Two pieces of
 # private guidance must not survive that export:
 #   · "There is no CI / Actions is disabled" — false on PSPalatro/pspalatro,
-#     where pull requests run the five host CI jobs;
+#     where pull requests run seven CI jobs (the host lanes plus the
+#     object-only PSP-compile and binary-only PPSSPP-probe lanes, #94);
 #   · the private issue-tracker repository as the public tracker target;
 #   · a hardcoded private release target in scripts/release.sh (it now derives
 #     the GitHub owner/repo from the origin remote).
@@ -47,7 +48,12 @@ check_present() {
 
 check_absent AGENTS.md 'There is no CI|Actions is disabled' 'private CI-disabled guidance'
 check_absent AGENTS.md 'scotthawes/PSP-latro' 'private tracker repository'
+# #94: ci.yml runs seven PR jobs; the merge gate must not tell a maintainer to
+# wait for five, nor claim PSP toolchain builds stay entirely local (the
+# compile-only lane runs in CI; only the EBOOT link/hardware smoke stay local).
+check_absent AGENTS.md 'five host jobs|all five|runs five' 'the stale five-job PR gate (#94)'
 check_absent docs/project/WORKFLOWS.md 'Actions is disabled|There are no CI conclusions' 'private CI-disabled guidance'
+check_absent docs/project/WORKFLOWS.md 'runs five|All five public CI jobs|five host-only jobs|PSP toolchain builds and hardware/PPSSPP smoke stay local' 'the stale five-job / stay-local CI guidance (#94)'
 check_absent docs/agents/issue-tracker.md 'scotthawes/PSP-latro' 'private tracker repository'
 check_absent scripts/release.sh 'REPO="scotthawes/PSP-latro"|REPO="PSPalatro/pspalatro"' 'hardcoded repository target'
 check_present scripts/release.sh 'git remote get-url' 'derive the GitHub repository from origin'
