@@ -1066,7 +1066,9 @@ static bool events_score_phase_jokers(void) {
 
     AUTO_EVENT_NAMED_STAGE(SCORE_JOKERS) // Score Jokers
     {
-        if (g_automated_event->params[SCORE_PARAM_FINAL_JOKER_COUNTER] == g_game_state.jokers.joker_count) {
+        /* >=, not == (as at SCORE_HAND): a joker_count shrunk past the counter
+         * would otherwise skip this terminator and read jokers[counter]. */
+        if (g_automated_event->params[SCORE_PARAM_FINAL_JOKER_COUNTER] >= g_game_state.jokers.joker_count) {
             // #2932: the reference joker_main loop runs over jokers first and
             // consumables second (state_events.lua:877-905). Evaluate held
             // Planet cards for Observatory before moving on to HAND_2.
@@ -1646,7 +1648,8 @@ return true;
 static bool events_score_phase_end_played_hand(void) {
     AUTO_EVENT_START()
     AUTO_EVENT_NAMED_STAGE(SCORE_END_PLAYED_HAND_JOKERS) {
-        if (AUTO_EVENT_VAL(SCORE_PARAM_FINAL_JOKER_COUNTER) == g_game_state.jokers.joker_count) {
+        /* >=, not == (as at SCORE_HAND): see SCORE_JOKERS. */
+        if (AUTO_EVENT_VAL(SCORE_PARAM_FINAL_JOKER_COUNTER) >= g_game_state.jokers.joker_count) {
             g_automated_event->stage = SCORE_CHECK_IF_END_ROUND;
             g_automated_event->frame_count = 0;
             return false; /* cross-phase handoff to SCORE_CHECK_IF_END_ROUND */
@@ -1783,7 +1786,8 @@ static bool events_score_phase_end_round(void) {
 
     // Go through the Jokers and execute the end of round events
     AUTO_EVENT_NAMED_STAGE(SCORE_END_ROUND_JOKERS) {
-        if (AUTO_EVENT_VAL(SCORE_PARAM_FINAL_JOKER_COUNTER) == g_game_state.jokers.joker_count) {
+        /* >=, not == (as at SCORE_HAND): see SCORE_JOKERS. */
+        if (AUTO_EVENT_VAL(SCORE_PARAM_FINAL_JOKER_COUNTER) >= g_game_state.jokers.joker_count) {
             AUTO_EVENT_GO_TO_STAGE(SCORE_END_ROUND)
         }
 

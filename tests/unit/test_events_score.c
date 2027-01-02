@@ -2462,6 +2462,86 @@ static void test_score_hand_terminator_tolerates_shrunk_card_count(void) {
     reset_state();
 }
 
+/* #89: the same == terminator shape remained in the three joker loops below
+ * SCORE_HAND (SCORE_JOKERS, SCORE_END_PLAYED_HAND_JOKERS,
+ * SCORE_END_ROUND_JOKERS). No writer shrinks joker_count mid-loop today —
+ * the end-hand/end-round removals AUTO_EVENT_DEC the counter to compensate
+ * (joker_independent.c, events_score.c) — so >= pins the invariant instead
+ * of assuming it, exactly as at SCORE_HAND. Seed each event directly with
+ * the final-joker counter past a shrunk count (1), as above.
+ *
+ * Pre-fix behaviour per loop: the missed terminator increments the counter
+ * away from the count, reading jokers[counter] ever further past the row —
+ * SCORE_JOKERS fast-fails here via the Polychrome sentinel (the fallthrough
+ * to SCORE_JOKER_EDITIONS CALLs ADD_SCORE, leaving a nested event on the
+ * stack and the stage at SCORE_NEXT_JOKER, both asserted against); the two
+ * end loops run the counter away through jokers[] (ASan reports the read
+ * past the row). Post-fix each terminator fires on the first pass. */
+static void test_score_jokers_terminator_tolerates_shrunk_joker_count(void) {
+    reset_state();
+    game_init_logic();
+    golden_card(0, CARD_RANK_3, CARD_SUIT_HEARTS, CARD_ENHANCEMENT_NONE, CARD_EDITION_BASE);
+    g_game_state.played_hand.card_count = 1;
+    g_game_state.played_hand.cards[0] = &g_golden_cards[0];
+    add_joker(JOKER_TYPE_JOKER); /* joker_count = 1 */
+    /* Sentinel past the shrunk count: see the block comment above. */
+    g_game_state.jokers.jokers[3].edition = CARD_EDITION_POLYCHROME;
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_HIGH_CARD;
+    g_game_state.scoring.current_base_chips = 5;
+    g_game_state.scoring.current_base_mult = 1;
+
+    automated_event_push(AUTOMATED_EVENT_SCORE, 0);
+    struct AutomatedEvent *top = &g_automated_event_stack[g_automated_event_stack_pos];
+    top->stage = SCORE_JOKERS;
+    top->params[4] = 3; /* SCORE_PARAM_FINAL_JOKER_COUNTER (auto_event_macros.h:220) */
+    automated_event_run();
+    /* Terminator fired: no nested ADD_SCORE sentinel, and the stage left
+     * the joker loop entirely (consumable/glass/discard cascade), rather
+     * than merely advancing to SCORE_NEXT_JOKER as the missed == does. */
+    assert(g_automated_event_stack_pos == 0);
+    assert(top->stage != SCORE_JOKERS && top->stage != SCORE_NEXT_JOKER);
+    printf("PASS: SCORE_JOKERS terminator tolerates counter past a shrunk joker row\n");
+    reset_state();
+}
+
+static void test_end_played_hand_terminator_tolerates_shrunk_joker_count(void) {
+    reset_state();
+    game_init_logic();
+    add_joker(JOKER_TYPE_JOKER); /* joker_count = 1 (shrunk from 3+) */
+    g_blind_target = 999999.0;   /* CHECK_IF_END_ROUND routes to a draw/end, not cash-out */
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_HIGH_CARD;
+    g_game_state.scoring.current_hands = 1;
+    g_game_state.scoring.score = 0;
+
+    automated_event_push(AUTOMATED_EVENT_SCORE, 0);
+    struct AutomatedEvent *top = &g_automated_event_stack[g_automated_event_stack_pos];
+    top->stage = SCORE_END_PLAYED_HAND_JOKERS;
+    top->params[4] = 3; /* SCORE_PARAM_FINAL_JOKER_COUNTER */
+    automated_event_run();
+    assert(top->stage != SCORE_END_PLAYED_HAND_JOKERS);
+    printf("PASS: SCORE_END_PLAYED_HAND_JOKERS terminator tolerates a shrunk joker row\n");
+    reset_state();
+}
+
+static void test_end_round_terminator_tolerates_shrunk_joker_count(void) {
+    reset_state();
+    game_init_logic();
+    add_joker(JOKER_TYPE_JOKER); /* joker_count = 1 (shrunk from 3+) */
+    g_blind_target = 999999.0;   /* score < blind: SCORE_END_ROUND ends without cash-out */
+    g_game_state.scoring.current_poker_hand = GAME_POKER_HAND_HIGH_CARD;
+    g_game_state.scoring.current_hands = 1;
+    g_game_state.scoring.score = 0;
+
+    automated_event_push(AUTOMATED_EVENT_SCORE, 0);
+    struct AutomatedEvent *top = &g_automated_event_stack[g_automated_event_stack_pos];
+    top->stage = SCORE_END_ROUND_JOKERS;
+    top->params[4] = 3; /* SCORE_PARAM_FINAL_JOKER_COUNTER */
+    automated_event_run();
+    assert(top->stage != SCORE_END_ROUND_JOKERS);
+    printf("PASS: SCORE_END_ROUND_JOKERS terminator tolerates a shrunk joker row\n");
+    reset_state();
+}
+
 int main(void) {
     printf("── Golden Scripted Hands (#955) ──\n");
     test_golden_core_hands();
@@ -2484,6 +2564,9 @@ int main(void) {
     printf("\n── Compound Scoring ──\n");
     test_compound_full_pipeline();
     test_score_hand_terminator_tolerates_shrunk_card_count();
+    test_score_jokers_terminator_tolerates_shrunk_joker_count();
+    test_end_played_hand_terminator_tolerates_shrunk_joker_count();
+    test_end_round_terminator_tolerates_shrunk_joker_count();
 
     printf("\n── Utilities ──\n");
     test_card_chip_values();
