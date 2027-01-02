@@ -55,7 +55,11 @@ void hal_power_unlock_suspend(void) {
 // ponytail: static shim converts PSP's (int,int,void*) kernel-callback
 // signature to the simpler (int,int) the user callback uses. The global
 // g_suspend_cb is set once at startup, same pattern as hal_kernel.c.
+// #91: the guard keys on the KEPT cbid — once a callback is live in the
+// kernel, re-registering is a no-op (no second UID leaked, first fn kept);
+// a failed creation leaves cbid < 0, so a later call may retry.
 static hal_power_callback_fn g_suspend_cb = NULL;
+static SceUID g_suspend_cbid = -1;
 
 static int power_callback_shim(int arg1, int arg2, void *common) {
     (void)common;
@@ -65,8 +69,12 @@ static int power_callback_shim(int arg1, int arg2, void *common) {
 }
 
 void hal_power_register_suspend_callback(hal_power_callback_fn fn) {
+    if (g_suspend_cbid >= 0)
+        return;
     g_suspend_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Power Callback", power_callback_shim, NULL);
-    if (cbid >= 0)
+    if (cbid >= 0) {
+        g_suspend_cbid = cbid;
         scePowerRegisterCallback(-1, cbid);
+    }
 }

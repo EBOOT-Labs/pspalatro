@@ -90,6 +90,14 @@ SL_TARGET = test_save_load
 # -Istubs: hal_power.c includes <psppower.h>/<pspkernel.h>; the host shims in
 # stubs/ declare just enough, and test_save_load.c provides the sce* bodies.
 $(SL_TARGET): CFLAGS += -Istubs
+
+# #91: HAL callback re-registration guard. Links the REAL hal_power.c and
+# hal_kernel.c; counting sceKernelCreateCallback/scePowerRegisterCallback/
+# sceKernelRegisterExitCallback stubs in the test assert a second registration
+# creates no second live UID and a failed creation is never registered.
+HALCB_SRCS = test_hal_callbacks.c ../../src/hal/hal_power.c ../../src/hal/hal_kernel.c
+HALCB_TARGET = test_hal_callbacks
+$(HALCB_TARGET): CFLAGS += -Istubs
 # #2961: diagnostic/capture builds must not persist fabricated state. Built
 # with -DMEM_MEASURE so SAVE_WRITES_DISABLED is active, then every save entry
 # point is called with the MEM_MEASURE all-discovered collection in memory.
@@ -989,6 +997,9 @@ $(TFIT_TARGET): $(TFIT_SRCS)
 
 $(SL_TARGET): $(SL_SRCS)
 	$(CC) $(CFLAGS) -o $(SL_TARGET) $(SL_SRCS) $(LDFLAGS)
+
+$(HALCB_TARGET): $(HALCB_SRCS)
+	$(CC) $(CFLAGS) -o $(HALCB_TARGET) $(HALCB_SRCS) $(LDFLAGS)
 
 $(SDG_TARGET): $(SDG_SRCS)
 	$(CC) $(CFLAGS) -o $(SDG_TARGET) $(SDG_SRCS) $(LDFLAGS)

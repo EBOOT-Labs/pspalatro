@@ -30,7 +30,11 @@ void hal_kernel_delay_thread(uint32_t us) { sceKernelDelayThread(us); }
 // ponytail: static shim converts PSP's (int,int,void*) callback signature
 // to the simpler void(*)(void) that callers use. The global g_user_exit_cb
 // is set once at startup and does not need to be re-entrant.
+// #91: the guard keys on the KEPT cbid — once a callback is live in the
+// kernel, re-registering is a no-op (no second UID leaked, first fn kept);
+// a failed creation leaves cbid < 0, so a later call may retry.
 static hal_kernel_exit_callback_fn g_user_exit_cb = NULL;
+static SceUID g_exit_cbid = -1;
 
 static int exit_callback_shim(int arg1, int arg2, void *common) {
     (void)arg1; (void)arg2; (void)common;
@@ -39,9 +43,14 @@ static int exit_callback_shim(int arg1, int arg2, void *common) {
 }
 
 void hal_kernel_register_exit_callback(hal_kernel_exit_callback_fn fn) {
+    if (g_exit_cbid >= 0)
+        return;
     g_user_exit_cb = fn;
     SceUID cbid = sceKernelCreateCallback("Exit Callback", exit_callback_shim, NULL);
-    sceKernelRegisterExitCallback(cbid);
+    if (cbid >= 0) {
+        g_exit_cbid = cbid;
+        sceKernelRegisterExitCallback(cbid);
+    }
 }
 
 // ─── Thread create/start/sleep ─────────────────────────────────────────────
