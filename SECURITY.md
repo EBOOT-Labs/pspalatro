@@ -2,20 +2,20 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in PSPalatro, please report it privately.
+If you discover a security vulnerability in PSPalatro, please report it privately via GitHub private vulnerability reporting:
 
-**Do not** report security vulnerabilities through public GitHub issues, discussions, or pull requests.
+https://github.com/EBOOT-Labs/pspalatro/security/advisories/new
 
-Instead, please open a GitHub Issue with the label `security` or contact the maintainer directly via the GitHub profile.
+**Do not** report security vulnerabilities through public GitHub issues, discussions, or pull requests, and do not disclose details publicly before a fix is available.
 
-You should receive a response within 48 hours. If you don't, please follow up.
+You should receive a response within 48 hours. If you don't, please follow up via the same private advisory.
 
 ## Scope
 
 This security policy covers:
 - The PSPalatro binary (`EBOOT.PBP`) and its source code in `src/`
 - Build scripts and tooling in `scripts/` and `tests/`
-- GitHub Actions workflows, if any are added — no workflow file is committed today, since CI is refused account-wide (`docs/STATUS.md`)
+- GitHub Actions workflows in `.github/workflows/` (`.github/workflows/ci.yml`, `.github/workflows/golden-dispatch.yml`)
 
 It does **not** cover:
 - The Balatro `.love` game assets (these are copyrighted and user-provided)
