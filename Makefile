@@ -1049,7 +1049,7 @@ endif
 # util_deck.c, ui/ui_pool.c) — those compile inside their parent TUs, so
 # compiling them standalone too would duplicate every symbol at link.
 DEV_PERFILE := $(filter-out src/main.c \
-	src/util_cards.c src/util_joker.c src/util_deck.c src/ui/ui_pool.c,$(UNITY_SRC))
+	src/util_cards.c src/util_joker.c src/util_deck.c src/ui/ui_pool.c src/boot_sequence.c,$(UNITY_SRC))
 DEV_OBJS := $(patsubst src/%.c,$(DEV_OBJ_DIR)/src/%.o,$(DEV_PERFILE))
 DEV_OBJS += $(DEV_OBJ_DIR)/src/main.o
 
