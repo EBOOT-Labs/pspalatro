@@ -143,15 +143,16 @@ if [ "$MARKERS" = "1" ]; then
 fi
 
 # ---- stage C: the CI state -------------------------------------------------
-# Not "did a run happen" — with Actions off by decision (#2577) there is no run to
-# find, and the checks UI showing nothing is the expected state. This asks the
-# state directly, so the corpus claim ("Actions is disabled") is machine-checked in
-# both directions: if someone re-enables it, this fails and names the three
-# documents that would then be wrong (#2589).
+# Not "did a run happen" — Actions is enabled on this repository (#93), so PR CI
+# is part of the PR gate and an empty check list means the workflow did not run:
+# nothing judged, never pending or green. This asks the state directly, so the
+# corpus claim ("Actions is enabled") is machine-checked: if it is ever turned
+# off, this fails and names the documents that would then be wrong. An
+# unreadable permissions API is UNKNOWN (exit 3) and reads as skipped.
 C_VERDICT="skipped"
 if command -v gh >/dev/null 2>&1; then
-    say "--- C. CI state (check-ci-runs --expect disabled) ---"
-    python3 scripts/check-ci-runs.py --expect disabled 2>&1 | tee -a "$REPORT"
+    say "--- C. CI state (check-ci-runs --expect enabled) ---"
+    python3 scripts/check-ci-runs.py --expect enabled 2>&1 | tee -a "$REPORT"
     rc=${PIPESTATUS[0]}
     case "$rc" in
         0) C_VERDICT="ok" ;;

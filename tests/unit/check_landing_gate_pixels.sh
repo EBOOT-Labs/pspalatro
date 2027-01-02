@@ -41,17 +41,31 @@ chmod +x "$FIX/scripts/golden-fast.sh"
 cat > "$FIX/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
-    *actions/permissions*) printf '{"enabled":false}'; exit 0 ;;
+    *actions/permissions*)
+        if [ "${PERM_RC:-0}" != "0" ]; then
+            echo "gh: Not Found (HTTP 404)" >&2
+            exit "${PERM_RC}"
+        fi
+        if [ -n "${PERM_JSON:-}" ]; then printf '%s' "$PERM_JSON"; else printf '{"enabled":true}'; fi
+        exit 0
+        ;;
     *) exit 0 ;;
 esac
 STUB
 chmod +x "$FIX/bin/gh"
+# check-ci-runs.py resolves the repo from the git remote, so give the fixture
+# one — without it Stage C can only ever report UNKNOWN/skipped (#93).
+if command -v git >/dev/null 2>&1; then
+    git -C "$FIX" init -q
+    git -C "$FIX" remote add github https://github.com/EBOOT-Labs/pspalatro.git
+fi
 
 CALLED="$FIX/golden-called"
 
 run_gate() {
     rm -f "$CALLED"
     OUT="$(cd "$FIX" && GOLDEN_RUNTIME="$FIX/runtime" STUB_LOG="$CALLED" \
+        PERM_JSON="${PERM_JSON:-}" PERM_RC="${PERM_RC:-0}" \
         PATH="$FIX/bin:$PATH" bash scripts/gates/landing-gate.sh "$@" 2>&1)"
     RC=$?
 }
@@ -67,13 +81,31 @@ else
     bad "the skip does not name --no-pixels: $OUT"
 fi
 if printf '%s' "$OUT" | grep -q 'B: ok'; then ok "--no-pixels still runs the boot assertion"; else bad "boot assertion did not run: $OUT"; fi
+if printf '%s' "$OUT" | grep -q 'C: ok'; then ok "Stage C passes when the stub gh reports Actions enabled"; else bad "Stage C did not report ok on an enabled repo: $OUT"; fi
 
 # 2. the default remains the pixel gate: it still calls golden-fast.
 run_gate --no-markers
 if [ -e "$CALLED" ]; then ok "default landing gate still invokes golden-fast"; else bad "default landing gate skipped golden-fast: $OUT"; fi
 if [ "$RC" -eq 0 ]; then ok "default landing gate passes when golden-fast passes"; else bad "default landing gate exited $RC: $OUT"; fi
 
-# 3. make golden-status is the cheap runtime-free preflight. The baseline may be
+# 3. Stage C matrix (#93): the gate asserts Actions enabled. A disabled repo is
+#    findings (gate exit 1); an unreadable permissions API is UNKNOWN, which
+#    Stage C reports as skipped and must not fail the gate on its own.
+PERM_JSON='{"enabled":false}'
+PERM_RC=0
+run_gate --no-pixels
+if [ "$RC" -eq 1 ]; then ok "Stage C findings (exit 1) when Actions is disabled"; else bad "expected gate exit 1 on a disabled repo, got $RC: $OUT"; fi
+if printf '%s' "$OUT" | grep -q 'C: findings'; then ok "Stage C reports findings on a disabled repo"; else bad "Stage C did not report findings: $OUT"; fi
+
+PERM_JSON=''
+PERM_RC=1
+run_gate --no-pixels
+if [ "$RC" -eq 0 ]; then ok "unreadable permissions do not fail the gate alone"; else bad "expected gate exit 0 with Stage C skipped, got $RC: $OUT"; fi
+if printf '%s' "$OUT" | grep -q 'C: skipped'; then ok "Stage C reports skipped when permissions are unreadable"; else bad "Stage C did not report skipped: $OUT"; fi
+PERM_JSON='{"enabled":true}'
+PERM_RC=0
+
+# 4. make golden-status is the cheap runtime-free preflight. The baseline may be
 # stale (exit 5) or refreshed/clean (exit 0); either way the report must run.
 # The root Makefile includes PSPSDK's build.mak, so a host-only runner without
 # psp-config cannot parse it; say so rather than failing on the environment.
