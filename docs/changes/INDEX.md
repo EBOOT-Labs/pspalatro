@@ -543,3 +543,4 @@ tags: [index]
 | 80 | CHG-80-flush-collection-voucher-restock.md | Progression collection flush at run end (#80) and voucher restock once per ante (#81) | build agent | 2026-12-31 |
 | 84 | CHG-84-sidebar-palette-single-owner.md | Sidebar palette single owner: align design docs to src/colors.h D1/G1 | build agent | 2027-01-02 |
 | 88 | CHG-88-suspend-lock-race.md | fix suspend lock race between suspendCallback and save_guard_begin | build agent | 2027-01-02 |
+| 90 | CHG-90-deck-info-index-guards.md | Complete #90 bounds audit of draw_deck_info.c | build agent | 2027-01-02 |
