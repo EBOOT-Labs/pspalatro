@@ -9,7 +9,7 @@
 
 Not a wrapper and not an emulator: the Lua game logic rewritten natively against
 PSPSDK, for a handheld with 24 MB of RAM, a 333 MHz CPU and no shader stage at
-all — content-complete, release-incomplete, and no hardware pass yet.
+all — content-complete, release-incomplete, and no complete hardware verification pass yet (#62).
 
 [![Target: PSP](https://img.shields.io/badge/target-PSP-9013fe)](https://pspdev.github.io/pspsdk/)
 
@@ -106,9 +106,12 @@ YOU WIN --confirm--------> MENU
 | Build | the commit count, not a release number — run the command, do not copy a figure | `git rev-list --count HEAD` |
 | Content | 150/150 jokers · 22/22 tarots · 12/12 planets · 18/18 spectrals · 32/32 vouchers · 28/28 reference boss blinds (33 boss types in the tree) | `docs/STATUS.md` |
 
-**Every number above is from PPSSPP or the host.** Nobody has run this on a real PSP
-yet — that pass is open as #1063, and it is the only instrument that can answer
-whether the motion feels right. Stated here because a landing page that implies
+**Every number above is from PPSSPP or the host.** Partial live-PSP evidence exists
+— PSPLink sessions on a real PSP (model not captured,
+`docs/qa/bench-log-2026-12-29-psplink.md`) and PSP-3000 captures behind #65–#67 —
+but no complete R1–R7 hardware verification pass has closed yet: that pass is open
+as #62 (ex-#1063), and completing it is the only instrument that can answer whether
+the motion feels right on hardware. Stated here because a landing page that implies
 hardware evidence it does not have is worse than one that shows nothing.
 
 ---
