@@ -82,6 +82,41 @@ bool save_suspend_blocked(void) {
     return g_save_io_in_flight > 0;
 }
 
+// ─── Suspend-save pending request (#88) ──────────────────────────────────────
+// Single owner: both counters live here, so the callback thread and the main
+// thread never check-then-act across each other's state. Pre-fix the callback
+// tested !save_suspend_blocked() && !pending, then locked — the main thread
+// could enter the guard in between, and the drain then cleared pending and
+// unlocked while the write was still in flight (and a press taken while the
+// guard was held was dropped entirely: no checkpoint after the write).
+// Ordering now makes every interleave benign without a kernel lock:
+//   - arm locks FIRST, then sets pending. A drain interposing between them
+//     sees pending==0 and does nothing; pending is set on a hold that already
+//     exists, so the drain's later unlock can never precede its lock, and a
+//     second fire reads pending==1 and takes no second hold.
+//   - arm never reads g_save_io_in_flight, so a guard entering at any point
+//     cannot stale-date the decision; the HAL refcount keeps the kernel lock
+//     held until BOTH the guard and the armed hold release.
+//   - claim refuses while a write is in flight: the drain keeps pending and
+//     its hold, and retries next frame — the checkpoint runs after the write
+//     completes, unlocking only then.
+static volatile int g_suspend_save_pending = 0;
+
+bool save_suspend_arm(void) {
+    if (g_suspend_save_pending)
+        return false; // already armed — the outstanding hold covers this press too
+    hal_power_lock_suspend();
+    g_suspend_save_pending = 1;
+    return true;
+}
+
+bool save_suspend_claim(void) {
+    if (!g_suspend_save_pending || g_save_io_in_flight > 0)
+        return false;
+    g_suspend_save_pending = 0;
+    return true;
+}
+
 // ─── Checksum helpers ────────────────────────────────────────────────────────
 // Simple XOR checksum: fast, tiny, catches single-bit errors.
 // ponytail: XOR is bijective (no collision-avoidance needed for save integrity).

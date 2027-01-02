@@ -546,6 +546,48 @@ static void test_suspend_lock_refcount_interleave(void) {
     printf("  PASS: suspend lock refcount survives callback/guard interleave\n");
 }
 
+/* #88: a power press during a save write must survive the write. Pre-fix the
+ * callback read save_suspend_blocked() (true), skipped arming, and the press
+ * fired the instant the guard unlocked — no checkpoint save ran. Post-fix the
+ * callback arms under its own power-lock hold regardless of the guard, and
+ * the drain refuses to consume/unlock while the guard is held, so the
+ * checkpoint still runs (and only then unlocks) after the write completes. */
+extern void suspendCallback(int unknown, int power_info);
+
+static void test_suspend_press_during_guard_survives(void) {
+    assert(save_suspend_blocked() == false);
+    assert(g_sce_power_lock_count == 0);
+
+    save_guard_begin(); /* a save write is in flight */
+    assert(g_sce_power_lock_count == 1);
+
+    suspendCallback(0, PSP_POWER_CB_POWER_SWITCH); /* press mid-write */
+    assert(g_sce_power_lock_count == 1);           /* one kernel lock (HAL-refcounted) */
+
+    save_pending_suspend_drain(); /* during the write: must not consume or unlock */
+    assert(g_sce_power_lock_count == 1);
+
+    save_guard_end(); /* write done — the press is still owed its checkpoint */
+    assert(save_suspend_blocked() == false);
+    assert(g_sce_power_lock_count == 1); /* cb hold survives the guard */
+
+    save_pending_suspend_drain(); /* checkpoint runs, then the hold releases */
+    assert(g_sce_power_lock_count == 0);
+
+    /* A second fire while armed takes no second hold; one drain releases it. */
+    suspendCallback(0, PSP_POWER_CB_POWER_SWITCH);
+    suspendCallback(0, PSP_POWER_CB_POWER_SWITCH);
+    assert(g_sce_power_lock_count == 1);
+    save_pending_suspend_drain();
+    assert(g_sce_power_lock_count == 0);
+
+    /* Non-power-switch events never arm. */
+    suspendCallback(0, 0);
+    save_pending_suspend_drain();
+    assert(g_sce_power_lock_count == 0);
+    printf("  PASS: power press during save guard survives until checkpoint (#88)\n");
+}
+
 /* ═══ #855: guarded write completes and releases the guard ═════════════ */
 static void test_guarded_write_completes(void)
 {
@@ -1799,6 +1841,7 @@ int main(void)
     printf("Testing #855 suspend guard...\n");
     test_suspend_guard();
     test_suspend_lock_refcount_interleave();
+    test_suspend_press_during_guard_survives();
     test_guarded_write_completes();
 
     /* ── #857: corruption suite — fail-graceful negative paths ── */

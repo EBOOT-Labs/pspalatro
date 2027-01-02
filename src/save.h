@@ -64,6 +64,17 @@ void save_guard_begin(void);
 void save_guard_end(void);
 bool save_suspend_blocked(void);
 
+// #88: suspend-save request, single-owned by save.c beside the guard counter.
+// save_suspend_arm() (power-callback thread): takes the power-lock hold FIRST,
+// then marks the request pending; false when already pending. Never reads the
+// guard counter, so a press during a write arms exactly like any other press.
+// save_suspend_claim() (main-thread drain): true only when a request is pending
+// AND no write is in flight — the caller checkpoints, then releases the hold
+// with hal_power_unlock_suspend(). While the guard is held it refuses, so the
+// drain neither consumes the request nor unlocks mid-write; it retries next frame.
+bool save_suspend_arm(void);
+bool save_suspend_claim(void);
+
 // #1066: main-thread checkpoint save for suspend/exit. Persists the run
 // (game_save_run) + settings/collection/highscores (game_save_settings)
 // from the main thread when a run is active, no automated coroutine

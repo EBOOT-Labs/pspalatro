@@ -85,7 +85,7 @@ TREE_TARGET = test_ui_tree
 TFIT_SRCS = test_text_fit.c ../../src/ui/ui.c ../../src/ui/ui_def.c ../../src/ui/ui_menu.c ../../src/screen/menu.c ../../src/screen/credits.c ../../src/game_data.c test_stubs.c
 TFIT_TARGET = test_text_fit
 
-SL_SRCS = ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/ini.c ../../src/save.c ../../src/save_run.c ../../src/save_highscores.c ../../src/save_collection.c ../../src/save_settings.c ../../src/save_profile.c ../../src/ui/ui.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c test_save_load.c test_stubs.c ../../src/hand_layout.c ../../src/hal/hal_power.c
+SL_SRCS = ../../src/game.c ../../src/game_data.c ../../src/game_items.c ../../src/game_poker_eval.c ../../src/game_shop.c ../../src/game_state.c ../../src/game_util.c ../../src/ini.c ../../src/save.c ../../src/save_run.c ../../src/save_highscores.c ../../src/save_collection.c ../../src/save_settings.c ../../src/save_profile.c ../../src/ui/ui.c ../../src/tag.c ../../src/tag_data.c ../../src/challenge.c ../../src/anim_track.c ../../src/entity_event.c ../../src/move_math.c ../../src/juice_math.c test_save_load.c test_stubs.c ../../src/hand_layout.c ../../src/hal/hal_power.c ../../src/callbacks.c
 SL_TARGET = test_save_load
 # -Istubs: hal_power.c includes <psppower.h>/<pspkernel.h>; the host shims in
 # stubs/ declare just enough, and test_save_load.c provides the sce* bodies.
