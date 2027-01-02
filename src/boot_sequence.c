@@ -1,3 +1,6 @@
+#include <global.h>
+#include <hal/hal_rtc.h>
+#include <hal/hal_kernel.h>
 // boot_sequence.c — boot splash: EBOOT Labs pixel boot mark -> typed Jimbo -> game.
 //
 // The sequence is fully self-contained: the boot mark pixels and the Jimbo
