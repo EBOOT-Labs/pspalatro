@@ -285,12 +285,18 @@ void game_draw_deck_info(void) {
         }
         {
             struct Card *card = &g_game_state.deck_info.current_card;
+            /* Forged enhancement/edition values (uint8_t fields, so 0..255)
+             * must not index the hint tables past their ends. */
+            bool has_enhancement_hint = card->enhancement != CARD_ENHANCEMENT_NONE &&
+                                        card->enhancement != CARD_ENHANCEMENT_STONE &&
+                                        card->enhancement < CARD_ENHANCEMENT_COUNT;
+            bool has_edition_hint = card->edition != CARD_EDITION_BASE && card->edition < CARD_EDITION_COUNT;
             int line_count = 1;
             if (card->extra_chips > 0)
                 line_count++;
-            if (card->enhancement != CARD_ENHANCEMENT_NONE && card->enhancement != CARD_ENHANCEMENT_STONE)
+            if (has_enhancement_hint)
                 line_count++;
-            if (card->edition != CARD_EDITION_BASE)
+            if (has_edition_hint)
                 line_count++;
             float ch_left = card->draw.x - CARD_HINT_WIDTH / 2.0f + DRAW_DECK_INFO_CARD_W / 2.0f;
             if (ch_left > SCREEN_WIDTH - CARD_HINT_WIDTH)
@@ -332,12 +338,12 @@ void game_draw_deck_info(void) {
                                                     ch_left + CARD_HINT_WIDTH / 2.0f, text_y, 1.0f, COLOR_WHITE);
                 text_y += 8.0f;
             }
-            if (card->enhancement != CARD_ENHANCEMENT_NONE && card->enhancement != CARD_ENHANCEMENT_STONE) {
+            if (has_enhancement_hint) {
                 graphics_draw_text_formatted_center(g_font_slots[FONT_ROLE_BODY], g_enhancement_hint[card->enhancement],
                                                     NULL, ch_left + CARD_HINT_WIDTH / 2.0f, text_y, 1.0f, COLOR_WHITE);
                 text_y += 8.0f;
             }
-            if (card->edition != CARD_EDITION_BASE) {
+            if (has_edition_hint) {
                 graphics_draw_text_formatted_center(g_font_slots[FONT_ROLE_BODY], g_edition_hint[card->edition], NULL,
                                                     ch_left + CARD_HINT_WIDTH / 2.0f, text_y, 1.0f, COLOR_WHITE);
             }
