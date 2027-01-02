@@ -51,6 +51,13 @@ The bodies below are the drafts as filed.
   shipped object); both suspect buffers 4-aligned by type; isolated pattern's SLP
   output legal. Fast-math candidates ranked (dealing ceremony, rotated quad, anim
   tracks). Remaining: slice 4 hardware bisect (`crash/2667-qa` harness).
+  2027-01-02 (#63): audit made reproducible in-tree
+  (`scripts/analyze-2667-flags.py`, `scripts/2667-bisect-build.sh`; CHG-63) —
+  whole-object misaligned-immediate scan finds only the known even-folding
+  `lhu`, `lwl/lwr` sets identical SLP on/off, S3/S4 exonerated and F2
+  downgraded by enumeration, fast-math bisect reordered component-first.
+  Remaining unchanged: the slice-4 hardware run itself (no console in that
+  environment); shipped flags unchanged.
 - **Acceptance:** hardware-convicted repro or per-function bisect; upstream GCC report
   if compiler bug; flags relaxed as far as evidence allows; bisect table updated.
 

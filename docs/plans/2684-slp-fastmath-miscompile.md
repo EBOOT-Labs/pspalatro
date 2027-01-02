@@ -305,3 +305,108 @@ gitignored `build/2684/unity-O2.o` + report. Shipped flags unchanged.
   `docs/qa/bench-log-2026-12-29-psplink.md` close-out: hub port 1-2.4
   contact) — fix cable/port before any bisect session.
 
+## Slice 4 prep update (2027-01-02, public #63 pass)
+
+Host-side only again — this pass had psp-gcc 15.2.0 but **no PSP hardware**,
+so slice 4 itself still has not run and the shipped flags are unchanged.
+What changed: the hand audits above are now one reproducible script, two
+hypotheses are eliminated mechanically, two ranked candidates are
+exonerated by enumeration in the current tree, and the hardware bisect
+order is revised (fast-math components before functions).
+
+**In-tree tooling (new):**
+
+- `scripts/analyze-2667-flags.py` regenerates the four variant objects
+  (shipped / `-O2`+SLP / `-O2`-noslp / `-Ofast`-noslp, built from the
+  Makefile's own compile line with only the optimisation flags swapped)
+  into gitignored `build/2684/` and writes `2667-flags-report.{md,json}`.
+  `--selftest` drives every parser against fixtures (wired as
+  `check-2667-flags` in `tests/unit/checks/2667-flags.mk`).
+- `scripts/2667-bisect-build.sh <variant>` builds one slice-4 EBOOT per
+  variant through the new Makefile `EXTRA_CFLAGS` append hook (last flag
+  wins; `STAMP_CFLAGS` derives from `CFLAGS`, so variants rebuild through
+  the stamp), copying `EBOOT.PBP` + `pspalatro.elf` + a manifest (variant,
+  flags, `make version`, git HEAD, sha256) to
+  `build/2667-bisect/<variant>/`. Variants: `shipped`, `o2-slp`,
+  `o2-noslp`, `ofast-noslp`, and the fast-math component arms `fm-finite`
+  (`-ffinite-math-only`), `fm-unsafe` (`-funsafe-math-optimizations`) and
+  `fm-rest` (the remaining five `-ffast-math` components). The
+  `crash/2667-qa` harness is still not in-tree; the manual substitute and
+  pass/fail criteria in "Slice 4 execution prep" above still govern the
+  run itself.
+
+**Audit results (2027-01-02 run, psp-gcc 15.2.0):**
+
+- SLP at `-O2`: **338** basic-block instances, **0** loop vectorisations;
+  top sites unchanged (`src/ui/ui.c:91` ×115, `src/screen/blinds.c:214`
+  ×12, `src/screen/stats.c:235/228`, `src/game_state.c:624`).
+- **Misaligned-immediate scan: exactly 1 hit** in the whole `-O2`+SLP
+  object — `lhu t7,2423(t3)` in `automated_event_add_booster_card`. The
+  base register is computed as (partial address)+1 (`addiu t5,t5,1` then
+  `addu`), so the effective offset is 2424, even. This confirms the owner
+  probe by construction: no SLP widened access in the unity object carries
+  a provably misaligned effective address at the encoding level GCC chose.
+- **Field-offset probe** (psp-gcc `offsetof` array-size trick, same
+  method as the slice-2 readelf pass): every byte/bool pair SLP merges
+  starts at an even offset — `Card.rank` 140 / `enhancement` 144 /
+  `debuffed` 148 (+`played_this_ante` 149, `forced_selection` 150),
+  `Tag.orbital_hand` 2 with `GameState.tags` at 0x61728 (even),
+  `UINode.expand_w` 88, `Texture.in_use` 0, `Font.in_use` 0.
+- **`ins` exonerated more firmly:** totals shipped=71, `-O2`+SLP=124,
+  `-O2`-noslp=60, `-Ofast`=71. The shipped object carries `ins` in
+  `ui_draw.part.0` (per-frame draw) and `stbi__parse_png_file` /
+  `stbi__load_main` (boot texture loads) — code that executes on hardware
+  in the surviving build, not just dead paths (the slice-1 wording).
+- **`lwl/lwr` eliminated for both arms:** identical totals *and*
+  per-function sets between `-O2` SLP-on and SLP-off (lwl 63, lwr 61,
+  swl 39, swr 39); shipped `-O3` carries more (85/82/38/38) and survives.
+- **Volatile:** the `-O2` report carries 983 `missed: not vectorized:
+  volatile type` refusals — GCC does not merge volatile accesses, so a
+  merged volatile store is not the shape either.
+
+**Candidate re-ranking from this enumeration:**
+
+- **S3 (`game_update_ingame_hand` float pairs) exonerated in the current
+  tree:** the report has no SLP template at `src/screen/ingame.c:442-450`
+  (the conditional pairs are not vectorised), so there is no merged
+  `swc1` there to convict. Drop S3 unless the cumulative pass revives it.
+- **S4 (`dbg_mem.c:51`) gone:** the site no longer exists in that form;
+  the counters are `volatile` and refused (above).
+- **S1 (`audio_update`) stands but is unproven in current code:** the
+  SLP site is now `src/audio.c:373` (merged `sw`, section-aligned 4) and
+  the December "SLP-off on `audio_update` saved `-O2`" observation predates
+  the audio rework. Note the tension: audio decode runs from the menu, so
+  a fault in the resample loop must explain why death waited for the first
+  INGAME update (~f139) — the hardware bisect has to re-establish S1, not
+  inherit it.
+- **F2 (`graphics_draw_rotated_quad`) downgraded:** shipped vs `-Ofast`
+  diff for the wrapper is empty and for `.part.0` is register/scheduling
+  churn only (mov/neg), no division, reciprocal, compare or `roundf`
+  change. The `angle == 0.0f` at `src/graphics.c:1312` compiles the same.
+- **F1 (`game_draw_splash`, the dealing loop) stands** for the unsafe-math
+  arm: `div.s` −8 / `mul.s` +7 (constant-division → reciprocal rewrites)
+  plus compare rewrites in exactly that function.
+- **New fast-math candidate F0 — blind-select frame:** the largest
+  float-mnemonic deltas shipped→`-Ofast` are `game_draw_blind_select`
+  (mul −33, trunc −20) and `game_input_update_blind` (c.lt +30, bc1tl +24).
+  Both first execute at the menu→blinds transition, i.e. at the recorded
+  `-Ofast` death point (~f1063), which F1–F3 did not explain as directly.
+
+**Revised slice-4 order.** Fast-math arm first bisects *components*
+globally (`fm-finite` / `fm-unsafe` / `fm-rest`, 3 EBOOTs from
+`2667-bisect-build.sh`): only the component that dies goes per-function,
+in the order F0 (`game_draw_blind_select`, `game_input_update_blind`) →
+F1 (`game_draw_splash`) → F3 (`anim_update`, delta near-nil so last).
+If `fm-rest` dies, split it into its five flags the same way. SLP arm
+order is now S1 (`audio_update`) → S2 (`ui_create` inlined sites + the
+`expand_w/expand_h` builders) → cumulative-off over the report's top
+sites; S3/S4 above are dropped unless cumulative-off is the only saver.
+
+**Still blocked, unchanged:** no PSP-3000-class console or matched
+PSPLink session in this environment, and the bench link was electrically
+marginal at last report. No site is convicted, no upstream GCC report is
+warranted yet (the one candidate instruction pattern is alignment-legal),
+and **no flag is relaxed**: shipped flags stay `-O3 -fno-tree-vectorize
+-fno-tree-slp-vectorize` (no fast-math) until a hardware bisect convicts a
+site or clears a component twice.
+

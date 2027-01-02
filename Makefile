@@ -415,7 +415,10 @@ DEPFLAGS = -MMD -MP
 #                                survives, clean exit (the flags below)
 # The faulty generated instruction is not identified yet; until it is, keep
 # vectorisation and fast-math off. Both are the only difference from -Ofast's
-# code that the two surviving builds share.
+# code that the two surviving builds share. Host-side elimination audits and
+# the slice-4 hardware bisect variants live in scripts/analyze-2667-flags.py
+# and scripts/2667-bisect-build.sh (#2684/#63); neither relaxes these flags --
+# only a hardware-convicted bisect may.
 #
 # The warning floor. `-w` is the build default; `check-warnings` overrides it
 # with -Wall -Wextra to judge the classes in scripts/check-warnings.sh (#2703).
@@ -423,6 +426,17 @@ DEPFLAGS = -MMD -MP
 # appended at the call site.
 WARNFLAGS ?= -w
 CFLAGS = -Isrc -Ibuild $(WARNFLAGS) -march=allegrex -G0 -O3 -fno-tree-vectorize -fno-tree-slp-vectorize -ffunction-sections -fdata-sections -fstack-protector-strong $(DEPFLAGS)
+
+# #2667/#2684 bisect builds only (scripts/2667-bisect-build.sh): EXTRA_CFLAGS
+# appends one variant's flags AFTER the shipped set above, so the last -O /
+# vectoriser flag wins (e.g. EXTRA_CFLAGS="-O2 -ftree-slp-vectorize" rebuilds
+# the dying -O2 SLP baseline; EXTRA_CFLAGS="-ffinite-math-only" isolates one
+# fast-math component). Empty by default; STAMP_CFLAGS derives from CFLAGS,
+# so switching variants rebuilds main.o through the usual stamp. Never ship
+# a build made with EXTRA_CFLAGS set.
+ifdef EXTRA_CFLAGS
+CFLAGS += $(EXTRA_CFLAGS)
+endif
 
 # MEM_MEASURE: deterministic worst-case memory walk (AC1/AC4 of #671, PSP-12).
 # Boots a DEBUG build, drives shop + booster + full collection + ingame, writes
