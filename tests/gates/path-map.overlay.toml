@@ -22,13 +22,12 @@
 build = true
 suites_from_files = true
 
-# The PSP GE layer. No host suite links graphics.c: every suite stubs the
-# graphics_* entry points, and the GE calls cannot run on the host. Its scissor
-# and quad contract is judged through ui_draw's stubbed suites and in the
-# emulator; the edit gate has nothing here to select. #2675 moved the pure
+# src/graphics.c is no longer build-only here (#92): test_graphics_bind_cache
+# links the real TU against GE stubs (stubs/pspgu.h) and counts sceGuTexImage
+# binds, so the generated map names it and a graphics.c edit selects that
+# suite. The rest of the GE surface (scissor, quad batching) is still judged
+# through ui_draw's stubbed suites and in the emulator; #2675 moved the pure
 # display geometry into src/display_config.h, pinned by test_display_config.
-[prefixes."src/graphics.c"]
-build = true
 
 [prefixes."assets/"]
 # Baked into the EBOOT; pixel truth is the landing gate's job, not this one's.
@@ -109,7 +108,6 @@ build = false
 "src/debug_log_render.c" = "unity-only render snapshot logger"
 "src/debug_state_dump.c" = "unity-only debug state snapshot"
 "src/font_legacy_data.c" = "generated legacy font data table"
-"src/graphics.c" = "PSP GE command layer; no host GPU path"
 "src/hal/hal_audio.c" = "PSP audio hardware HAL"
 "src/hal/hal_display.c" = "PSP display hardware HAL"
 "src/hal/hal_pad.c" = "PSP pad hardware HAL"

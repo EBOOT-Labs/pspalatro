@@ -72,15 +72,22 @@ stubs (pattern exists: PSP SDK headers via pspdev, or `tests/unit/stubs/` shims)
 register twice, assert one live UID. Fix: early-return when already registered; add the
 missing `cbid >= 0` check.
 
-## 5. Graphics bind-cache stale texture (fixed by invalidation, needs harness proof)
+## 5. Graphics bind-cache stale texture (fixed by invalidation, harness landed #92)
 
 `graphics_destroy_texture()` freeing a slot without invalidating
 `g_current_set_texture` could leave the GE sampling freed pixels after a same-slot
 reload (cache hit skips `sceGuTexImage`). PR #28 invalidates the cache on destroy.
-**Gate for regression proof:** a host harness that links `graphics.c` (currently no suite
-does — SDK/stb deps) with a bind counter, asserting a re-bind is issued after
-destroy+reload of the bound slot. Until that harness exists the fix is inspection-verified
-only, like PRs #23/#24.
+
+**Harness proof (#92, CHG-92):** `tests/unit/test_graphics_bind_cache.c` links the real
+`src/graphics.c` (with `src/texture_stats.c`) against host GE stubs
+(`tests/unit/stubs/pspgu.h`, plus minimal `stb_image.h` / `stb_truetype.h` stubs) and
+counts `sceGuTexImage` binds. It asserts a re-bind is issued after destroy+reload of the
+currently bound slot at the same filter, that destroying another slot leaves the cache
+alone, and that a raw bind invalidates everything. Removing the
+`bind_cache_invalidate_for()` call from `graphics_destroy_texture()` makes the suite
+fail; the cache helpers in isolation remain pinned by `tests/unit/test_bind_cache.c`
+against `src/graphics_bind_cache.inc`. The edit gate maps `src/graphics.c` to this
+suite (`make path-map`), so a destroy-path edit selects it.
 
 ## Not bugs (checked, recorded so they are not re-hunted)
 
