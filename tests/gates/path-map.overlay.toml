@@ -113,7 +113,6 @@ build = false
 "src/graphics.c" = "PSP GE command layer; no host GPU path"
 "src/hal/hal_audio.c" = "PSP audio hardware HAL"
 "src/hal/hal_display.c" = "PSP display hardware HAL"
-"src/hal/hal_kernel.c" = "PSP kernel hardware HAL"
 "src/hal/hal_pad.c" = "PSP pad hardware HAL"
 "src/hal/hal_rtc.c" = "PSP RTC hardware HAL"
 "src/input/qa_driver.c" = "QA scripted-input harness for emulator runs"
