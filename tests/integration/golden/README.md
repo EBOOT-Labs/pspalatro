@@ -411,10 +411,9 @@ this document records above.
 
 ## CI wiring
 
-**No workflow runs the goldens today.** Actions is off in this repository by decision
-(#2577, billing stays off), so a PR shows no checks and the CI step this section used to
-describe under `workflow_dispatch` has never existed in the workflow. A public repository
-gets Actions on by default (#2610), so the surface is near-future rather than current.
+**No workflow runs the goldens today.** Actions is enabled in this repository and PR CI
+runs the host jobs (#93), but no job runs the goldens, and the CI step this section used
+to describe under `workflow_dispatch` has never existed in the workflow.
 
 When it exists, the public job cannot compare a frame: CI has no `Balatro.exe` (the `.love`
 archive is gitignored and the game data is licensed), and #2617 decided the frames do not

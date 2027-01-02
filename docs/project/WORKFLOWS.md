@@ -148,8 +148,8 @@ PSP_LATRO_CHECK_PROGRESS=1 make -C tests/unit run            # progress on stder
 #                       Exit 3 = a path no suite links (a gap, not a pass);
 #                       exit 124 = the --budget (default 60s) ran out.
 #   make landing-gate   on handoff, minutes: diff-scoped pixels, cold-boot
-#                       markers, and the CI state (Actions is off by decision,
-#                       #2577 — an empty check list is expected, not pending).
+#                       markers, and the CI state (Actions is enabled — an
+#                       empty check list means nothing judged, not pending).
 #                       Captures use 4 workers by default (LANDING_GATE_JOBS);
 #                       a src/main.c edit only escalates to the full sweep when
 #                       it touches unity includes or draw/text code. The pixel

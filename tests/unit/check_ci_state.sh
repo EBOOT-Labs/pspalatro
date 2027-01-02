@@ -6,13 +6,15 @@
 #
 # `check-ci-runs.py` distinguishes RAN PASS / RAN FAIL / PENDING / NO RUNS /
 # UNKNOWN, and for a week it distinguished nothing because it was never run. Wiring
-# it exposed a second problem: with Actions off by decision (#2577), NO RUNS is the
-# EXPECTED state, so a check that only knows "did a run happen" would fail every
-# branch and be switched off within a day.
+# it exposed a second problem: the repository's Actions state had flipped to
+# enabled (#93), so a gate asserting the old disabled state failed every branch
+# for the correct state, while an empty PR check list — the workflow did not
+# run, nothing judged — read like the expected state.
 #
 # So the state is asked directly (`actions/permissions`) and asserted. These cases
-# pin both directions: the corpus says disabled, so disabled passes AND enabled
-# fails with the documents to fix. An unreadable API is UNKNOWN — nothing judged —
+# pin both directions: the corpus says enabled, so enabled passes AND disabled
+# fails with the documents to fix, and the generic `--expect disabled` logic
+# still fails on an enabled repo. An unreadable API is UNKNOWN — nothing judged —
 # because a merge gate must not depend on network access.
 #
 # Usage: check_ci_state.sh
@@ -60,24 +62,24 @@ run_expect() {
     RC=$?
 }
 
-run_expect '{"enabled":false}' 0 disabled
+run_expect '{"enabled":true}' 0 enabled
 if [ "$RC" -eq 0 ]; then
-    pass "disabled passes when Actions is disabled"
+    pass "enabled passes when Actions is enabled"
 else
-    fail "disabled should pass on {\"enabled\":false}, got rc=$RC: $OUT"
+    fail "enabled should pass on {\"enabled\":true}, got rc=$RC: $OUT"
 fi
 case "$OUT" in
-    *2577*) pass "the pass names the decision (#2577) rather than a bare ok" ;;
-    *) fail "the pass does not name the decision: $OUT" ;;
+    *"runs are expected"*) pass "the pass says runs are expected on every PR, rather than a bare ok" ;;
+    *) fail "the pass does not say runs are expected: $OUT" ;;
 esac
 case "$OUT" in
-    *"not pending"*|*"EXPECTED state"*) pass "the pass says the zero-checks PR is expected, not waiting" ;;
-    *) fail "the pass does not distinguish expected-empty from pending: $OUT" ;;
+    *"nothing judged"*) pass "the pass says an empty check list is nothing judged, not pending or green" ;;
+    *) fail "the pass does not distinguish empty from pending: $OUT" ;;
 esac
 
-run_expect '{"enabled":true}' 0 disabled
+run_expect '{"enabled":false}' 0 enabled
 if [ "$RC" -eq 1 ]; then
-    pass "disabled fails when Actions is actually enabled"
+    pass "enabled fails when Actions is disabled"
 else
     fail "expected rc 1 when the state contradicts the corpus, got $RC: $OUT"
 fi
@@ -86,14 +88,27 @@ case "$OUT" in
     *) fail "the failure does not name the documents to fix: $OUT" ;;
 esac
 
-run_expect '{"enabled":false}' 0 enabled
+# The generic both-directions logic is retained: --expect disabled still fails
+# on an enabled repo (and passes on a disabled one).
+run_expect '{"enabled":true}' 0 disabled
 if [ "$RC" -eq 1 ]; then
-    pass "enabled fails when Actions is disabled"
+    pass "disabled fails when Actions is actually enabled"
 else
-    fail "expected rc 1 for --expect enabled on a disabled repo, got $RC"
+    fail "expected rc 1 for --expect disabled on an enabled repo, got $RC: $OUT"
+fi
+case "$OUT" in
+    *ci.yml*) pass "the disabled failure names a document that is now wrong" ;;
+    *) fail "the disabled failure does not name the documents to fix: $OUT" ;;
+esac
+
+run_expect '{"enabled":false}' 0 disabled
+if [ "$RC" -eq 0 ]; then
+    pass "disabled passes when Actions is disabled"
+else
+    fail "expected rc 0 for --expect disabled on a disabled repo, got $RC: $OUT"
 fi
 
-run_expect '' 1 disabled
+run_expect '' 1 enabled
 if [ "$RC" -eq 3 ]; then
     pass "an unreadable permissions payload is UNKNOWN (3), not a failure"
 else
@@ -110,12 +125,17 @@ else
 fi
 
 # And the wiring: a stage that never runs is the bug this issue is about.
-if grep -q -- '--expect disabled' "$GATE"; then
-    pass "the landing gate asserts the CI state"
+if grep -q -- '--expect enabled' "$GATE"; then
+    pass "the landing gate asserts the CI state (--expect enabled)"
 else
     fail "the landing gate does not assert the CI state"
 fi
-if grep -A6 -- '--expect disabled' "$GATE" | grep -q 'C_VERDICT="skipped"'; then
+if grep -q -- '--expect disabled' "$GATE"; then
+    fail "the landing gate still asserts the stale --expect disabled state"
+else
+    pass "the landing gate no longer asserts --expect disabled"
+fi
+if grep -A6 -- '--expect enabled' "$GATE" | grep -q 'C_VERDICT="skipped"'; then
     pass "the landing gate treats UNKNOWN as skipped, never as a failure"
 else
     fail "the landing gate does not tolerate an UNKNOWN CI state"
