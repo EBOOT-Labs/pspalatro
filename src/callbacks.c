@@ -30,24 +30,22 @@ void exitCallback(void)
 // this thread never tests guard state it cannot act on atomically.
 
 // Non-static so the host save suite can drive the real callback (test_save_load).
-void suspendCallback(int unknown, int power_info)
-{
-	(void)unknown;
-	// #1077: log every callback fire with the raw power bits so the bench can
-	// confirm PSP_POWER_CB_POWER_SWITCH (+ resume bits) on real hardware.
-	debug_log_event(DBG_CAT_INIT, DBG_LVL_INFO, "suspend_cb",
-		"power_info_i", power_info, NULL);
-	if ((power_info & PSP_POWER_CB_POWER_SWITCH) && save_suspend_blocked())
-		debug_log_event(DBG_CAT_INIT, DBG_LVL_WARN, "suspend_deferred", "reason", "save io in flight", NULL);
-	// #1066/#88: arm the main-thread checkpoint save. The extra power lock
-	// keeps the kernel from powering off until the save lands. save_suspend_arm
-	// takes that lock before marking the request pending and never reads the
-	// guard counter, so a press during a write (#855 guard held) arms too: the
-	// HAL refcount keeps the kernel lock until both the write and the drain
-	// finish, and the drain checkpoints only once the write has completed —
-	// never a second writer racing the in-flight one.
-	if ((power_info & PSP_POWER_CB_POWER_SWITCH))
-		save_suspend_arm();
+void suspendCallback(int unknown, int power_info) {
+    (void)unknown;
+    // #1077: log every callback fire with the raw power bits so the bench can
+    // confirm PSP_POWER_CB_POWER_SWITCH (+ resume bits) on real hardware.
+    debug_log_event(DBG_CAT_INIT, DBG_LVL_INFO, "suspend_cb", "power_info_i", power_info, NULL);
+    if ((power_info & PSP_POWER_CB_POWER_SWITCH) && save_suspend_blocked())
+        debug_log_event(DBG_CAT_INIT, DBG_LVL_WARN, "suspend_deferred", "reason", "save io in flight", NULL);
+    // #1066/#88: arm the main-thread checkpoint save. The extra power lock
+    // keeps the kernel from powering off until the save lands. save_suspend_arm
+    // takes that lock before marking the request pending and never reads the
+    // guard counter, so a press during a write (#855 guard held) arms too: the
+    // HAL refcount keeps the kernel lock until both the write and the drain
+    // finish, and the drain checkpoints only once the write has completed —
+    // never a second writer racing the in-flight one.
+    if ((power_info & PSP_POWER_CB_POWER_SWITCH))
+        save_suspend_arm();
 }
 
 // Called from the main loop every frame (game_run_frame). Drains the suspend
@@ -59,10 +57,10 @@ void suspendCallback(int unknown, int power_info)
 // request nor unlocks mid-write — it retries next frame, after the write.
 void save_pending_suspend_drain(void)
 {
-	if (!save_suspend_claim())
-		return;
-	game_save_checkpoint();
-	hal_power_unlock_suspend();
+    if (!save_suspend_claim())
+        return;
+    game_save_checkpoint();
+    hal_power_unlock_suspend();
 }
 
 int callbackThread(SceSize args, void *argp)
