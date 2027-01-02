@@ -15,6 +15,8 @@ make
 
 # After an edit: build + the suites this diff links (seconds, no emulator)
 make edit-gate
+# Wall-clock budget in seconds (default 60, or $EDIT_GATE_BUDGET); exit 124 if exceeded
+make edit-gate EDIT_GATE_ARGS="--budget 300"
 
 # On handoff: diff-scoped pixels + cold-boot markers + CI state
 make landing-gate
