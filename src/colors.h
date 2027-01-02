@@ -408,3 +408,4 @@
 // Original Balatro background: dark green felt (#346343, R=52 G=99 B=67)
 #define COLOR_BG_GAME RGBA_TO_PSP(52, 99, 67, 255) // Dark green felt
 #define COLOR_BG_SHOP RGBA_TO_PSP(52, 99, 67, 255) // Same felt for shop
+/* fabro-env-smoke */
