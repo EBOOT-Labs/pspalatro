@@ -7,17 +7,23 @@ tags: [hardware,bench]
 
 # Real-hardware bench pass (#1063)
 
-**Current** — The real-hardware bench pass (#1063).
+**Current** — The real-hardware bench pass (#1063, public #62).
 The pass catalogued in #1063 (R1–R7): what to do on a real PSP, what counts as evidence, and
-where the evidence already comes from. **It has never been run** — everything below was
-measured under PPSSPP, and several rows are unobservable there (fill rate, the power switch,
-stick drift, FAT variance).
+where the evidence already comes from. **The formal R1–R7 pass has not been completed** — no
+row is closable yet. The emulator measurements below remain the baseline for rows not yet
+observed on silicon (several rows are unobservable under PPSSPP: fill rate, the power switch,
+stick drift, FAT variance), while partial live-PSP evidence is recorded in
+`docs/qa/bench-log-2026-12-29-psplink.md` (PSPLink sessions on a real PSP, model not captured:
+R1 log-half and R6 default readback observed, R5 menu compare FAIL vs golden; R1 ears, R2, R3,
+R4, R5 scoped captures, R6 overclock/feel and R7 still pending) and in the PSP-3000 captures
+behind #65–#67.
 
 ## The instrumentation already exists — the pass is to read it
 
 Worth stating plainly, because #1063's table reads as though the rows need building: the
-port was instrumented for this bench before the bench happened, and none of it has been
-read off silicon.
+port was instrumented for this bench before the bench happened. Some of that instrumentation
+has since been read on a real PSP (see `bench-log-2026-12-29-psplink.md`), but no row is
+closable yet and most rows remain unread on silicon.
 
 | row | instrumentation already in the tree | logged as |
 |-----|-------------------------------------|-----------|
