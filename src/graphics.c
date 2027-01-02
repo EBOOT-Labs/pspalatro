@@ -1096,7 +1096,10 @@ int graphics_load_texture_by_key(const char *load_key) {
  * texture commonly reoccupies the same slot index, and a stale cache hit
  * would skip the sceGuTexImage bind and sample the freed buffer. The cache
  * discipline itself lives in graphics_bind_cache.inc so a host test can pin
- * it without linking this TU (graphics_text.inc precedent). */
+ * it without linking this TU (graphics_text.inc precedent). The wiring seen
+ * from here — destroy invalidating the bound slot, set_texture early-outing
+ * only on a hit — is pinned end-to-end (#92) by test_graphics_bind_cache,
+ * which links this TU against GE stubs and counts sceGuTexImage binds. */
 #include "graphics_bind_cache.inc"
 
 void graphics_destroy_texture(int texture) {

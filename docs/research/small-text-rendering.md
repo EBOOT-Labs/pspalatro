@@ -52,7 +52,7 @@ What the tree has today (verified, not assumed):
 | LÖVE 11.4 source | `love2d/love` tag `11.4`, files cached in `build/research/love/` | what Balatro's font path actually executes |
 | Balatro unpacked | `<local>/.balatro-ref/game_unpacked` | `game.lua`, `main.lua`, `conf.lua`, `globals.lua`, `engine/text.lua`, `engine/ui.lua` |
 | FreeType / msdfgen docs | `freetype.h` from the Homebrew install; FreeType's CHANGES file; `msdfgen` README; Valve 2007 SDF paper | hinting, stem darkening, LCD, gamma, SDF scope |
-| stb_truetype header comments | `stb_truetype.h:232-234`, `:3495-3500` | "anti-aliased, not hinted"; rasteriser v1 vs v2 |
+| stb_truetype header comments | `<local>/pspdev/psp/include/stb_truetype.h:232-234`, `:3495-3500` | "anti-aliased, not hinted"; rasteriser v1 vs v2 |
 
 Host experiments reproduced the prototype's rasteriser call sequence exactly
 (`stbtt_ScaleForPixelHeight(px)` → `stbtt_GetCodepointBitmapBox` → `stbtt_MakeCodepointBitmap`,
@@ -82,7 +82,7 @@ attribution".)
 Consequence: at 16 px, scale = 16/1024 = 1/64, every edge lands on a pixel boundary, and
 stb_truetype's coverage is **exactly 0 or 255**. Same at 32, 48, 64. Full ASCII 32–126 run with
 the prototype's default `STBTT_RASTERIZER_VERSION 2` (the header's v1 uses 5/15-sample vertical
-supersampling instead of analytic coverage, `stb_truetype.h:3495-3498`; on this font v1 differs
+supersampling instead of analytic coverage, `<local>/pspdev/psp/include/stb_truetype.h:3495-3498`; on this font v1 differs
 in coverage detail — up to 4.5 pp solid at 23 px — but is also 100 % solid at 16/32/48/64):
 
 | px | lit px | solid (≥240) % | exact 255 % | intermediate % | mean alpha of lit | partial px |
@@ -124,7 +124,7 @@ Two separate effects were conflated in the prototype observation:
    pixels are exactly 255, 65.8 % sit in 16…239, 5.6 % below 16. At 22 px 50.0 % are exact.
    This is what an unhinted anti-aliased rasteriser must produce when a 16 px-grid design is
    drawn at a fractional scale — stb_truetype is explicitly "anti-aliased, not hinted"
-   (`stb_truetype.h:232-234`). The same is true of FreeType's grayscale targets (§3.4).
+   (`<local>/pspdev/psp/include/stb_truetype.h:232-234`). The same is true of FreeType's grayscale targets (§3.4).
 2. **Prototype draw path.** `ttf_draw` calls
    `graphics_set_texture(f->tex, GRAPHICS_TEXTURE_FILTER_LINEAR)` (`proto_main.c:279`) and
    draws glyph quads at 1:1 texel size with corner UVs (`proto_main.c:286`). On the GE this
