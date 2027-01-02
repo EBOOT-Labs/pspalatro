@@ -112,9 +112,7 @@ static void test_forged_enhancement_edition_are_not_indexed(void) {
      * the guards cannot over-reject valid cards. */
     static const struct {
         uint8_t enhancement, edition;
-    } cases[] = {{99, CARD_EDITION_BASE},
-                 {CARD_ENHANCEMENT_NONE, 99},
-                 {CARD_ENHANCEMENT_BONUS, CARD_EDITION_FOIL}};
+    } cases[] = {{99, CARD_EDITION_BASE}, {CARD_ENHANCEMENT_NONE, 99}, {CARD_ENHANCEMENT_BONUS, CARD_EDITION_FOIL}};
 
     for (size_t k = 0; k < sizeof(cases) / sizeof(cases[0]); k++) {
         memset(&g_game_state, 0, sizeof(g_game_state));
