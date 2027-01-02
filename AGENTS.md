@@ -47,7 +47,7 @@ Three tiers, one command per moment (ADR-0005; details `docs/project/WORKFLOWS.m
 - `edit-gate` exit `3` = coverage gap (name it or add a suite); exit `124` = budget ran out. Neither is a pass. `make test` belongs to `release-gate`, not every edit.
 - `make landing-gate` and `make verify` are the landing gate; `LANDING_GATE_ARGS=--no-pixels` is an explicit skip for a change that cannot run the emulator.
 - **Pixel baseline (live, refreshed 2026-12-24 for #2585):** run `make golden-status` first; the 25-screen baseline is live. Do not drip-feed re-records. Goldens are diff-scoped (`make golden-scope`/`golden-fast`/`golden-update`); full sweep is release-only. Runtime/archive setup: `tests/integration/golden/README.md`.
-- **Public CI runs on pull requests** (Actions enabled on `PSPalatro/pspalatro`): five host jobs — Code Style, Docs Gate, Unit Tests (host), Test shadow guards, Cold clone. Wait for all five to pass on the PR head; an empty check list means the workflow did not run — nothing judged, never pending/green. The host suite also runs locally with `make -C tests/unit run PUBLIC_CI=1`. The pre-commit fast lane is expected to pass; missing `semgrep` skips only that step and still runs the `src/main.c` gate.
+- **Public CI runs on pull requests** (Actions enabled on `EBOOT-Labs/pspalatro`): five host jobs — Code Style, Docs Gate, Unit Tests (host), Test shadow guards, Cold clone. Wait for all five to pass on the PR head; an empty check list means the workflow did not run — nothing judged, never pending/green. The host suite also runs locally with `make -C tests/unit run PUBLIC_CI=1`. The pre-commit fast lane is expected to pass; missing `semgrep` skips only that step and still runs the `src/main.c` gate.
 - Closing issues: refresh `docs/STATUS.md` with `make status` and verify its queue against GitHub with `make status-check` (`--check` is offline; `PSP_LATRO_REF` overrides the mainline for public-sync branches).
 
 ## Landed and issue closure
@@ -69,4 +69,4 @@ The version is an incrementing build number — the commit count (`VERSION_BASE 
 
 ## Agent skills
 
-GitHub issues are in `PSPalatro/pspalatro`, driven with `gh` and an explicit `-R`; see `docs/agents/issue-tracker.md`. Triage roles map to `ready-for-agent` / `ready-for-human`: `docs/agents/triage-labels.md`. Domain docs are single-context (`GLOSSARY.md`, `docs/adr/`): `docs/agents/domain.md`. If absent, run `/setup-matt-pocock-skills`.
+GitHub issues are in `EBOOT-Labs/pspalatro`, driven with `gh` and an explicit `-R`; see `docs/agents/issue-tracker.md`. Triage roles map to `ready-for-agent` / `ready-for-human`: `docs/agents/triage-labels.md`. Domain docs are single-context (`GLOSSARY.md`, `docs/adr/`): `docs/agents/domain.md`. If absent, run `/setup-matt-pocock-skills`.
