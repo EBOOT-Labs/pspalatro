@@ -10,7 +10,23 @@
 // game_boot_finish() fades it out for the game hand-off.
 // See docs/design/wireframes/boot-sequence.html for the timing reference.
 //
-// Included from src/main.c after graphics.c (unity build).
+// Included from src/main.c after graphics.c (unity build). The includes below
+// make the file self-contained under the per-file dev build (DEV_PERFILE_TU),
+// where it compiles as its own translation unit with no predecessors (#87);
+// in the unity build they are repeats of headers already included, and every
+// one of them is pragma-once / include-guarded. They cover, in order: the
+// graphics API, texture registry (externs.h), colours and types (global.h);
+// texture_stats_slot_add (texture_stats.h); hal_rtc_get_tick[_resolution]
+// (hal/hal_rtc.h); hal_kernel_dcache_writeback_invalidate_all and
+// hal_kernel_delay_thread (hal/hal_kernel.h); and calloc/free/memalign and
+// memset/strlen/strchr (<stdlib.h> / <string.h>, declared directly rather
+// than reached transitively through types.h).
+#include "global.h"
+#include "texture_stats.h"
+#include "hal/hal_rtc.h"
+#include "hal/hal_kernel.h"
+#include <stdlib.h>
+#include <string.h>
 
 // The EBOOT logo keeps its normal wall-clock timing; Jimbo's typewriter draw is
 // stretched to fill whatever load time remains (finishing as loading completes,
