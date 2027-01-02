@@ -1091,26 +1091,14 @@ int graphics_load_texture_by_key(const char *load_key) {
     return -1;
 }
 
-/* Bind cache for graphics_set_texture() below. Declared here, above the
- * destroy path, so destroying/reloading a slot can invalidate it: a reloaded
- * texture commonly reoccupies the same slot index, and a stale cache hit
- * would skip the sceGuTexImage bind and sample the freed buffer. The cache
- * discipline itself lives in graphics_bind_cache.inc so a host test can pin
- * it without linking this TU (graphics_text.inc precedent). */
+/* Bind cache + graphics_destroy_texture()/graphics_set_texture(): declared
+ * here, above the reload paths, so destroying/reloading a slot can
+ * invalidate the cache — a reloaded texture commonly reoccupies the same
+ * slot index, and a stale cache hit would skip the sceGuTexImage bind and
+ * sample the freed buffer. The implementations live in
+ * graphics_bind_cache.inc so a host test can pin the real destroy+bind
+ * path without linking this TU (graphics_text.inc precedent, #92). */
 #include "graphics_bind_cache.inc"
-
-void graphics_destroy_texture(int texture) {
-    if (texture < 0 || texture >= MAX_TEXTURES) {
-        return;
-    }
-    bind_cache_invalidate_for(texture);
-    // GH #1329: one release path for both flavours. It frees heap-owned pixels,
-    // uncharges whichever counter owns them (carray slots used to be charged and
-    // then never uncharged), and clears the slot so no stale pointer can be
-    // handed to the GE.
-    texture_slot_release(&g_textures[texture]);
-    DEBUG_PRINTF("Texture heap: %d bytes\n", g_texture_heap_bytes);
-}
 
 // ── Runtime PNG hot-reload ──────────────────────────────────────────────────
 // Refresh a single deployed PNG without restarting PPSSPP.
@@ -1207,80 +1195,6 @@ void graphics_reload_all_runtime_pngs(void) {
 }
 
 void graphics_begin_draw();
-
-void graphics_set_no_texture() {
-    graphics_set_texture(-1, 0);
-}
-
-// ponytail: raw RAM texture for anim background — bypasses slot system.
-// data must stay valid until next texture change.  Unswizzled GU_PSM_4444.
-void graphics_set_raw_4444(const void *data, int w, int h, int filter) {
-    graphics_flush_quads();
-    bind_cache_invalidate_all();
-    g_current_filter = filter;
-    draw_work_add_bind(); // #1521: bypasses the slot cache, so it is always a real bind
-    sceGuEnable(GU_TEXTURE_2D);
-    sceGuTexMode(GU_PSM_4444, 0, 0, GU_FALSE);
-    sceGuTexImage(0, w, h, w, data);
-    sceGuTexFunc(GU_TFX_MODULATE, GU_TCC_RGBA);
-    sceGuTexFilter(filter, filter);
-    sceGuTexScale(1.0f / (float)w, 1.0f / (float)h);
-    sceGuTexOffset(0.0f, 0.0f);
-}
-
-void graphics_set_texture(int texture, int filter) {
-    if (bind_cache_hit(texture, filter))
-        return;
-
-    /* Guard like graphics_draw_9slice(): an out-of-range handle indexed
-     * g_textures[] unchecked, and a destroyed slot (width/height cleared to 0)
-     * reached sceGuTexImage(0,0,...) and 1.0f/0. Invalid handles bind as
-     * no-texture instead. */
-    if (texture >= 0 && (texture >= MAX_TEXTURES || !g_textures[texture].in_use || g_textures[texture].width <= 0 ||
-                         g_textures[texture].height <= 0))
-        texture = -1;
-
-    graphics_flush_quads();
-
-    bind_cache_remember(texture, filter);
-    draw_work_add_bind(); // #1521: a real texture state change (the early-out above skips no-ops)
-
-    if (texture == -1) {
-        sceGuDisable(GU_TEXTURE_2D);
-    } else if (texture == -2) {
-        sceGuEnable(GU_TEXTURE_2D);
-        // FB-as-texture (deck-info offscreen target, GH #1075): the buffer is
-        // drawn via graphics_set_offscreen_render_target() as GU_PSM_8888
-        // (32-bit, 4 B/px — see graphics_init allocation), so it MUST be
-        // sampled as 8888 too. Reading 8888-drawn data as 4444 makes the GE
-        // treat every byte pair as a texel: half-res, color-shifted panel and
-        // row pitch (2048 B vs 1024 B/row) diverging from the draw view.
-        sceGuTexMode(GU_PSM_8888, 0, 0, GU_FALSE);
-        sceGuTexImage(0, BUFFER_WIDTH, BUFFER_HEIGHT, BUFFER_WIDTH, sceGeEdramGetAddr() + (int)g_frame_buffer_2);
-        sceGuTexFunc(GU_TFX_MODULATE, GU_TCC_RGB);
-        sceGuTexFilter(filter, filter);
-        // Callers pass texel-unit UVs (draw_deck_info.c samples 0..400, 0..250
-        // of the 512×272 buffer), so normalize exactly like the regular texture
-        // path. Scale 1.0 treated those texel UVs as normalized [0,1] space —
-        // u=400 wraps 400× across the quad → dense stripe artifacts (#1098).
-        sceGuTexScale(1.0f / (float)BUFFER_WIDTH, 1.0f / (float)BUFFER_HEIGHT);
-        sceGuTexOffset(0.0f, 0.0f);
-    } else {
-        sceGuEnable(GU_TEXTURE_2D);
-        int swizzled = g_textures[texture].format == GU_PSM_T8 ? GU_FALSE : GU_TRUE;
-        sceGuTexMode(g_textures[texture].format, 0, 0, swizzled);
-        if (g_textures[texture].format == GU_PSM_T8 && g_textures[texture].palette != NULL) {
-            sceGuClutMode(GU_PSM_8888, 0, 0xff, 0);
-            sceGuClutLoad(256 / 8, g_textures[texture].palette);
-        }
-        sceGuTexImage(0, g_textures[texture].width, g_textures[texture].height, g_textures[texture].width,
-                      g_textures[texture].data);
-        sceGuTexFunc(GU_TFX_MODULATE, GU_TCC_RGBA);
-        sceGuTexFilter(filter, filter);
-        sceGuTexScale(1.0f / (float)g_textures[texture].width, 1.0f / (float)g_textures[texture].height);
-        sceGuTexOffset(0.0f, 0.0f);
-    }
-}
 
 void graphics_flush_quads_end() {
     if (g_current_quad > 0) {
